@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Soumettre un article · Mémoire Écrite{% endblock %}
+
+{% block extra_head %}
+<style>
+    .dashboard-wrapper {
+        display: flex;
+        min-height: calc(100vh - 80px - 200px);
+        background: #F8F9FA;
+    }
+    .sidebar-user {
+        width: 280px;
+        flex-shrink: 0;
+        background: white;
+        border-right: 1px solid #e5e7eb;
+        padding: 1.5rem 1rem;
+        position: sticky;
+        top: 80px;
+        height: calc(100vh - 80px);
+        overflow-y: auto;
+    }
+    .sidebar-user .user-card {
+        text-align: center;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+        margin-bottom: 1.5rem;
+    }
+    .sidebar-user .user-card .avatar {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        margin: 0 auto 0.75rem;
+        background: linear-gradient(135deg, #0F4C3A, #C79A5B);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: white;
+    }
+    .sidebar-user .user-card .name {
+        font-weight: 600;
+        color: #1F2937;
+        font-family: 'Poppins', sans-serif;
+    }
+    .sidebar-user .user-card .role {
+        font-size: 0.75rem;
+        color: #6B7280;
+        background: #E8F0ED;
+        padding: 0.15rem 0.8rem;
+        border-radius: 20px;
+        display: inline-block;
+        margin-top: 0.2rem;
+    }
+    .sidebar-user .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.6rem 0.8rem;
+        border-radius: 10px;
+        color: #6B7280;
+        transition: all 0.2s;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin-bottom: 0.15rem;
+    }
+    .sidebar-user .nav-link:hover {
+        background: #F3F4F6;
+        color: #1F2937;
+    }
+    .sidebar-user .nav-link.active {
+        background: #E8F0ED;
+        color: #0F4C3A;
+        font-weight: 600;
+    }
+    .sidebar-user .nav-link i {
+        width: 20px;
+        text-align: center;
+        font-size: 1rem;
+    }
+    .sidebar-user .nav-link .badge {
+        margin-left: auto;
+        background: #DC2626;
+        color: white;
+        font-size: 0.6rem;
+        font-weight: 700;
+        padding: 0.1rem 0.5rem;
+        border-radius: 20px;
+    }
+    .sidebar-user .nav-link .badge.gold {
+        background: #C79A5B;
+    }
+    .sidebar-user .nav-divider {
+        border-top: 1px solid #e5e7eb;
+        margin: 0.8rem 0;
+    }
+    .sidebar-user .nav-link.logout {
+        color: #DC2626;
+    }
+    .sidebar-user .nav-link.logout:hover {
+        background: #FEE2E2;
+        color: #991B1B;
+    }
+    .main-content {
+        flex: 1;
+        padding: 2rem;
+        min-width: 0;
+    }
+    .form-input {
+        width: 100%;
+        padding: 0.6rem 0.8rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+    .form-input:focus {
+        outline: none;
+        border-color: #0F4C3A;
+        box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.12);
+    }
+    .form-card {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+    }
+    @media (max-width: 768px) {
+        .sidebar-user {
+            width: 100%;
+            position: relative;
+            top: 0;
+            height: auto;
+            border-right: none;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .dashboard-wrapper {
+            flex-direction: column;
+        }
+        .main-content {
+            padding: 1rem;
+        }
+    }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+
+<div class="dashboard-wrapper">
+
+    <aside class="sidebar-user">
+        <div class="user-card">
+            <div class="avatar">
+                {{ user.username|first|upper }}
+            </div>
+            <div class="name">{{ user.get_full_name|default:user.username }}</div>
+            <span class="role">{% if user.role == 'contributor' %}⭐ Contributeur{% else %}👤 Utilisateur{% endif %}</span>
+        </div>
+
+        <nav>
+            <a href="{% url 'userprofile:dashboard' %}" class="nav-link">
+                <i class="fas fa-chart-pie"></i> Tableau de bord
+            </a>
+            <a href="{% url 'userprofile:my_reviews' %}" class="nav-link">
+                <i class="fas fa-star"></i> Mes critiques
+            </a>
+            <a href="{% url 'userprofile:my_comments' %}" class="nav-link">
+                <i class="fas fa-comment-dots"></i> Mes commentaires
+            </a>
+            <a href="{% url 'catalogue:my_articles' %}" class="nav-link">
+                <i class="fas fa-file-alt"></i> Mes articles
+            </a>
+
+            <div class="nav-divider"></div>
+
+            <a href="{% url 'catalogue:submit' %}" class="nav-link active">
+                <i class="fas fa-plus-circle"></i> Soumettre un article
+            </a>
+            <a href="{% url 'userprofile:notifications' %}" class="nav-link">
+                <i class="fas fa-bell"></i> Notifications
+            </a>
+            <a href="{% url 'userprofile:profile' %}" class="nav-link">
+                <i class="fas fa-user-cog"></i> Mon profil
+            </a>
+
+            <div class="nav-divider"></div>
+
+            <a href="{% url 'userprofile:logout' %}" class="nav-link logout">
+                <i class="fas fa-sign-out-alt"></i> Déconnexion
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h1 class="font-poppins text-2xl font-bold text-foreground">Soumettre un article</h1>
+                <p class="text-sm text-muted-foreground mt-1">Déposez votre travail pour publication</p>
+            </div>
+            <a href="{% url 'userprofile:dashboard' %}" class="text-sm text-academic hover:underline">
+                <i class="fas fa-arrow-left mr-1"></i> Retour au dashboard
+            </a>
+        </div>
+
+        <div class="form-card p-6">
+            <form method="post" enctype="multipart/form-data" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-xs font-semibold text-foreground mb-2">Titre</label>
+                    {{ form.title }}
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-foreground mb-2">Domaine</label>
+                    {{ form.category }}
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-foreground mb-2">Type de publication</label>
+                    {{ form.work_type }}
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-foreground mb-2">Résumé</label>
+                    {{ form.abstract }}
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-foreground mb-2">Fichier (PDF)</label>
+                    {{ form.file }}
+                </div>
+                <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-academic text-white text-sm font-semibold hover:bg-[#0b3d2f] transition-colors">
+                    <i class="fas fa-upload"></i> Soumettre pour publication
+                </button>
+            </form>
+        </div>
+    </main>
+</div>
+
+{% endblock content %}

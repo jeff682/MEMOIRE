@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mes articles · Mémoire Écrite{% endblock %}
+
+{% block extra_head %}
+<style>
+    .dashboard-wrapper {
+        display: flex;
+        min-height: calc(100vh - 80px - 200px);
+        background: #F8F9FA;
+    }
+    .sidebar-user {
+        width: 280px;
+        flex-shrink: 0;
+        background: white;
+        border-right: 1px solid #e5e7eb;
+        padding: 1.5rem 1rem;
+        position: sticky;
+        top: 80px;
+        height: calc(100vh - 80px);
+        overflow-y: auto;
+    }
+    .sidebar-user .user-card {
+        text-align: center;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid #e5e7eb;
+        margin-bottom: 1.5rem;
+    }
+    .sidebar-user .user-card .avatar {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        margin: 0 auto 0.75rem;
+        background: linear-gradient(135deg, #0F4C3A, #C79A5B);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: white;
+    }
+    .sidebar-user .user-card .name {
+        font-weight: 600;
+        color: #1F2937;
+        font-family: 'Poppins', sans-serif;
+    }
+    .sidebar-user .user-card .role {
+        font-size: 0.75rem;
+        color: #6B7280;
+        background: #E8F0ED;
+        padding: 0.15rem 0.8rem;
+        border-radius: 20px;
+        display: inline-block;
+        margin-top: 0.2rem;
+    }
+    .sidebar-user .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.6rem 0.8rem;
+        border-radius: 10px;
+        color: #6B7280;
+        transition: all 0.2s;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin-bottom: 0.15rem;
+    }
+    .sidebar-user .nav-link:hover {
+        background: #F3F4F6;
+        color: #1F2937;
+    }
+    .sidebar-user .nav-link.active {
+        background: #E8F0ED;
+        color: #0F4C3A;
+        font-weight: 600;
+    }
+    .sidebar-user .nav-link i {
+        width: 20px;
+        text-align: center;
+        font-size: 1rem;
+    }
+    .sidebar-user .nav-link .badge {
+        margin-left: auto;
+        background: #DC2626;
+        color: white;
+        font-size: 0.6rem;
+        font-weight: 700;
+        padding: 0.1rem 0.5rem;
+        border-radius: 20px;
+    }
+    .sidebar-user .nav-link .badge.gold {
+        background: #C79A5B;
+    }
+    .sidebar-user .nav-divider {
+        border-top: 1px solid #e5e7eb;
+        margin: 0.8rem 0;
+    }
+    .sidebar-user .nav-link.logout {
+        color: #DC2626;
+    }
+    .sidebar-user .nav-link.logout:hover {
+        background: #FEE2E2;
+        color: #991B1B;
+    }
+    .main-content {
+        flex: 1;
+        padding: 2rem;
+        min-width: 0;
+    }
+    .badge-status {
+        padding: 0.15rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.65rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+    }
+    .badge-status.draft { background: #F3F4F6; color: #4B5563; }
+    .badge-status.pending { background: #FEF3C7; color: #92400E; }
+    .badge-status.published { background: #D1FAE5; color: #065F46; }
+    .badge-status.rejected { background: #FEE2E2; color: #991B1B; }
+    @media (max-width: 768px) {
+        .sidebar-user {
+            width: 100%;
+            position: relative;
+            top: 0;
+            height: auto;
+            border-right: none;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .dashboard-wrapper {
+            flex-direction: column;
+        }
+        .main-content {
+            padding: 1rem;
+        }
+    }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+
+<div class="dashboard-wrapper">
+
+    <aside class="sidebar-user">
+        <div class="user-card">
+            <div class="avatar">
+                {{ user.username|first|upper }}
+            </div>
+            <div class="name">{{ user.get_full_name|default:user.username }}</div>
+            <span class="role">{% if user.role == 'contributor' %}⭐ Contributeur{% else %}👤 Utilisateur{% endif %}</span>
+        </div>
+
+        <nav>
+            <a href="{% url 'userprofile:dashboard' %}" class="nav-link">
+                <i class="fas fa-chart-pie"></i> Tableau de bord
+            </a>
+            <a href="{% url 'userprofile:my_reviews' %}" class="nav-link">
+                <i class="fas fa-star"></i> Mes critiques
+            </a>
+            <a href="{% url 'userprofile:my_comments' %}" class="nav-link">
+                <i class="fas fa-comment-dots"></i> Mes commentaires
+            </a>
+            <a href="{% url 'catalogue:my_articles' %}" class="nav-link active">
+                <i class="fas fa-file-alt"></i> Mes articles
+            </a>
+
+            <div class="nav-divider"></div>
+
+            <a href="{% url 'catalogue:submit' %}" class="nav-link">
+                <i class="fas fa-plus-circle"></i> Soumettre un article
+            </a>
+            <a href="{% url 'userprofile:notifications' %}" class="nav-link">
+                <i class="fas fa-bell"></i> Notifications
+            </a>
+            <a href="{% url 'userprofile:profile' %}" class="nav-link">
+                <i class="fas fa-user-cog"></i> Mon profil
+            </a>
+
+            <div class="nav-divider"></div>
+
+            <a href="{% url 'userprofile:logout' %}" class="nav-link logout">
+                <i class="fas fa-sign-out-alt"></i> Déconnexion
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h1 class="font-poppins text-2xl font-bold text-foreground">Mes articles</h1>
+                <p class="text-sm text-muted-foreground mt-1">Gérez vos publications</p>
+            </div>
+            <a href="{% url 'userprofile:dashboard' %}" class="text-sm text-academic hover:underline">
+                <i class="fas fa-arrow-left mr-1"></i> Retour au dashboard
+            </a>
+        </div>
+
+        {% if works %}
+        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-gray-50 border-b border-gray-200">
+                        <th class="text-left px-4 py-3 font-semibold text-muted-foreground">Titre</th>
+                        <th class="text-left px-4 py-3 font-semibold text-muted-foreground">Statut</th>
+                        <th class="text-left px-4 py-3 font-semibold text-muted-foreground">Date</th>
+                        <th class="text-left px-4 py-3 font-semibold text-muted-foreground">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for work in works %}
+                    <tr class="border-b border-gray-100 hover:bg-gray-50">
+                        <td class="px-4 py-3 font-medium text-foreground">
+                            <a href="{% url 'catalogue:detail' work.slug %}" class="hover:text-academic transition">{{ work.title }}</a>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="badge-status {{ work.status }}">
+                                {{ work.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-muted-foreground">{{ work.created_at|date:"d/m/Y" }}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-2">
+                                <a href="{% url 'catalogue:detail' work.slug %}" class="text-academic hover:underline text-xs">Voir</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-12 text-muted-foreground">
+            <i class="fas fa-file-alt text-4xl mb-3 block"></i>
+            <p class="text-sm">Aucune publication pour le moment.</p>
+            <a href="{% url 'catalogue:submit' %}" class="inline-block mt-4 px-4 py-2 bg-academic text-white rounded-lg text-sm hover:bg-[#0b3d2f] transition">
+                <i class="fas fa-plus mr-1"></i> Créer ma première publication
+            </a>
+        </div>
+        {% endif %}
+    </main>
+</div>
+
+{% endblock content %}
