@@ -15,8 +15,13 @@
             <a href="/rechercher/" class="hover:text-gray-900 transition border-b-2 border-transparent hover:border-[#C79A5B] pb-1">Rechercher</a>
         </div>
         <div class="flex items-center space-x-3">
-            <a href="/user/login/" class="border border-academic text-academic px-5 py-2 rounded-lg text-sm font-medium transition hover:bg-academic hover:text-white">Se connecter</a>
-            <a href="/user/register/" class="bg-academic text-white px-5 py-2 rounded-lg text-sm font-medium transition shadow-sm hover:bg-[#0b3d2f]">S'inscrire</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'userprofile:dashboard' %}" class="border border-academic text-academic px-5 py-2 rounded-lg text-sm font-medium transition hover:bg-academic hover:text-white">Mon espace</a>
+                <a href="{% url 'userprofile:logout' %}" class="bg-academic text-white px-5 py-2 rounded-lg text-sm font-medium transition shadow-sm hover:bg-[#0b3d2f]">Déconnexion</a>
+            {% else %}
+                <a href="{% url 'userprofile:login' %}" class="border border-academic text-academic px-5 py-2 rounded-lg text-sm font-medium transition hover:bg-academic hover:text-white">Se connecter</a>
+                <a href="{% url 'userprofile:register' %}" class="bg-academic text-white px-5 py-2 rounded-lg text-sm font-medium transition shadow-sm hover:bg-[#0b3d2f]">S'inscrire</a>
+            {% endif %}
         </div>
     </div>
 </nav>

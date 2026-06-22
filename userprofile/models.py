@@ -24,6 +24,9 @@ class CustomUser(AbstractUser):
     approved_reviews_count = models.PositiveIntegerField(default=0)
     last_activity = models.DateTimeField(null=True, blank=True)
 
+    failed_login_attempts = models.PositiveIntegerField(default=0)
+    locked_at = models.DateTimeField(null=True, blank=True)
+
     objects = CustomUserManager()
 
     class Meta:
@@ -40,6 +43,11 @@ class CustomUser(AbstractUser):
     @property
     def is_simple_user(self):
         return self.role == UserRole.USER
+
+    def is_locked(self):
+        if self.locked_at and timezone.now() < self.locked_at + timedelta(minutes=15):
+            return True
+        return False
 
     def check_contributor_eligibility(self):
         from .constants import CONTRIBUTOR_THRESHOLD
@@ -67,3 +75,20 @@ class Profile(models.Model):
 
     def __str__(self):
         return f"Profil de {self.user.username}"
+
+
+class EmailVerificationToken(models.Model):
+    user = models.ForeignKey('userprofile.CustomUser', on_delete=models.CASCADE, related_name='email_tokens')
+    token = models.CharField(max_length=64, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    verified_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = 'Token de vérification email'
+        verbose_name_plural = 'Tokens de vérification email'
+
+    def is_valid(self):
+        return self.verified_at is None and self.created_at >= timezone.now() - timedelta(hours=24)
+
+    def __str__(self):
+        return f"Token pour {self.user.username}"

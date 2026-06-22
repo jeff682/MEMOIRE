@@ -10,5 +10,7 @@ urlpatterns = [
     path('rechercher/', views.search_view, name='recherche'),
     path('mes-articles/', views.my_articles_view, name='my_articles'),
     path('soumettre/', views.submit_article_view, name='submit'),
+    path('<slug:slug>/assigner/', views.assign_reviewer_view, name='assign_reviewer'),
+    path('<slug:slug>/decision/', views.review_decision_view, name='review_decision'),
     path('<slug:slug>/', views.work_detail_view, name='detail'),
 ]

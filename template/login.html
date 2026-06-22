@@ -63,7 +63,7 @@
                         {{ form.remember_me }}
                         Se souvenir de moi
                     </label>
-                    <a href="#" class="text-xs font-medium text-primary hover:text-accent transition-colors">Mot de passe oublié ?</a>
+                    <a href="{% url 'userprofile:password_reset' %}" class="text-xs font-medium text-primary hover:text-accent transition-colors">Mot de passe oublié ?</a>
                 </div>
                 <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-primary text-white text-sm font-semibold hover:opacity-90 transition-colors">
                     Se connecter <i class="fas fa-arrow-right text-sm"></i>
@@ -72,7 +72,7 @@
             <div class="mt-8 pt-6 border-t border-border text-center">
                 <p class="text-sm text-muted-foreground">
                     Pas encore de compte ?
-                    <a href="/user/register/" class="font-medium text-primary hover:text-accent transition-colors">S'inscrire</a>
+                    <a href="{% url 'userprofile:register' %}" class="font-medium text-primary hover:text-accent transition-colors">S'inscrire</a>
                 </p>
             </div>
         </div>

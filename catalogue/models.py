@@ -51,6 +51,10 @@ class Work(models.Model):
     author = models.ForeignKey('userprofile.CustomUser', on_delete=models.CASCADE, related_name='works')
     category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='works')
     abstract = models.TextField()
+    tags = models.CharField(max_length=300, blank=True, help_text="Mots-clés séparés par des virgules")
+    language = models.CharField(max_length=10, default='fr', help_text="Code langue ISO 639-1")
+    pages = models.PositiveIntegerField(null=True, blank=True)
+    institution = models.CharField(max_length=200, blank=True)
     file = models.FileField(upload_to='works/', blank=True, null=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
     work_type = models.CharField(max_length=20, choices=TYPE_CHOICES, default='memoir')
@@ -121,3 +125,65 @@ class Comment(models.Model):
 
     def __str__(self):
         return f"Commentaire sur {self.work.title}"
+
+
+class WorkVersion(models.Model):
+    work = models.ForeignKey(Work, on_delete=models.CASCADE, related_name='versions')
+    file = models.FileField(upload_to='works/versions/')
+    created_at = models.DateTimeField(auto_now_add=True)
+    note = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        verbose_name = 'Version d\'œuvre'
+        verbose_name_plural = 'Versions d\'œuvre'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Version {self.created_at.strftime('%d/%m/%Y')} de {self.work.title}"
+
+
+class WorkAssignment(models.Model):
+    STATUS_CHOICES = (
+        ('assigned', 'Assigné'),
+        ('in_progress', 'En cours'),
+        ('completed', 'Terminé'),
+        ('declined', 'Refusé'),
+    )
+
+    work = models.ForeignKey(Work, on_delete=models.CASCADE, related_name='assignments')
+    reviewer = models.ForeignKey('userprofile.CustomUser', on_delete=models.CASCADE, related_name='review_assignments')
+    assigned_at = models.DateTimeField(auto_now_add=True)
+    deadline = models.DateTimeField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='assigned')
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        verbose_name = 'Assignment de révision'
+        verbose_name_plural = 'Assignments de révision'
+        ordering = ['-assigned_at']
+        unique_together = ('work', 'reviewer')
+
+    def __str__(self):
+        return f"Assignment {self.work.title} -> {self.reviewer.username}"
+
+
+class ReviewDecision(models.Model):
+    DECISION_CHOICES = (
+        ('accept', 'Accepter'),
+        ('minor_revision', 'Révision mineure'),
+        ('major_revision', 'Révision majeure'),
+        ('reject', 'Rejeter'),
+    )
+
+    assignment = models.OneToOneField(WorkAssignment, on_delete=models.CASCADE, related_name='decision')
+    decision = models.CharField(max_length=20, choices=DECISION_CHOICES)
+    comments = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Décision de révision'
+        verbose_name_plural = 'Décisions de révision'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Décision {self.assignment.work.title}: {self.get_decision_display()}"

@@ -1,13 +1,20 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout
+from django.core.paginator import Paginator, EmptyPage
+from django.db.models import Count, Q
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db.models import Sum, Count, Q
+from django.core.mail import send_mail
+from django.conf import settings
+from django.utils import timezone
+from django.db.models import Sum, Count, Q as QFilter
 from django.views.decorators.csrf import ensure_csrf_cookie
+from django_ratelimit.decorators import ratelimit
 from catalogue.models import Work, Category, Review, Comment
 from .forms import CustomUserCreationForm, CustomAuthenticationForm, ProfileUpdateForm, ProfileForm
-from .models import Profile, CustomUser
+from .models import Profile, CustomUser, EmailVerificationToken
 from .decorators import contributor_required, admin_required
+from .services import check_and_promote_to_contributor, export_user_data, request_account_deletion
 
 
 def build_author_notifications(user):
@@ -93,20 +100,44 @@ def comment_stats(user):
 
 
 @ensure_csrf_cookie
+@ratelimit(key='post:username', rate='10/m', block=True)
+@ratelimit(key='ip', rate='20/m', block=True)
 def register_view(request):
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)
-            messages.success(request, 'Bienvenue ! Votre compte a été créé.')
-            return redirect('userprofile:dashboard')
+            token = EmailVerificationToken.objects.create(user=user)
+            verification_url = request.build_absolute_uri(
+                f'/user/verify-email/{token.token}/'
+            )
+            send_mail(
+                subject='Vérifiez votre adresse email',
+                message=f'Bonjour {user.first_name},\n\nCliquez sur ce lien pour vérifier votre email : {verification_url}\n\nCordialement,\nL\'équipe Mémoire Écrite',
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[user.email],
+            )
+            messages.success(request, 'Inscription réussie. Vérifiez votre email pour activer votre compte.')
+            return redirect('userprofile:login')
     else:
         form = CustomUserCreationForm()
     return render(request, 'register.html', {'form': form})
 
 
+def verify_email_view(request, token):
+    token_obj = get_object_or_404(EmailVerificationToken, token=token)
+    if not token_obj.is_valid():
+        messages.error(request, 'Lien invalide ou expiré.')
+        return redirect('userprofile:login')
+    token_obj.verified_at = timezone.now()
+    token_obj.save(update_fields=['verified_at'])
+    messages.success(request, 'Email vérifié. Vous pouvez maintenant vous connecter.')
+    return redirect('userprofile:login')
+
+
 @ensure_csrf_cookie
+@ratelimit(key='post:username', rate='10/m', block=True)
+@ratelimit(key='ip', rate='20/m', block=True)
 def login_view(request):
     if request.method == 'POST':
         form = CustomAuthenticationForm(request, data=request.POST)

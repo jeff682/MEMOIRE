@@ -3,8 +3,9 @@ from django.core.paginator import Paginator, EmptyPage
 from django.db.models import Count, Q
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from .models import Work, Category, Review, Comment
-from .forms import WorkForm, ReviewForm, CommentForm
+from userprofile.decorators import contributor_required, admin_required
+from .models import Work, Category, Review, Comment, WorkAssignment, ReviewDecision
+from .forms import WorkForm, ReviewForm, CommentForm, WorkAssignmentForm, ReviewDecisionForm
 
 
 def catalogue_view(request):
@@ -170,6 +171,7 @@ def my_articles_view(request):
 
 
 @login_required
+@contributor_required
 def submit_article_view(request):
     if request.method == 'POST':
         form = WorkForm(request.POST, request.FILES)
@@ -182,6 +184,43 @@ def submit_article_view(request):
             return redirect('userprofile:dashboard')
     else:
         form = WorkForm()
-    
+
     categories = Category.objects.filter(is_active=True)
     return render(request, 'submit_article.html', {'form': form, 'categories': categories})
+
+
+@login_required
+@contributor_required
+@admin_required
+def assign_reviewer_view(request, slug):
+    work = get_object_or_404(Work, slug=slug, status='pending')
+    if request.method == 'POST':
+        form = WorkAssignmentForm(request.POST)
+        if form.is_valid():
+            assignment = form.save(commit=False)
+            assignment.work = work
+            assignment.save()
+            messages.success(request, 'Réviseur assigné avec succès.')
+            return redirect('catalogue:detail', slug=work.slug)
+    else:
+        form = WorkAssignmentForm()
+    return render(request, 'assign_reviewer.html', {'form': form, 'work': work})
+
+
+@login_required
+@contributor_required
+def review_decision_view(request, slug):
+    assignment = get_object_or_404(WorkAssignment, work__slug=slug, reviewer=request.user, status='in_progress')
+    if request.method == 'POST':
+        form = ReviewDecisionForm(request.POST)
+        if form.is_valid():
+            decision = form.save(commit=False)
+            decision.assignment = assignment
+            decision.save()
+            assignment.status = 'completed'
+            assignment.save(update_fields=['status'])
+            messages.success(request, 'Votre décision a été enregistrée.')
+            return redirect('catalogue:detail', slug=assignment.work.slug)
+    else:
+        form = ReviewDecisionForm()
+    return render(request, 'review_decision.html', {'form': form, 'assignment': assignment})

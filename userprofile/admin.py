@@ -25,7 +25,10 @@ class CustomUserAdmin(UserAdmin):
 
     @admin.action(description='Promouvoir en contributeur')
     def promote_to_contributor(self, request, queryset):
-        queryset.update(role=UserRole.CONTRIBUTOR)
+        for user in queryset:
+            if user.role != UserRole.CONTRIBUTOR:
+                user.role = UserRole.CONTRIBUTOR
+                user.save(update_fields=['role'])
 
     @admin.action(description='Demander la suppression du compte')
     def request_account_deletion(self, request, queryset):

@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.db.models import Count, Q
 from django.utils import timezone
-from .models import Category, Work, Review, Comment
+from .models import Category, Work, Review, Comment, WorkAssignment, ReviewDecision, WorkVersion
 
 
 @admin.register(Category)
@@ -71,3 +71,33 @@ class CommentAdmin(admin.ModelAdmin):
     def reject_comments(self, request, queryset):
         queryset.update(status='rejected')
     reject_comments.short_description = "Rejeter les commentaires"
+
+
+@admin.register(WorkAssignment)
+class WorkAssignmentAdmin(admin.ModelAdmin):
+    list_display = ('work', 'reviewer', 'assigned_at', 'deadline', 'status')
+    list_filter = ('status', 'assigned_at', 'deadline')
+    search_fields = ('work__title', 'reviewer__username')
+    actions = ['mark_in_progress', 'mark_completed']
+
+    def mark_in_progress(self, request, queryset):
+        queryset.update(status='in_progress')
+    mark_in_progress.short_description = "Marquer en cours"
+
+    def mark_completed(self, request, queryset):
+        queryset.update(status='completed')
+    mark_completed.short_description = "Marquer terminé"
+
+
+@admin.register(ReviewDecision)
+class ReviewDecisionAdmin(admin.ModelAdmin):
+    list_display = ('assignment', 'decision', 'created_at')
+    list_filter = ('decision', 'created_at')
+    search_fields = ('assignment__work__title', 'comments')
+
+
+@admin.register(WorkVersion)
+class WorkVersionAdmin(admin.ModelAdmin):
+    list_display = ('work', 'created_at', 'note')
+    list_filter = ('created_at',)
+    search_fields = ('work__title', 'note')

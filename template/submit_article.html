@@ -150,48 +150,7 @@
 
 <div class="dashboard-wrapper">
 
-    <aside class="sidebar-user">
-        <div class="user-card">
-            <div class="avatar">
-                {{ user.username|first|upper }}
-            </div>
-            <div class="name">{{ user.get_full_name|default:user.username }}</div>
-            <span class="role">{% if user.role == 'contributor' %}⭐ Contributeur{% else %}👤 Utilisateur{% endif %}</span>
-        </div>
-
-        <nav>
-            <a href="{% url 'userprofile:dashboard' %}" class="nav-link">
-                <i class="fas fa-chart-pie"></i> Tableau de bord
-            </a>
-            <a href="{% url 'userprofile:my_reviews' %}" class="nav-link">
-                <i class="fas fa-star"></i> Mes critiques
-            </a>
-            <a href="{% url 'userprofile:my_comments' %}" class="nav-link">
-                <i class="fas fa-comment-dots"></i> Mes commentaires
-            </a>
-            <a href="{% url 'catalogue:my_articles' %}" class="nav-link">
-                <i class="fas fa-file-alt"></i> Mes articles
-            </a>
-
-            <div class="nav-divider"></div>
-
-            <a href="{% url 'catalogue:submit' %}" class="nav-link active">
-                <i class="fas fa-plus-circle"></i> Soumettre un article
-            </a>
-            <a href="{% url 'userprofile:notifications' %}" class="nav-link">
-                <i class="fas fa-bell"></i> Notifications
-            </a>
-            <a href="{% url 'userprofile:profile' %}" class="nav-link">
-                <i class="fas fa-user-cog"></i> Mon profil
-            </a>
-
-            <div class="nav-divider"></div>
-
-            <a href="{% url 'userprofile:logout' %}" class="nav-link logout">
-                <i class="fas fa-sign-out-alt"></i> Déconnexion
-            </a>
-        </nav>
-    </aside>
+    {% include "include/sidebar-user.html" %}
 
     <main class="main-content">
         <div class="flex items-center justify-between mb-6">
@@ -222,6 +181,24 @@
                 <div>
                     <label class="block text-xs font-semibold text-foreground mb-2">Résumé</label>
                     {{ form.abstract }}
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-foreground mb-2">Mots-clés</label>
+                    {{ form.tags }}
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-foreground mb-2">Langue</label>
+                        {{ form.language }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-foreground mb-2">Pages</label>
+                        {{ form.pages }}
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-foreground mb-2">Institution</label>
+                    {{ form.institution }}
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-foreground mb-2">Fichier (PDF)</label>
