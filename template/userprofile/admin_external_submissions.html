@@ -1,0 +1,610 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Soumissions Externes · Administration{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ============================================================
+       STYLES SPÉCIFIQUES AUX SOUMISSIONS EXTERNES
+       ============================================================ */
+
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.75rem;
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+    .page-header h1 {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #1F2937;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .page-header h1 i {
+        color: #2563EB;
+    }
+    .page-header .subtitle {
+        color: #6B7280;
+        font-size: .82rem;
+        margin-top: .15rem;
+    }
+    .page-header .subtitle strong {
+        color: #1F2937;
+    }
+    .page-header .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.4rem 1rem;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #6B7280;
+        border: 1px solid #e5e7eb;
+        background: white;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    .page-header .btn-back:hover {
+        background: #f3f4f6;
+        border-color: #0F4C3A40;
+        color: #1F2937;
+    }
+
+    /* --- Stats --- */
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        padding: 1.1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+        transition: all 0.2s;
+    }
+    .stat-card:hover {
+        border-color: #C79A5B40;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .95rem;
+        flex-shrink: 0;
+    }
+    .stat-icon.blue {
+        background: rgba(37, 99, 235, 0.1);
+        color: #2563EB;
+    }
+    .stat-icon.gold {
+        background: rgba(199, 154, 91, 0.1);
+        color: #C79A5B;
+    }
+    .stat-icon.green {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10B981;
+    }
+    .stat-icon.red {
+        background: rgba(239, 68, 68, 0.1);
+        color: #DC2626;
+    }
+    .stat-num {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #1F2937;
+    }
+    .stat-lbl {
+        font-size: .7rem;
+        color: #6B7280;
+        margin-top: .1rem;
+    }
+
+    /* --- Filtres --- */
+    .filter-bar {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.25rem;
+        background: white;
+        padding: 0.5rem 0.8rem;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+    }
+    .filter-bar .pill {
+        padding: 0.25rem 1rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        border: 1px solid #e5e7eb;
+        background: white;
+        color: #6B7280;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .filter-bar .pill:hover {
+        border-color: #0F4C3A;
+        color: #0F4C3A;
+    }
+    .filter-bar .pill.active {
+        background: #0F4C3A;
+        color: white;
+        border-color: #0F4C3A;
+    }
+    .filter-bar .pill .count {
+        background: rgba(255,255,255,0.2);
+        padding: 0.05rem 0.4rem;
+        border-radius: 10px;
+        font-size: 0.6rem;
+        margin-left: 0.2rem;
+    }
+    .filter-bar .pill.active .count {
+        background: rgba(255,255,255,0.2);
+    }
+
+    /* --- Carte de soumission --- */
+    .sub-card {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        padding: 1.25rem;
+        margin-bottom: .75rem;
+        transition: all .2s;
+    }
+    .sub-card:hover {
+        border-color: #C79A5B40;
+        box-shadow: 0 4px 14px rgba(15, 76, 58, .04);
+    }
+    .sub-card .sub-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: .5rem;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+    .sub-card .sub-title {
+        font-weight: 600;
+        color: #1F2937;
+        font-size: .95rem;
+    }
+    .sub-card .sub-title a {
+        color: #0F4C3A;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+    .sub-card .sub-title a:hover {
+        color: #C79A5B;
+        text-decoration: underline;
+    }
+    .sub-card .sub-meta {
+        font-size: .72rem;
+        color: #6B7280;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        flex-wrap: wrap;
+        margin-top: .1rem;
+    }
+    .sub-card .sub-meta .sep {
+        color: #D1D5DB;
+    }
+    .sub-card .sub-meta strong {
+        color: #1F2937;
+    }
+    .sub-card .sub-note {
+        font-size: .82rem;
+        color: #4B5563;
+        margin-top: .5rem;
+        padding: .5rem .75rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border-left: 3px solid #C79A5B;
+    }
+    .sub-card .sub-note i {
+        color: #C79A5B;
+        margin-right: .3rem;
+    }
+
+    .badge-status {
+        font-size: .65rem;
+        font-weight: 700;
+        padding: .15rem .7rem;
+        border-radius: 20px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        flex-shrink: 0;
+    }
+    .badge-status i {
+        font-size: 0.55rem;
+    }
+    .badge-status.pending {
+        background: #FEF3C7;
+        color: #92400E;
+    }
+    .badge-status.pending i {
+        color: #F59E0B;
+    }
+    .badge-status.published {
+        background: #D1FAE5;
+        color: #065F46;
+    }
+    .badge-status.published i {
+        color: #10B981;
+    }
+    .badge-status.rejected {
+        background: #FEE2E2;
+        color: #991B1B;
+    }
+    .badge-status.rejected i {
+        color: #EF4444;
+    }
+    .badge-status.draft {
+        background: #F3F4F6;
+        color: #4B5563;
+    }
+
+    .sub-actions {
+        display: flex;
+        gap: .5rem;
+        margin-top: .75rem;
+        flex-wrap: wrap;
+    }
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.25rem 0.8rem;
+        border-radius: 6px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+    .btn-action i {
+        font-size: 0.65rem;
+    }
+    .btn-action.accept {
+        background: #D1FAE5;
+        color: #065F46;
+    }
+    .btn-action.accept:hover {
+        background: #A7F3D0;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+    }
+    .btn-action.reject {
+        background: #FEE2E2;
+        color: #991B1B;
+    }
+    .btn-action.reject:hover {
+        background: #FECACA;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+    }
+    .btn-action.view {
+        background: #E0E7FF;
+        color: #3730A3;
+    }
+    .btn-action.view:hover {
+        background: #C7D2FE;
+        transform: translateY(-1px);
+    }
+
+    /* --- État vide --- */
+    .empty-box {
+        text-align: center;
+        padding: 3.5rem 1.5rem;
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+    }
+    .empty-box i {
+        font-size: 2.5rem;
+        color: #C79A5B;
+        margin-bottom: .75rem;
+        opacity: 0.5;
+    }
+    .empty-box h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1F2937;
+        margin-bottom: .3rem;
+    }
+    .empty-box p {
+        font-size: .82rem;
+        color: #6B7280;
+    }
+
+    /* --- Pagination --- */
+    .pagination-wrap {
+        display: flex;
+        justify-content: center;
+        gap: .5rem;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e5e7eb;
+    }
+    .pagination-wrap .page-link {
+        padding: 0.3rem 0.8rem;
+        border-radius: 6px;
+        border: 1px solid #e5e7eb;
+        font-size: 0.8rem;
+        color: #6B7280;
+        text-decoration: none;
+        transition: all 0.2s;
+        background: white;
+    }
+    .pagination-wrap .page-link:hover {
+        background: #f3f4f6;
+        border-color: #0F4C3A40;
+        color: #1F2937;
+    }
+    .pagination-wrap .page-link.active {
+        background: #0F4C3A;
+        color: white;
+        border-color: #0F4C3A;
+    }
+    .pagination-wrap .page-info {
+        display: flex;
+        align-items: center;
+        font-size: 0.8rem;
+        color: #6B7280;
+        padding: 0.3rem 0.8rem;
+    }
+
+    /* --- Responsive --- */
+    @media (max-width: 768px) {
+        .stats-row {
+            grid-template-columns: 1fr 1fr;
+        }
+        .page-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .filter-bar {
+            flex-wrap: wrap;
+        }
+        .sub-card .sub-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .sub-actions {
+            flex-wrap: wrap;
+        }
+    }
+    @media (max-width: 480px) {
+        .stats-row {
+            grid-template-columns: 1fr;
+        }
+        .sub-card .sub-meta {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.2rem;
+        }
+        .sub-card .sub-meta .sep {
+            display: none;
+        }
+    }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+
+<div class="dash-layout">
+    {% include "userprofile/include/sidebar-dash.html" %}
+    
+    <main class="main">
+
+        <!-- ============================================================
+        EN-TÊTE
+        ============================================================ -->
+        <div class="page-header">
+            <div>
+                <h1>
+                    <i class="fas fa-inbox"></i>
+                    Soumissions Externes
+                </h1>
+                <div class="subtitle">
+                    Validez les propositions soumises via le formulaire externe ·
+                    <strong>{{ submissions|length }}</strong> soumission{% if submissions|length > 1 %}s{% endif %}
+                </div>
+            </div>
+            <a href="{% url 'userprofile:dashboard' %}" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+        </div>
+
+        <!-- ============================================================
+        STATISTIQUES
+        ============================================================ -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-inbox"></i></div>
+                <div>
+                    <div class="stat-num">{{ submissions|length }}</div>
+                    <div class="stat-lbl">Total soumissions</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon gold"><i class="fas fa-clock"></i></div>
+                <div>
+                    <div class="stat-num">{{ pending_count|default:0 }}</div>
+                    <div class="stat-lbl">En attente</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+                <div>
+                    <div class="stat-num">{{ accepted_count|default:0 }}</div>
+                    <div class="stat-lbl">Acceptées</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        FILTRES
+        ============================================================ -->
+        <div class="filter-bar">
+            <button class="pill active" onclick="filterSubmissions('all', this)">
+                Tous <span class="count">{{ submissions|length }}</span>
+            </button>
+            <button class="pill" onclick="filterSubmissions('pending', this)">
+                En attente <span class="count">{{ pending_count|default:0 }}</span>
+            </button>
+            <button class="pill" onclick="filterSubmissions('published', this)">
+                Acceptés <span class="count">{{ accepted_count|default:0 }}</span>
+            </button>
+            <button class="pill" onclick="filterSubmissions('rejected', this)">
+                Rejetés <span class="count">{{ rejected_count|default:0 }}</span>
+            </button>
+        </div>
+
+        <!-- ============================================================
+        LISTE DES SOUMISSIONS
+        ============================================================ -->
+        {% if submissions %}
+            {% for sub in submissions %}
+            <div class="sub-card" data-status="{{ sub.work.status }}">
+                <div class="sub-header">
+                    <div>
+                        <div class="sub-title">
+                            <a href="{% url 'catalogue:detail' sub.work.slug %}">
+                                {{ sub.work.title|truncatechars:65 }}
+                            </a>
+                        </div>
+                        <div class="sub-meta">
+                            <i class="fas fa-user"></i>
+                            Soumis par <strong>{{ sub.submitter.get_full_name|default:sub.submitter.username }}</strong>
+                            <span class="sep">·</span>
+                            <i class="fas fa-calendar-alt"></i>
+                            {{ sub.created_at|date:"d/m/Y" }}
+                            <span class="sep">·</span>
+                            <i class="fas fa-clock"></i>
+                            {{ sub.created_at|date:"H:i" }}
+                        </div>
+                    </div>
+                    <span class="badge-status {{ sub.work.status }}">
+                        {% if sub.work.status == 'pending' %}
+                            <i class="fas fa-clock"></i> En attente
+                        {% elif sub.work.status == 'published' %}
+                            <i class="fas fa-check"></i> Accepté
+                        {% elif sub.work.status == 'rejected' %}
+                            <i class="fas fa-times"></i> Rejeté
+                        {% else %}
+                            <i class="fas fa-file"></i> {{ sub.work.get_status_display }}
+                        {% endif %}
+                    </span>
+                </div>
+
+                {% if sub.note %}
+                <div class="sub-note">
+                    <i class="fas fa-pen"></i>
+                    {{ sub.note }}
+                </div>
+                {% endif %}
+
+                {% if sub.work.status == 'pending' %}
+                <div class="sub-actions">
+                    <form method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="submission_id" value="{{ sub.id }}">
+                        <button type="submit" name="action" value="accept" class="btn-action accept">
+                            <i class="fas fa-check"></i> Accepter
+                        </button>
+                    </form>
+                    <form method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="submission_id" value="{{ sub.id }}">
+                        <button type="submit" name="action" value="reject" class="btn-action reject">
+                            <i class="fas fa-times"></i> Rejeter
+                        </button>
+                    </form>
+                    <a href="{% url 'catalogue:detail' sub.work.slug %}" class="btn-action view">
+                        <i class="fas fa-eye"></i> Voir
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <!-- ============================================================
+            PAGINATION
+            ============================================================ -->
+            {% if submissions.has_other_pages %}
+            <div class="pagination-wrap">
+                {% if submissions.has_previous %}
+                <a href="?page={{ submissions.previous_page_number }}" class="page-link">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                {% endif %}
+                <span class="page-info">{{ submissions.number }} / {{ submissions.paginator.num_pages }}</span>
+                {% if submissions.has_next %}
+                <a href="?page={{ submissions.next_page_number }}" class="page-link">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        {% else %}
+            <!-- ============================================================
+            ÉTAT VIDE
+            ============================================================ -->
+            <div class="empty-box">
+                <i class="fas fa-inbox"></i>
+                <h3>Aucune soumission externe</h3>
+                <p>Les propositions soumises via le formulaire externe apparaîtront ici.</p>
+            </div>
+        {% endif %}
+
+    </main>
+</div>
+
+<!-- ============================================================
+JAVASCRIPT : FILTRES
+============================================================ -->
+<script>
+    function filterSubmissions(filter, button) {
+        // Retirer la classe active de tous les pills
+        document.querySelectorAll('.filter-bar .pill').forEach(p => {
+            p.classList.remove('active');
+        });
+        // Ajouter la classe active au bouton cliqué
+        button.classList.add('active');
+        
+        // Filtrer les cartes
+        const cards = document.querySelectorAll('.sub-card');
+        cards.forEach(card => {
+            if (filter === 'all') {
+                card.style.display = 'block';
+            } else {
+                const status = card.dataset.status;
+                card.style.display = status === filter ? 'block' : 'none';
+            }
+        });
+    }
+</script>
+
+{% endblock content %}
+{% block footer %}{% endblock footer %}

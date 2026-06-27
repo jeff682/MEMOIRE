@@ -42,7 +42,7 @@ def _track_review_comment_status(sender, instance, **kwargs):
         return
     if sender._meta.app_label != 'catalogue':
         return
-    if sender.__name__ not in ('Review', 'Comment'):
+    if sender.__name__ not in ('Comment',):
         return
     if not instance.pk:
         return
@@ -59,7 +59,7 @@ def _apply_approved_counter(sender, instance, created, **kwargs):
         return
     if sender._meta.app_label != 'catalogue':
         return
-    if sender.__name__ not in ('Review', 'Comment'):
+    if sender.__name__ not in ('Comment',):
         return
     previous_status = _catalogue_status_tracker.pop(instance.pk, None)
     if previous_status == 'approved' or instance.status != 'approved':
@@ -67,7 +67,7 @@ def _apply_approved_counter(sender, instance, created, **kwargs):
     author = getattr(instance, 'author', None)
     if not author:
         return
-    field = 'approved_reviews_count' if sender.__name__ == 'Review' else 'approved_comments_count'
+    field = 'approved_reviews_count' if getattr(instance, 'rating', None) else 'approved_comments_count'
     User.objects.filter(pk=author.pk).update(**{field: F(field) + 1})
     try:
         user = User.objects.get(pk=author.pk)

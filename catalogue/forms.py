@@ -1,7 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 from django.contrib.auth import get_user_model
-from .models import Work, Review, Comment, WorkAssignment, ReviewDecision
+from .models import Work, Comment, WorkAssignment, ReviewDecision
 
 User = get_user_model()
 
@@ -9,12 +9,13 @@ User = get_user_model()
 class WorkForm(forms.ModelForm):
     class Meta:
         model = Work
-        fields = ['title', 'category', 'abstract', 'work_type', 'file', 'tags', 'language', 'pages', 'institution']
+        fields = ['title', 'abstract', 'content', 'category', 'work_type', 'file', 'tags', 'language', 'pages', 'institution']
         widgets = {
             'title': forms.TextInput(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all'}),
             'abstract': forms.Textarea(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all', 'rows': 4}),
+            'content': forms.Textarea(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all', 'rows': 14, 'placeholder': 'Rédigez votre article ici...'}),
+            'category': forms.HiddenInput(),
             'work_type': forms.Select(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all'}),
-            'category': forms.Select(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all'}),
             'file': forms.FileInput(attrs={'class': 'w-full px-4 py-2 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none'}),
             'tags': forms.TextInput(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all', 'placeholder': 'Mots-clés séparés par des virgules'}),
             'language': forms.TextInput(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all'}),
@@ -34,22 +35,21 @@ class WorkForm(forms.ModelForm):
         return file
 
 
-class ReviewForm(forms.ModelForm):
-    class Meta:
-        model = Review
-        fields = ['content']
-        widgets = {
-            'content': forms.Textarea(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all', 'rows': 3, 'placeholder': 'Votre critique...'}),
-        }
-
-
 class CommentForm(forms.ModelForm):
+    rating = forms.ChoiceField(
+        choices=[(i, f"{i} ⭐") for i in range(1, 6)],
+        widget=forms.RadioSelect(attrs={'class': 'flex gap-2'}),
+        required=False,
+        label='Note (optionnelle pour une critique)'
+    )
+    content = forms.CharField(
+        widget=forms.Textarea(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all', 'rows': 3, 'placeholder': 'Votre commentaire...'}),
+        label='Commentaire',
+        min_length=10,
+    )
     class Meta:
         model = Comment
-        fields = ['content']
-        widgets = {
-            'content': forms.Textarea(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all', 'rows': 2, 'placeholder': 'Votre commentaire...'}),
-        }
+        fields = ['rating', 'content']
 
 
 class WorkAssignmentForm(forms.ModelForm):

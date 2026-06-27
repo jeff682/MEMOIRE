@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.db.models import Count, Q
 from django.utils import timezone
-from .models import Category, Work, Review, Comment, WorkAssignment, ReviewDecision, WorkVersion
+from .models import Category, Work, Comment, WorkAssignment, ReviewDecision, WorkVersion
 
 
 @admin.register(Category)
@@ -39,22 +39,6 @@ class WorkAdmin(admin.ModelAdmin):
     def reject_works(self, request, queryset):
         queryset.update(status='rejected')
     reject_works.short_description = "Rejeter les œuvres sélectionnées"
-
-
-@admin.register(Review)
-class ReviewAdmin(admin.ModelAdmin):
-    list_display = ('work', 'author', 'status', 'created_at')
-    list_filter = ('status', 'created_at')
-    search_fields = ('content', 'work__title', 'author__username')
-    actions = ['approve_reviews', 'reject_reviews']
-
-    def approve_reviews(self, request, queryset):
-        queryset.update(status='approved')
-    approve_reviews.short_description = "Approuver les critiques"
-
-    def reject_reviews(self, request, queryset):
-        queryset.update(status='rejected')
-    reject_reviews.short_description = "Rejeter les critiques"
 
 
 @admin.register(Comment)

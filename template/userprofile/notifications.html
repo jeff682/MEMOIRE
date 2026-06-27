@@ -1,0 +1,156 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Notifications · Mémoire Écrite{% endblock %}
+
+{% block extra_head %}
+<style>
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.75rem; flex-wrap: wrap; gap: .75rem;
+}
+.page-header h1 { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+.page-header p { font-size: .82rem; color: var(--muted); margin-top: .15rem; }
+
+.stats-row {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1rem; margin-bottom: 1.5rem;
+}
+.stat-card {
+  background: var(--surface); border-radius: 14px;
+  border: 1px solid var(--border); padding: 1.1rem 1.25rem;
+  display: flex; align-items: center; gap: .85rem; transition: all .2s;
+}
+.stat-card:hover { border-color: #C79A5B40; box-shadow: 0 4px 12px rgba(15,76,58,.05); }
+.stat-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .95rem; flex-shrink: 0;
+}
+.stat-icon.green { background: rgba(16,185,129,0.1); color: #10B981; }
+.stat-icon.gold  { background: rgba(199,154,91,0.1); color: var(--gold); }
+.stat-icon.red   { background: rgba(239,68,68,0.1); color: var(--danger); }
+.stat-icon.blue  { background: rgba(59,130,246,0.1); color: var(--info); }
+.stat-num { font-family: 'Poppins'; font-size: 1.35rem; font-weight: 700; color: var(--text); }
+.stat-lbl { font-size: .7rem; color: var(--muted); margin-top: .1rem; }
+
+.notif-item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 1.1rem 1.25rem;
+  margin-bottom: .75rem; transition: all .2s;
+  display: flex; gap: 1rem; align-items: flex-start;
+}
+.notif-item:hover {
+  border-color: #C79A5B40;
+  box-shadow: 0 4px 14px rgba(15,76,58,.04);
+  transform: translateX(3px);
+}
+.notif-item.unread {
+  border-left: 3px solid var(--accent);
+  background: rgba(15, 76, 58, 0.02);
+}
+.notif-icon {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; flex-shrink: 0;
+}
+.notif-icon.green { background: rgba(16,185,129,0.1); color: #10B981; }
+.notif-icon.gold  { background: rgba(199,154,91,0.1); color: var(--gold); }
+.notif-icon.red   { background: rgba(239,68,68,0.1); color: var(--danger); }
+.notif-icon.blue  { background: rgba(59,130,246,0.1); color: var(--info); }
+.notif-body { flex: 1; min-width: 0; }
+.notif-title {
+  font-size: .88rem; font-weight: 600; color: var(--text);
+  margin-bottom: .25rem; line-height: 1.4;
+}
+.notif-message {
+  font-size: .8rem; color: #4B5563; line-height: 1.55;
+  margin-bottom: .4rem;
+}
+.notif-time {
+  font-size: .68rem; color: var(--muted);
+  display: inline-flex; align-items: center; gap: .3rem;
+}
+.notif-action {
+  margin-left: .5rem; flex-shrink: 0;
+}
+
+.empty-box {
+  text-align: center; padding: 3.5rem 1.5rem;
+  background: var(--surface); border-radius: 14px; border: 1px solid var(--border);
+}
+.empty-box i { font-size: 2.5rem; color: var(--gold); margin-bottom: .75rem; }
+.empty-box h3 { font-size: 1rem; font-weight: 600; margin-bottom: .3rem; }
+.empty-box p { font-size: .82rem; color: var(--muted); }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+<div class="dash-layout">
+  {% include "userprofile/include/sidebar-dash.html" %}
+  <main class="main">
+
+    <div class="page-header">
+      <div>
+        <h1>🔔 Notifications</h1>
+        <p>Suivez les mises à jour de vos publications et interactions</p>
+      </div>
+      <a href="{% url 'userprofile:dashboard' %}" class="btn-cancel">
+        <i class="fas fa-arrow-left"></i> Dashboard
+      </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-bell"></i></div>
+        <div class="stat-num">{{ notifications|length }}</div><div class="stat-lbl">Total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon gold"><i class="fas fa-clock"></i></div>
+        <div class="stat-num">{{ stats.pending_works|default:0 }}</div><div class="stat-lbl">En attente</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red"><i class="fas fa-times-circle"></i></div>
+        <div class="stat-num">{{ stats.rejected_works|default:0 }}</div><div class="stat-lbl">À corriger</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+        <div class="stat-num">{{ stats.published_works|default:0 }}</div><div class="stat-lbl">Publiées</div>
+      </div>
+    </div>
+
+    {% if notifications %}
+      {% for notif in notifications %}
+      <div class="notif-item{% if not notif.read %} unread{% endif %}">
+        <div class="notif-icon" style="background: {{ notif.icon_bg }}; color: {{ notif.icon_color }};">
+          <i class="fas {{ notif.icon }}"></i>
+        </div>
+        <div class="notif-body">
+          <div class="notif-title">{{ notif.title|default:notif.message|truncatechars:80 }}</div>
+          <div class="notif-message">{{ notif.message|truncatechars:120 }}</div>
+          <span class="notif-time">
+            <i class="fas fa-clock"></i> {{ notif.time|timesince }} ago
+          </span>
+        </div>
+        {% if notif.link %}
+        <div class="notif-action">
+          <a href="{{ notif.link }}" class="btn-accept" style="display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .75rem;font-size:.7rem;">
+            <i class="fas fa-external-link-alt"></i> Ouvrir
+          </a>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-box">
+        <i class="fas fa-bell-slash"></i>
+        <h3>Aucune notification</h3>
+        <p>Tous vos messages apparaîtront ici.</p>
+      </div>
+    {% endif %}
+
+  </main>
+</div>
+{% endblock content %}
+{% block footer %}{% endblock footer %}

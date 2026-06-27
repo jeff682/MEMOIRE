@@ -1,0 +1,607 @@
+{% extends "core/base.html" %}
+{% block title %}Gestion des utilisateurs · Mémoire Écrite{% endblock %}
+{% block extra_head %}
+<style>
+    /* ============================================================
+       STYLES AMÉLIORÉS
+       ============================================================ */
+
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+    .page-header h1 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        font-family: 'Poppins', sans-serif;
+        color: #1F2937;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .page-header h1 i {
+        color: #0F4C3A;
+    }
+    .page-header .subtitle {
+        color: #6B7280;
+        font-size: 0.8rem;
+        margin-top: 0.1rem;
+    }
+    .page-header .subtitle strong {
+        color: #1F2937;
+    }
+
+    /* --- Filtres --- */
+    .filter-bar {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+        background: white;
+        padding: 0.5rem 0.8rem;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+    }
+    .filter-bar input,
+    .filter-bar select {
+        padding: 0.4rem 0.7rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        background: #f8f9fa;
+        transition: all 0.2s;
+        color: #1F2937;
+        min-width: 140px;
+    }
+    .filter-bar input:focus,
+    .filter-bar select:focus {
+        outline: none;
+        border-color: #0F4C3A;
+        box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.08);
+        background: white;
+    }
+    .filter-bar .btn-filter {
+        padding: 0.4rem 1.2rem;
+        border-radius: 6px;
+        background: #0F4C3A;
+        color: white;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    .filter-bar .btn-filter:hover {
+        background: #0b3d2f;
+    }
+    .filter-bar .btn-reset {
+        padding: 0.4rem 1rem;
+        border-radius: 6px;
+        background: transparent;
+        color: #6B7280;
+        font-size: 0.8rem;
+        border: 1px solid #e5e7eb;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .filter-bar .btn-reset:hover {
+        background: #f3f4f6;
+        border-color: #0F4C3A40;
+        color: #1F2937;
+    }
+
+    /* --- Carte --- */
+    .card-users {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+    .card-users .card-header {
+        padding: 0.8rem 1.2rem;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        background: #f8f9fa;
+    }
+    .card-users .card-header .count {
+        font-size: 0.8rem;
+        color: #6B7280;
+    }
+    .card-users .card-header .count strong {
+        color: #1F2937;
+    }
+
+    /* --- Tableau --- */
+    .table-wrap {
+        overflow-x: auto;
+        padding: 0 0.2rem;
+    }
+    .table-wrap table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+    }
+    .table-wrap thead {
+        background: #f8f9fa;
+        border-bottom: 2px solid #e5e7eb;
+    }
+    .table-wrap thead th {
+        text-align: left;
+        padding: 0.7rem 0.8rem;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #6B7280;
+        white-space: nowrap;
+    }
+    .table-wrap tbody tr {
+        border-bottom: 1px solid #f3f4f6;
+        transition: background 0.15s;
+    }
+    .table-wrap tbody tr:hover {
+        background: #fafafa;
+    }
+    .table-wrap tbody td {
+        padding: 0.7rem 0.8rem;
+        vertical-align: middle;
+    }
+
+    /* --- Avatar utilisateur avec photo --- */
+    .user-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.75rem;
+        color: #fff;
+        flex-shrink: 0;
+        overflow: hidden;
+        object-fit: cover;
+    }
+    .user-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .user-avatar.fallback {
+        /* Couleurs par défaut si pas de photo */
+    }
+    .user-info .name {
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: #1F2937;
+        line-height: 1.2;
+    }
+    .user-info .username {
+        font-size: 0.7rem;
+        color: #6B7280;
+    }
+
+    /* --- Badges --- */
+    .badge-role {
+        font-size: 0.68rem;
+        font-weight: 600;
+        padding: 0.2rem 0.7rem;
+        border-radius: 20px;
+        display: inline-block;
+        white-space: nowrap;
+    }
+    .badge-role.user { background: #E0E7FF; color: #3730A3; }
+    .badge-role.contributor { background: #FEF3C7; color: #92400E; }
+    .badge-role.admin { background: #D1FAE5; color: #065F46; }
+
+    .badge-status {
+        font-size: 0.68rem;
+        font-weight: 600;
+        padding: 0.2rem 0.7rem;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        white-space: nowrap;
+    }
+    .badge-status .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    .badge-status.active { background: rgba(16, 185, 129, 0.1); color: #059669; }
+    .badge-status.active .dot { background: #059669; }
+    .badge-status.inactive { background: rgba(239, 68, 68, 0.1); color: #DC2626; }
+    .badge-status.inactive .dot { background: #DC2626; }
+    .badge-status.pending { background: rgba(234, 179, 8, 0.1); color: #92400E; }
+    .badge-status.pending .dot { background: #92400E; }
+
+    /* --- Stats mini --- */
+    .user-stats {
+        display: flex;
+        gap: 0.8rem;
+        font-size: 0.75rem;
+        color: #6B7280;
+    }
+    .user-stats span {
+        display: flex;
+        align-items: center;
+        gap: 0.2rem;
+    }
+    .user-stats span i {
+        font-size: 0.7rem;
+    }
+
+    /* --- Actions --- */
+    .actions-dropdown {
+        position: relative;
+        display: inline-block;
+    }
+    .actions-dropdown .btn-actions {
+        padding: 0.2rem 0.5rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        background: white;
+        cursor: pointer;
+        font-size: 0.8rem;
+        color: #6B7280;
+        transition: all 0.2s;
+    }
+    .actions-dropdown .btn-actions:hover {
+        background: #f3f4f6;
+        border-color: #0F4C3A40;
+    }
+    .actions-dropdown .dropdown-menu {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: 100%;
+        min-width: 160px;
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        padding: 0.3rem 0;
+        z-index: 20;
+        margin-top: 4px;
+    }
+    .actions-dropdown .dropdown-menu.show {
+        display: block;
+    }
+    .actions-dropdown .dropdown-menu .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 1rem;
+        font-size: 0.8rem;
+        color: #1F2937;
+        text-decoration: none;
+        border: none;
+        background: transparent;
+        width: 100%;
+        cursor: pointer;
+        transition: background 0.15s;
+    }
+    .actions-dropdown .dropdown-menu .dropdown-item:hover {
+        background: #f3f4f6;
+    }
+    .actions-dropdown .dropdown-menu .dropdown-item.danger {
+        color: #DC2626;
+    }
+    .actions-dropdown .dropdown-menu .dropdown-item.danger:hover {
+        background: #FEE2E2;
+    }
+    .actions-dropdown .dropdown-menu .dropdown-divider {
+        border-top: 1px solid #f3f4f6;
+        margin: 0.3rem 0;
+    }
+
+    /* --- Pagination --- */
+    .pagination-wrap {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e5e7eb;
+    }
+    .pagination-wrap .page-link {
+        padding: 0.4rem 0.9rem;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        font-size: 0.82rem;
+        color: #6B7280;
+        text-decoration: none;
+        transition: all 0.2s;
+        background: white;
+    }
+    .pagination-wrap .page-link:hover {
+        background: #f3f4f6;
+        border-color: #0F4C3A40;
+        color: #1F2937;
+    }
+    .pagination-wrap .page-link.active {
+        background: #0F4C3A;
+        color: white;
+        border-color: #0F4C3A;
+    }
+    .pagination-wrap .page-link.disabled {
+        opacity: 0.4;
+        pointer-events: none;
+    }
+    .pagination-wrap .page-info {
+        display: flex;
+        align-items: center;
+        font-size: 0.82rem;
+        color: #6B7280;
+        padding: 0.4rem 0.9rem;
+    }
+
+    /* --- Responsive --- */
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .filter-bar {
+            flex-wrap: wrap;
+        }
+        .filter-bar input,
+        .filter-bar select {
+            flex: 1;
+            min-width: 100px;
+        }
+        .table-wrap table {
+            font-size: 0.75rem;
+        }
+        .table-wrap thead th,
+        .table-wrap tbody td {
+            padding: 0.4rem 0.5rem;
+        }
+        .user-stats {
+            flex-direction: column;
+            gap: 0.1rem;
+        }
+        .badge-role,
+        .badge-status {
+            font-size: 0.6rem;
+            padding: 0.1rem 0.5rem;
+        }
+    }
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="dash-layout">
+    {% include "userprofile/include/sidebar-dash.html" %}
+    <main class="main">
+
+        <!-- ============================================================
+        EN-TÊTE
+        ============================================================ -->
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-users-cog"></i> Utilisateurs</h1>
+                <div class="subtitle">
+                    <strong>{{ users.paginator.count }}</strong> inscrits sur la plateforme
+                </div>
+            </div>
+
+            <!-- Filtres -->
+            <form method="get" class="filter-bar">
+                <input type="text" name="q" placeholder="Rechercher..." value="{{ search_query }}">
+                <select name="role" onchange="this.form.submit()">
+                    <option value="">Tous rôles</option>
+                    {% for val, label in role_choices %}
+                    <option value="{{ val }}" {% if current_role == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <select name="status" onchange="this.form.submit()">
+                    <option value="">Tous statuts</option>
+                    <option value="active" {% if current_status == 'active' %}selected{% endif %}>Actif</option>
+                    <option value="inactive" {% if current_status == 'inactive' %}selected{% endif %}>Inactif</option>
+                    <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>En attente</option>
+                </select>
+                <button type="submit" class="btn-filter"><i class="fas fa-filter"></i> Filtrer</button>
+                <a href="{% url 'userprofile:admin_users' %}" class="btn-reset">Réinitialiser</a>
+            </form>
+        </div>
+
+        <!-- ============================================================
+        TABLEAU
+        ============================================================ -->
+        <div class="card-users">
+            <div class="card-header">
+                <span class="count">
+                    <strong>{{ users.paginator.count }}</strong> utilisateur{% if users.paginator.count > 1 %}s{% endif %}
+                </span>
+                <span style="font-size:0.75rem;color:#6B7280;">
+                    <i class="fas fa-user-check" style="color:#059669;"></i>
+                    {{ active_count }} actif{% if active_count > 1 %}s{% endif %}
+                    ·
+                    <i class="fas fa-user-times" style="color:#DC2626;"></i>
+                    {{ inactive_count }} inactif{% if inactive_count > 1 %}s{% endif %}
+                </span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:28%;">Utilisateur</th>
+                            <th style="width:20%;">Email</th>
+                            <th style="width:12%;">Rôle</th>
+                            <th style="width:10%;">Inscription</th>
+                            <th style="width:8%;">Statut</th>
+                            <th style="width:12%;">Activité</th>
+                            <th style="width:10%;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <!-- Utilisateur avec photo de profil -->
+                            <td>
+                                <div style="display:flex;align-items:center;gap:.65rem;">
+                                    <!-- Avatar avec photo si disponible -->
+                                    {% if u.avatar %}
+                                    <span class="user-avatar">
+                                        <img src="{{ u.avatar.url }}" alt="{{ u.username }}">
+                                    </span>
+                                    {% else %}
+                                    <span class="user-avatar fallback" style="background:{% if u.role == 'admin' %}#0F4C3A{% elif u.role == 'contributor' %}#C79A5B{% else %}#6B7280{% endif %};">
+                                        {{ u.username|first|upper }}
+                                    </span>
+                                    {% endif %}
+                                    <div class="user-info">
+                                        <div class="name">{{ u.get_full_name|default:u.username }}</div>
+                                        <div class="username">@{{ u.username }}</div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Email -->
+                            <td style="font-size:.8rem;color:#6B7280;">{{ u.email|truncatechars:28 }}</td>
+
+                            <!-- Rôle -->
+                            <td>
+                                <span class="badge-role {% if u.role == 'admin' %}admin{% elif u.role == 'contributor' %}contributor{% else %}user{% endif %}">
+                                    {{ u.get_role_display|default:'Utilisateur' }}
+                                </span>
+                            </td>
+
+                            <!-- Inscription -->
+                            <td style="font-size:.78rem;color:#6B7280;">{{ u.date_joined|date:"d/m/Y" }}</td>
+
+                            <!-- Statut -->
+                            <td>
+                                <span class="badge-status {% if u.is_active %}active{% else %}inactive{% endif %}">
+                                    <span class="dot"></span>
+                                    {% if u.is_active %}Actif{% else %}Inactif{% endif %}
+                                </span>
+                            </td>
+
+                            <!-- Activité -->
+                            <td>
+                                <div class="user-stats">
+                                    <span><i class="fas fa-file-alt" style="color:#0F4C3A;"></i> {{ u.works.count }}</span>
+                                    <span><i class="fas fa-star" style="color:#C79A5B;"></i> {{ u.approved_reviews_count|default:0 }}</span>
+                                    <span><i class="fas fa-comment" style="color:#6B7280;"></i> {{ u.approved_comments_count|default:0 }}</span>
+                                </div>
+                            </td>
+
+                            <!-- Actions -->
+                            <td>
+                                <div class="actions-dropdown">
+                                    <button class="btn-actions" onclick="toggleDropdown(this)" aria-label="Actions">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                    <div class="dropdown-menu">
+                                        <form method="post" style="display:inline;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="user_id" value="{{ u.id }}">
+                                            <button type="submit" name="action" value="view" class="dropdown-item">
+                                                <i class="fas fa-eye"></i> Voir
+                                            </button>
+                                            <button type="submit" name="action" value="edit" class="dropdown-item">
+                                                <i class="fas fa-edit"></i> Modifier
+                                            </button>
+                                            <div class="dropdown-divider"></div>
+                                            {% if u.is_active %}
+                                            <button type="submit" name="action" value="toggle_active" class="dropdown-item danger">
+                                                <i class="fas fa-ban"></i> Désactiver
+                                            </button>
+                                            {% else %}
+                                            <button type="submit" name="action" value="toggle_active" class="dropdown-item">
+                                                <i class="fas fa-check-circle"></i> Activer
+                                            </button>
+                                            {% endif %}
+                                            <div class="dropdown-divider"></div>
+                                            <button type="submit" name="action" value="delete" class="dropdown-item danger" onclick="return confirm('Confirmer la suppression ?')">
+                                                <i class="fas fa-trash"></i> Supprimer
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" style="text-align:center;padding:2.5rem;color:#6B7280;">
+                                <i class="fas fa-users" style="font-size:2.5rem;color:#C79A5B;display:block;margin-bottom:.5rem;opacity:0.3;"></i>
+                                Aucun utilisateur trouvé.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        PAGINATION
+        ============================================================ -->
+        {% if users.has_other_pages %}
+        <div class="pagination-wrap">
+            {% if users.has_previous %}
+            <a href="?page={{ users.previous_page_number }}&q={{ search_query }}&role={{ current_role }}&status={{ current_status }}" class="page-link">
+                <i class="fas fa-chevron-left"></i> Précédent
+            </a>
+            {% else %}
+            <span class="page-link disabled"><i class="fas fa-chevron-left"></i> Précédent</span>
+            {% endif %}
+
+            <span class="page-info">{{ users.number }} / {{ users.paginator.num_pages }}</span>
+
+            {% if users.has_next %}
+            <a href="?page={{ users.next_page_number }}&q={{ search_query }}&role={{ current_role }}&status={{ current_status }}" class="page-link">
+                Suivant <i class="fas fa-chevron-right"></i>
+            </a>
+            {% else %}
+            <span class="page-link disabled">Suivant <i class="fas fa-chevron-right"></i></span>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    </main>
+</div>
+
+<!-- ============================================================
+JAVASCRIPT
+============================================================ -->
+<script>
+    // Toggle dropdown
+    function toggleDropdown(button) {
+        const dropdown = button.nextElementSibling;
+        const isOpen = dropdown.classList.contains('show');
+
+        // Fermer tous les autres dropdowns
+        document.querySelectorAll('.dropdown-menu.show').forEach(d => d.classList.remove('show'));
+
+        if (!isOpen) {
+            dropdown.classList.add('show');
+        }
+    }
+
+    // Fermer au clic en dehors
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.actions-dropdown')) {
+            document.querySelectorAll('.dropdown-menu.show').forEach(d => d.classList.remove('show'));
+        }
+    });
+</script>
+{% endblock %}
+{% block footer %}{% endblock footer %}

@@ -1,0 +1,622 @@
+{% extends "core/base.html" %}
+{% block title %}Gestion des articles · Mémoire Écrite{% endblock %}
+{% block extra_head %}
+<style>
+    /* ============================================================
+       STYLES AMÉLIORÉS
+       ============================================================ */
+
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+    .page-header h1 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        font-family: 'Poppins', sans-serif;
+        color: #1F2937;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .page-header h1 i {
+        color: #0F4C3A;
+    }
+    .page-header .subtitle {
+        color: #6B7280;
+        font-size: 0.8rem;
+        margin-top: 0.1rem;
+    }
+    .page-header .subtitle strong {
+        color: #1F2937;
+    }
+
+    /* --- Filtres --- */
+    .filter-bar {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+        background: white;
+        padding: 0.4rem 0.8rem;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+    }
+    .filter-bar select {
+        padding: 0.35rem 0.7rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        background: #f8f9fa;
+        color: #1F2937;
+        cursor: pointer;
+        transition: all 0.2s;
+        min-width: 130px;
+    }
+    .filter-bar select:focus {
+        outline: none;
+        border-color: #0F4C3A;
+        box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.08);
+        background: white;
+    }
+    .filter-bar .btn-reset {
+        padding: 0.3rem 0.8rem;
+        border-radius: 6px;
+        background: transparent;
+        color: #6B7280;
+        font-size: 0.75rem;
+        border: 1px solid #e5e7eb;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+    .filter-bar .btn-reset:hover {
+        background: #f3f4f6;
+        border-color: #0F4C3A40;
+        color: #1F2937;
+    }
+
+    /* --- Bannière validation --- */
+    .validation-banner {
+        background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+        border-radius: 14px;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1.25rem;
+        border: 1px solid #F59E0B30;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+    .validation-banner .banner-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: rgba(245, 158, 11, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+    .validation-banner .banner-title {
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: #92400E;
+    }
+    .validation-banner .banner-desc {
+        font-size: 0.78rem;
+        color: #B45309;
+    }
+    .validation-banner .banner-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+    .validation-banner .banner-actions .btn-outline-gold {
+        padding: 0.3rem 0.9rem;
+        border-radius: 8px;
+        border: 1px solid #F59E0B;
+        background: transparent;
+        color: #92400E;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+    .validation-banner .banner-actions .btn-outline-gold:hover {
+        background: #F59E0B20;
+    }
+
+    /* --- Carte --- */
+    .card-articles {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+    .card-articles .card-header {
+        padding: 0.7rem 1.2rem;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        background: #f8f9fa;
+    }
+    .card-articles .card-header .count {
+        font-size: 0.8rem;
+        color: #6B7280;
+    }
+    .card-articles .card-header .count strong {
+        color: #1F2937;
+    }
+
+    /* --- Tableau --- */
+    .table-wrap {
+        overflow-x: auto;
+        padding: 0 0.2rem;
+    }
+    .table-wrap table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+    }
+    .table-wrap thead {
+        background: #f8f9fa;
+        border-bottom: 2px solid #e5e7eb;
+    }
+    .table-wrap thead th {
+        text-align: left;
+        padding: 0.6rem 0.8rem;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #6B7280;
+        white-space: nowrap;
+    }
+    .table-wrap tbody tr {
+        border-bottom: 1px solid #f3f4f6;
+        transition: background 0.15s;
+    }
+    .table-wrap tbody tr:hover {
+        background: #fafafa;
+    }
+    .table-wrap tbody td {
+        padding: 0.6rem 0.8rem;
+        vertical-align: middle;
+    }
+
+    /* --- Article info --- */
+    .article-title {
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: #1F2937;
+        text-decoration: none;
+    }
+    .article-title:hover {
+        color: #0F4C3A;
+        text-decoration: underline;
+    }
+    .article-meta {
+        font-size: 0.7rem;
+        color: #6B7280;
+        margin-top: 0.15rem;
+    }
+    .article-meta .category {
+        background: #E8F0ED;
+        padding: 0.05rem 0.5rem;
+        border-radius: 12px;
+        color: #0F4C3A;
+        font-weight: 500;
+    }
+    .article-meta .type {
+        background: #F3F4F6;
+        padding: 0.05rem 0.5rem;
+        border-radius: 12px;
+        color: #4B5563;
+        font-weight: 500;
+    }
+
+    /* --- Badges statut --- */
+    .badge-status {
+        font-size: 0.68rem;
+        font-weight: 600;
+        padding: 0.2rem 0.7rem;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        white-space: nowrap;
+    }
+    .badge-status .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    .badge-status.pending { background: #FEF3C7; color: #92400E; }
+    .badge-status.pending .dot { background: #F59E0B; }
+    .badge-status.published { background: #D1FAE5; color: #065F46; }
+    .badge-status.published .dot { background: #10B981; }
+    .badge-status.rejected { background: #FEE2E2; color: #991B1B; }
+    .badge-status.rejected .dot { background: #EF4444; }
+    .badge-status.draft { background: #F3F4F6; color: #4B5563; }
+    .badge-status.draft .dot { background: #6B7280; }
+
+    /* --- Actions --- */
+    .actions-group {
+        display: flex;
+        gap: 0.3rem;
+        flex-wrap: wrap;
+    }
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.3rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        border: 1px solid #e5e7eb;
+        background: white;
+        cursor: pointer;
+        transition: all 0.2s;
+        color: #6B7280;
+        text-decoration: none;
+    }
+    .btn-action:hover {
+        background: #f3f4f6;
+        border-color: #0F4C3A40;
+        color: #1F2937;
+    }
+    .btn-action.publish {
+        background: #D1FAE5;
+        border-color: #10B98140;
+        color: #065F46;
+    }
+    .btn-action.publish:hover {
+        background: #A7F3D0;
+    }
+    .btn-action.reject {
+        background: #FEE2E2;
+        border-color: #EF444440;
+        color: #991B1B;
+    }
+    .btn-action.reject:hover {
+        background: #FECACA;
+    }
+    .btn-action.view {
+        background: #E0E7FF;
+        border-color: #818CF840;
+        color: #3730A3;
+    }
+    .btn-action.view:hover {
+        background: #C7D2FE;
+    }
+    .btn-action i {
+        font-size: 0.65rem;
+    }
+
+    /* --- Pagination --- */
+    .pagination-wrap {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e5e7eb;
+    }
+    .pagination-wrap .page-link {
+        padding: 0.4rem 0.9rem;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        font-size: 0.82rem;
+        color: #6B7280;
+        text-decoration: none;
+        transition: all 0.2s;
+        background: white;
+    }
+    .pagination-wrap .page-link:hover {
+        background: #f3f4f6;
+        border-color: #0F4C3A40;
+        color: #1F2937;
+    }
+    .pagination-wrap .page-link.active {
+        background: #0F4C3A;
+        color: white;
+        border-color: #0F4C3A;
+    }
+    .pagination-wrap .page-link.disabled {
+        opacity: 0.4;
+        pointer-events: none;
+    }
+    .pagination-wrap .page-info {
+        display: flex;
+        align-items: center;
+        font-size: 0.82rem;
+        color: #6B7280;
+        padding: 0.4rem 0.9rem;
+    }
+
+    /* --- Responsive --- */
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .filter-bar {
+            flex-wrap: wrap;
+        }
+        .filter-bar select {
+            flex: 1;
+            min-width: 100px;
+        }
+        .table-wrap table {
+            font-size: 0.75rem;
+        }
+        .table-wrap thead th,
+        .table-wrap tbody td {
+            padding: 0.4rem 0.5rem;
+        }
+        .validation-banner {
+            flex-direction: column;
+            text-align: center;
+        }
+        .actions-group {
+            flex-wrap: wrap;
+        }
+        .btn-action {
+            padding: 0.15rem 0.4rem;
+            font-size: 0.65rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-layout">
+    {% include "userprofile/include/sidebar-dash.html" %}
+    <main class="main">
+
+        <!-- ============================================================
+        EN-TÊTE
+        ============================================================ -->
+        <div class="page-header">
+            <div>
+                <h1>
+                    {% if current_status == 'pending' %}
+                        📬 Articles en attente
+                    {% elif current_status == 'published' %}
+                        ✅ Articles publiés
+                    {% elif current_status == 'rejected' %}
+                        ❌ Articles rejetés
+                    {% else %}
+                        📚 Tous les articles
+                    {% endif %}
+                </h1>
+                <div class="subtitle">
+                    {% if current_status == 'pending' %}
+                        <strong>{{ works.paginator.count }}</strong> article(s) en attente de validation
+                    {% else %}
+                        Total : <strong>{{ works.paginator.count }}</strong> œuvre(s)
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Filtres -->
+            <form method="get" class="filter-bar">
+                <select name="status" onchange="this.form.submit()">
+                    <option value="">Tous statuts</option>
+                    {% for val, label in status_choices %}
+                    <option value="{{ val }}" {% if current_status == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <select name="type" onchange="this.form.submit()">
+                    <option value="">Tous types</option>
+                    {% for val, label in type_choices %}
+                    <option value="{{ val }}" {% if current_type == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <a href="{% url 'userprofile:admin_works_management' %}" class="btn-reset">
+                    <i class="fas fa-undo"></i> Réinitialiser
+                </a>
+            </form>
+        </div>
+
+        <!-- ============================================================
+        BANNIÈRE VALIDATION (si en attente)
+        ============================================================ -->
+        {% if current_status == 'pending' %}
+        <div class="validation-banner">
+            <div style="display:flex;align-items:center;gap:.75rem;">
+                <div class="banner-icon">📬</div>
+                <div>
+                    <div class="banner-title">Validation requise</div>
+                    <div class="banner-desc">Vérifiez le contenu et publiez ou rejetez chaque article.</div>
+                </div>
+            </div>
+            <div class="banner-actions">
+                <a href="{% url 'userprofile:admin_works_management' %}" class="btn-outline-gold">
+                    <i class="fas fa-list"></i> Voir tout
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ============================================================
+        TABLEAU
+        ============================================================ -->
+        <div class="card-articles">
+            <div class="card-header">
+                <span class="count">
+                    <strong>{{ works.paginator.count }}</strong> article{% if works.paginator.count > 1 %}s{% endif %}
+                    {% if current_status %} · <span class="badge-status {{ current_status }}">{{ current_status|title }}</span>{% endif %}
+                </span>
+                <span style="font-size:0.75rem;color:#6B7280;">
+                    <i class="fas fa-file-alt" style="color:#0F4C3A;"></i>
+                    {% if current_status == 'pending' %}
+                        En attente de validation
+                    {% elif current_status == 'published' %}
+                        Publiés
+                    {% elif current_status == 'rejected' %}
+                        Rejetés
+                    {% else %}
+                        Tous les statuts
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:30%;">Article</th>
+                            <th style="width:14%;">Auteur</th>
+                            <th style="width:12%;">Statut</th>
+                            <th style="width:7%;">Vues</th>
+                            <th style="width:9%;">Date</th>
+                            <th style="width:18%;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for work in works %}
+                        <tr>
+                            <!-- Article -->
+                            <td>
+                                <div>
+                                    <a href="{% url 'catalogue:detail' work.slug %}" class="article-title">
+                                        {{ work.title|truncatechars:50 }}
+                                    </a>
+                                    <div class="article-meta">
+                                        <span class="category">{{ work.category.name }}</span>
+                                        <span class="type">{{ work.get_work_type_display }}</span>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Auteur -->
+                            <td style="font-size:.82rem;">
+                                {{ work.author.get_full_name|default:work.author.username }}
+                            </td>
+
+                            <!-- Statut -->
+                            <td>
+                                <span class="badge-status {{ work.status }}">
+                                    <span class="dot"></span>
+                                    {{ work.get_status_display }}
+                                </span>
+                            </td>
+
+                            <!-- Vues -->
+                            <td style="font-size:.82rem;color:#6B7280;text-align:center;">
+                                {{ work.views_count }}
+                            </td>
+
+                            <!-- Date -->
+                            <td style="font-size:.78rem;color:#6B7280;">
+                                {{ work.created_at|date:"d/m/Y" }}
+                            </td>
+
+                            <!-- Actions -->
+                            <td>
+                                <div class="actions-group">
+                                    <!-- Voir -->
+                                    <a href="{% url 'catalogue:detail' work.slug %}" class="btn-action view" title="Voir">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+
+                                    <!-- Actions selon statut -->
+                                    {% if work.status == 'pending' %}
+                                        <!-- Publier -->
+                                        <form method="post" style="display:inline;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="work_id" value="{{ work.id }}">
+                                            <input type="hidden" name="action" value="publish">
+                                            <button type="submit" class="btn-action publish" title="Publier">
+                                                <i class="fas fa-check"></i> Publier
+                                            </button>
+                                        </form>
+                                        <!-- Rejeter -->
+                                        <form method="post" style="display:inline;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="work_id" value="{{ work.id }}">
+                                            <input type="hidden" name="action" value="reject">
+                                            <button type="submit" class="btn-action reject" title="Rejeter">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </form>
+                                    {% elif work.status == 'published' %}
+                                        <!-- Rejeter -->
+                                        <form method="post" style="display:inline;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="work_id" value="{{ work.id }}">
+                                            <input type="hidden" name="action" value="reject">
+                                            <button type="submit" class="btn-action reject" title="Dépublier">
+                                                <i class="fas fa-times"></i> Dépublier
+                                            </button>
+                                        </form>
+                                    {% elif work.status == 'rejected' %}
+                                        <!-- Republier -->
+                                        <form method="post" style="display:inline;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="work_id" value="{{ work.id }}">
+                                            <input type="hidden" name="action" value="publish">
+                                            <button type="submit" class="btn-action publish" title="Republier">
+                                                <i class="fas fa-check"></i> Republier
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" style="text-align:center;padding:2.5rem;color:#6B7280;">
+                                <i class="fas fa-book" style="font-size:2.5rem;color:#C79A5B;display:block;margin-bottom:.5rem;opacity:0.3;"></i>
+                                Aucun article trouvé.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        PAGINATION
+        ============================================================ -->
+        {% if works.has_other_pages %}
+        <div class="pagination-wrap">
+            {% if works.has_previous %}
+            <a href="?page={{ works.previous_page_number }}&status={{ current_status }}&type={{ current_type }}" class="page-link">
+                <i class="fas fa-chevron-left"></i> Précédent
+            </a>
+            {% else %}
+            <span class="page-link disabled"><i class="fas fa-chevron-left"></i> Précédent</span>
+            {% endif %}
+
+            <span class="page-info">{{ works.number }} / {{ works.paginator.num_pages }}</span>
+
+            {% if works.has_next %}
+            <a href="?page={{ works.next_page_number }}&status={{ current_status }}&type={{ current_type }}" class="page-link">
+                Suivant <i class="fas fa-chevron-right"></i>
+            </a>
+            {% else %}
+            <span class="page-link disabled">Suivant <i class="fas fa-chevron-right"></i></span>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    </main>
+</div>
+{% endblock %}
+{% block footer %}{% endblock footer %}

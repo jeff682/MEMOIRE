@@ -1,0 +1,78 @@
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="card-dash text-center">
+        <div class="text-2xl font-bold text-[#0F4C3A]">{{ stats.total_works|default:0 }}</div>
+        <div class="text-sm text-muted-foreground">Total œuvres</div>
+    </div>
+    <div class="card-dash text-center">
+        <div class="text-2xl font-bold text-[#059669]">{{ stats.published_works|default:0 }}</div>
+        <div class="text-sm text-muted-foreground">Publiées</div>
+    </div>
+    <div class="card-dash text-center">
+        <div class="text-2xl font-bold text-[#D97706]">{{ stats.pending_works|default:0 }}</div>
+        <div class="text-sm text-muted-foreground">En attente</div>
+    </div>
+    <div class="card-dash text-center">
+        <div class="text-2xl font-bold text-[#2563EB]">{{ stats.total_views|default:0 }}</div>
+        <div class="text-sm text-muted-foreground">Vues totales</div>
+    </div>
+</div>
+
+<div class="grid-2 mb-6">
+    <div class="card-dash">
+        <div class="card-title">Performance</div>
+        <div class="space-y-2">
+            <div class="flex justify-between text-sm">
+                <span class="text-muted-foreground">Vues totales</span>
+                <span class="font-medium">{{ stats.total_views|default:0 }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-muted-foreground">Téléchargements</span>
+                <span class="font-medium">{{ stats.total_downloads|default:0 }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-muted-foreground">Critiques reçues</span>
+                <span class="font-medium">{{ stats.reviews_received|default:0 }}</span>
+            </div>
+        </div>
+    </div>
+    <div class="card-dash">
+        <div class="card-title">Éligibilité</div>
+        <div class="space-y-2">
+            <div class="flex justify-between text-sm">
+                <span class="text-muted-foreground">Statut actuel</span>
+                <span class="font-medium text-[#C79A5B]">Contributeur</span>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-muted-foreground">Critiques approuvées</span>
+                <span class="font-medium">{{ user.approved_reviews_count|default:0 }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-muted-foreground">Commentaires approuvés</span>
+                <span class="font-medium">{{ user.approved_comments_count|default:0 }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card-dash">
+    <div class="flex items-center justify-between">
+        <div class="card-title">Activité récente</div>
+        <a href="{% url 'userprofile:notifications' %}" class="text-xs text-[#0F4C3A] hover:underline">Voir tout</a>
+    </div>
+    <div class="space-y-2">
+        {% for notif in notifications|slice:":5" %}
+        <div class="flex items-start gap-3 p-2 rounded-lg hover:bg-gray-50 transition">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style="background: {{ notif.icon_bg|default:'#E5E7EB' }}; color: {{ notif.icon_color|default:'#6B7280' }};">
+                <i class="fas {{ notif.icon|default:'fa-bell' }}"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+                <p class="text-xs font-medium text-foreground">{{ notif.title|default:'Notification' }}</p>
+                <p class="text-xs text-muted-foreground">{{ notif.message|default:''|truncatechars:60 }}</p>
+                <p class="text-[10px] text-muted-foreground mt-0.5">{{ notif.time|timesince }} ago</p>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-sm text-muted-foreground text-center py-4">Aucune notification récente.</p>
+        {% endfor %}
+    </div>
+</div>

@@ -1,0 +1,156 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Mes commentaires · Mémoire Écrite{% endblock %}
+
+{% block extra_head %}
+<style>
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.75rem; flex-wrap: wrap; gap: .75rem;
+}
+.page-header h1 { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+.page-header p { font-size: .82rem; color: var(--muted); margin-top: .15rem; }
+
+.stats-row {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1rem; margin-bottom: 1.5rem;
+}
+.stat-card {
+  background: var(--surface); border-radius: 14px;
+  border: 1px solid var(--border); padding: 1.1rem 1.25rem;
+  display: flex; align-items: center; gap: .85rem; transition: all .2s;
+}
+.stat-card:hover { border-color: #C79A5B40; box-shadow: 0 4px 12px rgba(15,76,58,.05); }
+.stat-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .95rem; flex-shrink: 0;
+}
+.stat-icon.green { background: rgba(16,185,129,0.1); color: #10B981; }
+.stat-icon.gold  { background: rgba(199,154,91,0.1); color: var(--gold); }
+.stat-icon.red   { background: rgba(239,68,68,0.1); color: var(--danger); }
+.stat-icon.blue  { background: rgba(59,130,246,0.1); color: var(--info); }
+.stat-num { font-family: 'Poppins'; font-size: 1.35rem; font-weight: 700; color: var(--text); }
+.stat-lbl { font-size: .7rem; color: var(--muted); margin-top: .1rem; }
+
+.filter-bar { display: flex; gap: .5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.filter-chip {
+  padding: .4rem .9rem; border-radius: 20px; font-size: .75rem;
+  font-weight: 600; border: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); cursor: pointer; transition: all .15s;
+  text-decoration: none; display: inline-block;
+}
+.filter-chip:hover { border-color: var(--gold); color: var(--gold); }
+.filter-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.comment-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 1.1rem 1.25rem;
+  margin-bottom: .75rem; transition: all .2s;
+}
+.comment-card:hover { border-color: #C79A5B40; box-shadow: 0 4px 14px rgba(15,76,58,.04); transform: translateX(3px); }
+.comment-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: .75rem; margin-bottom: .4rem;
+}
+.comment-context { font-size: .85rem; font-weight: 600; }
+.comment-context a { color: var(--text); text-decoration: none; }
+.comment-context a:hover { color: var(--accent); }
+.comment-meta { font-size: .7rem; color: var(--muted); display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: .5rem; }
+.comment-body {
+  font-size: .84rem; color: #4B5563; line-height: 1.6;
+  padding: .65rem .9rem; background: var(--bg); border-radius: 10px;
+  border-left: 3px solid var(--gold);
+}
+.comment-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: .6rem; gap: .5rem;
+}
+.comment-time { font-size: .68rem; color: var(--muted); }
+
+.empty-box {
+  text-align: center; padding: 3.5rem 1.5rem;
+  background: var(--surface); border-radius: 14px; border: 1px solid var(--border);
+}
+.empty-box i { font-size: 2.5rem; color: var(--gold); margin-bottom: .75rem; }
+.empty-box h3 { font-size: 1rem; font-weight: 600; margin-bottom: .3rem; }
+.empty-box p { font-size: .82rem; color: var(--muted); margin-bottom: 1.25rem; }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+<div class="dash-layout">
+  {% include "userprofile/include/sidebar-dash.html" %}
+  <main class="main">
+
+    <div class="page-header">
+      <div>
+        <h1>💬 Mes commentaires</h1>
+        <p>Suivez les commentaires que vous avez publiés</p>
+      </div>
+      <a href="{% url 'catalogue:list' %}" class="btn-accept" style="display:inline-flex;align-items:center;gap:.4rem;">
+        <i class="fas fa-book-open"></i> Catalogue
+      </a>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-comments"></i></div>
+        <div class="stat-num">{{ stats.total }}</div><div class="stat-lbl">Total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-check"></i></div>
+        <div class="stat-num">{{ stats.approved }}</div><div class="stat-lbl">Approuvés</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon gold"><i class="fas fa-clock"></i></div>
+        <div class="stat-num">{{ stats.pending }}</div><div class="stat-lbl">En attente</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red"><i class="fas fa-times"></i></div>
+        <div class="stat-num">{{ stats.rejected }}</div><div class="stat-lbl">Rejetés</div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <a href="#" class="filter-chip active">Tous</a>
+      <a href="#" class="filter-chip">Approuvés</a>
+      <a href="#" class="filter-chip">En attente</a>
+      <a href="#" class="filter-chip">Rejetés</a>
+    </div>
+
+    {% if comments %}
+      {% for comment in comments %}
+      <div class="comment-card">
+        <div class="comment-header">
+          <div class="comment-context">
+            Sur <a href="{% url 'catalogue:detail' comment.work.slug %}">{{ comment.work.title|truncatechars:50 }}</a>
+          </div>
+          <span class="badge-soft {{ comment.status }}">{{ comment.get_status_display }}</span>
+        </div>
+        <div class="comment-meta">
+          <span><i class="fas fa-folder"></i> {{ comment.work.category.name }}</span>
+          <span><i class="fas fa-calendar"></i> {{ comment.created_at|date:"d/m/Y H:i" }}</span>
+        </div>
+        <div class="comment-body">{{ comment.content }}</div>
+        <div class="comment-footer">
+          <span class="comment-time"><i class="fas fa-clock"></i> {{ comment.created_at|timesince }}</span>
+          <a href="{% url 'catalogue:detail' comment.work.slug %}" class="btn-icon" title="Voir l'article"><i class="fas fa-eye"></i></a>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-box">
+        <i class="fas fa-comment-dots"></i>
+        <h3>Aucun commentaire</h3>
+        <p>Vous n'avez pas encore commenté d'article.</p>
+        <a href="{% url 'catalogue:list' %}" class="btn-accept" style="display:inline-flex;align-items:center;gap:.4rem;">
+          <i class="fas fa-book-open"></i> Parcourir le catalogue
+        </a>
+      </div>
+    {% endif %}
+  </main>
+</div>
+{% endblock content %}
+{% block footer %}{% endblock footer %}

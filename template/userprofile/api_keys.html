@@ -1,0 +1,553 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Clés API · Administration{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ============================================================
+       STYLES SPÉCIFIQUES AUX CLÉS API
+       ============================================================ */
+
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.75rem;
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+    .page-header h1 {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #1F2937;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .page-header h1 i {
+        color: #C79A5B;
+    }
+    .page-header .subtitle {
+        color: #6B7280;
+        font-size: .82rem;
+        margin-top: .15rem;
+    }
+    .page-header .subtitle strong {
+        color: #1F2937;
+    }
+    .page-header .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.4rem 1rem;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #6B7280;
+        border: 1px solid #e5e7eb;
+        background: white;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    .page-header .btn-back:hover {
+        background: #f3f4f6;
+        border-color: #0F4C3A40;
+        color: #1F2937;
+    }
+
+    /* --- Stats --- */
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        padding: 1.1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+        transition: all 0.2s;
+    }
+    .stat-card:hover {
+        border-color: #C79A5B40;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .95rem;
+        flex-shrink: 0;
+    }
+    .stat-icon.gold {
+        background: rgba(199, 154, 91, 0.1);
+        color: #C79A5B;
+    }
+    .stat-icon.green {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10B981;
+    }
+    .stat-icon.red {
+        background: rgba(239, 68, 68, 0.1);
+        color: #DC2626;
+    }
+    .stat-num {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #1F2937;
+    }
+    .stat-lbl {
+        font-size: .7rem;
+        color: #6B7280;
+        margin-top: .1rem;
+    }
+
+    /* --- Carte API --- */
+    .api-card {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        padding: 1.25rem;
+        margin-bottom: .75rem;
+        transition: all .2s;
+    }
+    .api-card:hover {
+        border-color: #C79A5B40;
+        box-shadow: 0 4px 14px rgba(15, 76, 58, .04);
+    }
+    .api-card .api-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: .75rem;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+    .api-card .api-name {
+        font-weight: 600;
+        color: #1F2937;
+        font-size: .9rem;
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+    }
+    .api-card .api-name i {
+        color: #C79A5B;
+    }
+    .api-card .api-key-display {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        background: #f8f9fa;
+        padding: .35rem .7rem;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        margin-top: .2rem;
+        max-width: 100%;
+        overflow: hidden;
+    }
+    .api-card .api-key-display code {
+        font-family: 'Courier New', monospace;
+        font-size: .75rem;
+        color: #1F2937;
+        background: transparent;
+        padding: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .api-card .api-key-display .copy-btn {
+        background: transparent;
+        border: none;
+        color: #9CA3AF;
+        cursor: pointer;
+        padding: 0.1rem 0.3rem;
+        transition: all 0.2s;
+        font-size: 0.8rem;
+        flex-shrink: 0;
+    }
+    .api-card .api-key-display .copy-btn:hover {
+        color: #0F4C3A;
+    }
+    .api-card .api-key-display .copy-btn.copied {
+        color: #10B981;
+    }
+
+    .badge-status {
+        font-size: .65rem;
+        font-weight: 700;
+        padding: .15rem .7rem;
+        border-radius: 20px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        flex-shrink: 0;
+    }
+    .badge-status i {
+        font-size: 0.55rem;
+    }
+    .badge-status.active {
+        background: #D1FAE5;
+        color: #065F46;
+    }
+    .badge-status.active i {
+        color: #10B981;
+    }
+    .badge-status.revoked {
+        background: #F3F4F6;
+        color: #4B5563;
+    }
+    .badge-status.revoked i {
+        color: #6B7280;
+    }
+
+    .api-meta {
+        font-size: .7rem;
+        color: #6B7280;
+        margin-top: .3rem;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        flex-wrap: wrap;
+    }
+    .api-meta .sep {
+        color: #D1D5DB;
+    }
+
+    .api-actions {
+        display: flex;
+        gap: .5rem;
+        margin-top: .75rem;
+        flex-wrap: wrap;
+    }
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.25rem 0.8rem;
+        border-radius: 6px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+    .btn-action i {
+        font-size: 0.65rem;
+    }
+    .btn-action.revoke {
+        background: #FEE2E2;
+        color: #991B1B;
+    }
+    .btn-action.revoke:hover {
+        background: #FECACA;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+    }
+    .btn-action.regenerate {
+        background: #FEF3C7;
+        color: #92400E;
+    }
+    .btn-action.regenerate:hover {
+        background: #FDE68A;
+        transform: translateY(-1px);
+    }
+
+    /* --- Bouton Générer --- */
+    .btn-generate {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .6rem 1.2rem;
+        background: #0F4C3A;
+        color: white;
+        border-radius: 10px;
+        font-size: .82rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 2px 8px rgba(15, 76, 58, 0.15);
+    }
+    .btn-generate:hover {
+        background: #0b3d2f;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 16px rgba(15, 76, 58, 0.2);
+    }
+    .btn-generate i {
+        font-size: 0.9rem;
+    }
+
+    .generate-section {
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    /* --- État vide --- */
+    .empty-box {
+        text-align: center;
+        padding: 3.5rem 1.5rem;
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+    }
+    .empty-box i {
+        font-size: 2.5rem;
+        color: #C79A5B;
+        margin-bottom: .75rem;
+        opacity: 0.5;
+    }
+    .empty-box h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1F2937;
+        margin-bottom: .3rem;
+    }
+    .empty-box p {
+        font-size: .82rem;
+        color: #6B7280;
+    }
+
+    /* --- Responsive --- */
+    @media (max-width: 768px) {
+        .stats-row {
+            grid-template-columns: 1fr 1fr;
+        }
+        .page-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .api-card .api-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .api-actions {
+            flex-wrap: wrap;
+        }
+        .api-card .api-key-display code {
+            font-size: 0.65rem;
+        }
+    }
+    @media (max-width: 480px) {
+        .stats-row {
+            grid-template-columns: 1fr;
+        }
+        .api-meta {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.2rem;
+        }
+        .api-meta .sep {
+            display: none;
+        }
+    }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+
+<div class="dash-layout">
+    {% include "userprofile/include/sidebar-dash.html" %}
+    
+    <main class="main">
+
+        <!-- ============================================================
+        EN-TÊTE
+        ============================================================ -->
+        <div class="page-header">
+            <div>
+                <h1>
+                    <i class="fas fa-key"></i>
+                    Clés API
+                </h1>
+                <div class="subtitle">
+                    Gérez les clés d'accès à l'API · 
+                    <strong>{{ api_keys|length }}</strong> clé{% if api_keys|length > 1 %}s{% endif %}
+                </div>
+            </div>
+            <a href="{% url 'userprofile:dashboard' %}" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+        </div>
+
+        <!-- ============================================================
+        STATISTIQUES
+        ============================================================ -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon gold"><i class="fas fa-key"></i></div>
+                <div>
+                    <div class="stat-num">{{ api_keys|length }}</div>
+                    <div class="stat-lbl">Total clés</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+                <div>
+                    <div class="stat-num">{{ active_count|default:0 }}</div>
+                    <div class="stat-lbl">Actives</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon red"><i class="fas fa-ban"></i></div>
+                <div>
+                    <div class="stat-num">{{ revoked_count|default:0 }}</div>
+                    <div class="stat-lbl">Révoquées</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        LISTE DES CLÉS API
+        ============================================================ -->
+        {% if api_keys %}
+            {% for key in api_keys %}
+            <div class="api-card">
+                <div class="api-header">
+                    <div class="api-name">
+                        <i class="fas fa-key"></i>
+                        {{ key.name }}
+                    </div>
+                    <span class="badge-status {% if key.is_active %}active{% else %}revoked{% endif %}">
+                        {% if key.is_active %}
+                            <i class="fas fa-circle"></i> Active
+                        {% else %}
+                            <i class="fas fa-ban"></i> Révoquée
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="api-key-display">
+                    <code id="api-key-{{ key.id }}">{{ key.key }}</code>
+                    {% if key.is_active %}
+                    <button class="copy-btn" onclick="copyKey('{{ key.key }}', this)" title="Copier la clé">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                    {% endif %}
+                </div>
+
+                <div class="api-meta">
+                    <i class="fas fa-calendar-alt"></i>
+                    Créée le {{ key.created_at|date:"d/m/Y" }}
+                    <span class="sep">·</span>
+                    <i class="fas fa-clock"></i>
+                    {{ key.created_at|date:"H:i" }}
+                    {% if key.last_used_at %}
+                        <span class="sep">·</span>
+                        <i class="fas fa-history"></i>
+                        Dernière utilisation : {{ key.last_used_at|date:"d/m/Y H:i" }}
+                    {% else %}
+                        <span class="sep">·</span>
+                        <i class="fas fa-clock" style="color:#9CA3AF;"></i>
+                        Jamais utilisée
+                    {% endif %}
+                </div>
+
+                {% if key.is_active %}
+                <div class="api-actions">
+                    <form method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="revoke">
+                        <input type="hidden" name="key_id" value="{{ key.id }}">
+                        <button type="submit" class="btn-action revoke">
+                            <i class="fas fa-ban"></i> Révoquer
+                        </button>
+                    </form>
+                    <form method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="regenerate">
+                        <input type="hidden" name="key_id" value="{{ key.id }}">
+                        <button type="submit" class="btn-action regenerate">
+                            <i class="fas fa-sync"></i> Régénérer
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <!-- ============================================================
+            PAGINATION
+            ============================================================ -->
+            {% if api_keys.has_other_pages %}
+            <div class="pagination-wrap">
+                {% if api_keys.has_previous %}
+                <a href="?page={{ api_keys.previous_page_number }}" class="page-link">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                {% endif %}
+                <span class="page-info">{{ api_keys.number }} / {{ api_keys.paginator.num_pages }}</span>
+                {% if api_keys.has_next %}
+                <a href="?page={{ api_keys.next_page_number }}" class="page-link">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        {% else %}
+            <!-- ============================================================
+            ÉTAT VIDE
+            ============================================================ -->
+            <div class="empty-box">
+                <i class="fas fa-key"></i>
+                <h3>Aucune clé API</h3>
+                <p>Créez une clé pour accéder à l'API de manière programmée.</p>
+            </div>
+        {% endif %}
+
+        <!-- ============================================================
+        GÉNÉRER UNE NOUVELLE CLÉ
+        ============================================================ -->
+        <div class="generate-section">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create">
+                <button type="submit" class="btn-generate">
+                    <i class="fas fa-plus-circle"></i>
+                    Générer une nouvelle clé
+                </button>
+                <span style="font-size:0.7rem;color:#6B7280;margin-left:0.75rem;">
+                    <i class="fas fa-info-circle"></i>
+                    La clé sera affichée une seule fois
+                </span>
+            </form>
+        </div>
+
+    </main>
+</div>
+
+<!-- ============================================================
+JAVASCRIPT : COPIE DE CLÉ
+============================================================ -->
+<script>
+    function copyKey(key, button) {
+        navigator.clipboard.writeText(key).then(() => {
+            // Changer l'icône
+            const icon = button.querySelector('i');
+            icon.className = 'fas fa-check';
+            button.classList.add('copied');
+            
+            // Remettre l'icône après 2 secondes
+            setTimeout(() => {
+                icon.className = 'fas fa-copy';
+                button.classList.remove('copied');
+            }, 2000);
+        });
+    }
+</script>
+
+{% endblock content %}

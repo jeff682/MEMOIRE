@@ -1,0 +1,62 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Supprimer l'article · Mémoire Écrite{% endblock %}
+
+{% block extra_head %}
+<style>
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.75rem; flex-wrap: wrap; gap: .75rem;
+}
+.page-header h1 { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+.page-header p { font-size: .82rem; color: var(--muted); margin-top: .15rem; }
+
+.confirm-card {
+  background: var(--surface); border-radius: 16px;
+  border: 1px solid var(--border); padding: 2rem;
+  max-width: 500px; margin: 0 auto;
+  text-align: center;
+}
+.confirm-card i { font-size: 3rem; color: var(--danger); margin-bottom: 1rem; }
+.confirm-card h2 { font-size: 1.1rem; font-weight: 600; color: var(--text); margin-bottom: .5rem; }
+.confirm-card p { font-size: .85rem; color: var(--muted); margin-bottom: 1.5rem; }
+.confirm-card .work-title { font-weight: 700; color: var(--text); }
+
+.btn-row { display: flex; gap: .75rem; justify-content: center; }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+<div class="dash-layout">
+  {% include "userprofile/include/sidebar-dash.html" %}
+  <main class="main">
+
+    <div class="page-header">
+      <div>
+        <h1>⚠️ Supprimer l'article</h1>
+        <p>Cette action est irréversible</p>
+      </div>
+      <a href="{% url 'catalogue:my_articles' %}" class="btn-cancel">
+        <i class="fas fa-arrow-left"></i> Retour
+      </a>
+    </div>
+
+    <div class="confirm-card">
+      <i class="fas fa-exclamation-triangle"></i>
+      <h2>Êtes-vous sûr ?</h2>
+      <p>Vous allez supprimer définitivement :<br><span class="work-title">"{{ work.title }}"</span></p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="btn-row">
+          <a href="{% url 'catalogue:my_articles' %}" class="btn-cancel">Annuler</a>
+          <button type="submit" class="btn-accept" style="background:var(--danger);">
+            <i class="fas fa-trash"></i> Supprimer
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </main>
+</div>
+{% endblock content %}

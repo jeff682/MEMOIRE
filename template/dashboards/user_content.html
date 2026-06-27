@@ -1,0 +1,258 @@
+<!-- ============================================================
+    STATISTIQUES AMÉLIORÉES (sans intcomma)
+    ============================================================ -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <!-- Carte 1 : Total œuvres -->
+    <div class="card-dash text-center p-4 rounded-xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
+        <div class="flex items-center justify-center gap-2 mb-1">
+            <svg class="w-5 h-5 text-[#0F4C3A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+            <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Total</span>
+        </div>
+        <div class="text-3xl font-bold text-[#0F4C3A] font-poppins">{{ stats.total_works|default:0 }}</div>
+        <div class="text-xs text-muted-foreground">Œuvres</div>
+    </div>
+
+    <!-- Carte 2 : Publiées -->
+    <div class="card-dash text-center p-4 rounded-xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
+        <div class="flex items-center justify-center gap-2 mb-1">
+            <svg class="w-5 h-5 text-[#C79A5B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Publiées</span>
+        </div>
+        <div class="text-3xl font-bold text-[#C79A5B] font-poppins">{{ stats.published_works|default:0 }}</div>
+        <div class="text-xs text-muted-foreground">En ligne</div>
+    </div>
+
+    <!-- Carte 3 : Vues -->
+    <div class="card-dash text-center p-4 rounded-xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
+        <div class="flex items-center justify-center gap-2 mb-1">
+            <svg class="w-5 h-5 text-[#2563EB]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+            </svg>
+            <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Vues</span>
+        </div>
+        <div class="text-3xl font-bold text-[#2563EB] font-poppins">{{ stats.total_views|default:0 }}</div>
+        <div class="text-xs text-muted-foreground">Totales</div>
+    </div>
+
+    <!-- Carte 4 : Commentaires -->
+    <div class="card-dash text-center p-4 rounded-xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
+        <div class="flex items-center justify-center gap-2 mb-1">
+            <svg class="w-5 h-5 text-[#DC2626]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+            </svg>
+            <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Commentaires</span>
+        </div>
+        <div class="text-3xl font-bold text-[#DC2626] font-poppins">{{ stats.comments|default:0 }}</div>
+        <div class="text-xs text-muted-foreground">Reçus</div>
+    </div>
+</div>
+
+<!-- ============================================================
+    ŒUVRES RÉCENTES AMÉLIORÉES (sans intcomma)
+    ============================================================ -->
+<div class="card-dash p-6 rounded-xl bg-white border border-gray-100 shadow-sm">
+    <!-- En-tête -->
+    <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-[#0F4C3A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+            </svg>
+            <h3 class="text-sm font-semibold text-foreground">Mes œuvres récentes</h3>
+            <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{{ recent_works|length }}</span>
+        </div>
+        <a href="{% url 'catalogue:my_articles' %}" 
+           class="inline-flex items-center gap-1 text-xs font-medium text-[#0F4C3A] hover:text-[#0b3d2f] hover:underline transition">
+            Voir tout
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+        </a>
+    </div>
+
+    <!-- Liste des œuvres -->
+    <div class="divide-y divide-gray-100">
+        {% for work in recent_works %}
+        <div class="flex items-center justify-between py-3 px-2 rounded-lg hover:bg-gray-50/80 transition-all duration-200 group">
+            <!-- Info œuvre -->
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+                <!-- Icône selon le type -->
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0
+                    {% if work.work_type == 'book' %}bg-blue-50 text-blue-600
+                    {% elif work.work_type == 'article' %}bg-green-50 text-green-600
+                    {% elif work.work_type == 'poem' %}bg-purple-50 text-purple-600
+                    {% elif work.work_type == 'essay' %}bg-amber-50 text-amber-600
+                    {% else %}bg-gray-50 text-gray-600{% endif %}">
+                    {% if work.work_type == 'book' %}
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                    {% elif work.work_type == 'article' %}
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 12h6"/>
+                        </svg>
+                    {% elif work.work_type == 'poem' %}
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                        </svg>
+                    {% else %}
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    {% endif %}
+                </div>
+
+                <!-- Titre et type -->
+                <div class="min-w-0 flex-1">
+                    <a href="{% url 'catalogue:detail' work.slug %}" 
+                       class="text-sm font-medium text-foreground hover:text-[#0F4C3A] transition line-clamp-1 group-hover:underline">
+                        {{ work.title }}
+                    </a>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <span class="text-xs text-muted-foreground">{{ work.get_work_type_display }}</span>
+                        {% if work.created_at %}
+                        <span class="text-xs text-muted-foreground">·</span>
+                        <span class="text-xs text-muted-foreground">{{ work.created_at|date:"d/m/Y" }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Badge de statut -->
+            <div class="flex items-center gap-2 flex-shrink-0 ml-2">
+                <span class="badge-status {{ work.status }} px-2.5 py-0.5 text-xs font-medium rounded-full
+                    {% if work.status == 'published' %}bg-green-100 text-green-700
+                    {% elif work.status == 'pending' %}bg-amber-100 text-amber-700
+                    {% elif work.status == 'draft' %}bg-gray-100 text-gray-600
+                    {% elif work.status == 'rejected' %}bg-red-100 text-red-700
+                    {% else %}bg-gray-100 text-gray-600{% endif %}">
+                    {{ work.get_status_display }}
+                </span>
+                
+                <!-- Actions rapides au survol -->
+                <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center gap-1">
+                    <a href="{% url 'catalogue:edit_work' work.id %}" 
+                       class="p-1 rounded hover:bg-gray-100 text-gray-400 hover:text-[#0F4C3A] transition"
+                       title="Modifier">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                        </svg>
+                    </a>
+                    {% if work.status == 'draft' %}
+                    <button onclick="confirmPublish({{ work.id }})" 
+                            class="p-1 rounded hover:bg-gray-100 text-gray-400 hover:text-green-600 transition"
+                            title="Publier">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <!-- État vide amélioré -->
+        <div class="text-center py-8">
+            <svg class="w-12 h-12 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+            </svg>
+            <p class="text-sm text-muted-foreground">Aucune œuvre pour le moment.</p>
+            <a href="{% url 'catalogue:submit_article' %}" 
+               class="inline-block mt-3 text-sm font-medium text-[#0F4C3A] hover:underline">
+                Créer ma première œuvre →
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ============================================================
+    JAVASCRIPT POUR PUBLICATION RAPIDE
+    ============================================================ -->
+<script>
+function confirmPublish(workId) {
+    if (confirm('Voulez-vous publier cette œuvre ?')) {
+        fetch(`/catalogue/work/${workId}/publish/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || '',
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Erreur : ' + data.message);
+            }
+        })
+        .catch(error => {
+            alert('Une erreur est survenue.');
+        });
+    }
+}
+</script>
+
+<!-- ============================================================
+    STYLES COMPLÉMENTAIRES
+    ============================================================ -->
+<style>
+/* Animation d'apparition des cartes */
+.card-dash {
+    animation: fadeInUp 0.5s ease-out both;
+}
+.card-dash:nth-child(1) { animation-delay: 0.05s; }
+.card-dash:nth-child(2) { animation-delay: 0.10s; }
+.card-dash:nth-child(3) { animation-delay: 0.15s; }
+.card-dash:nth-child(4) { animation-delay: 0.20s; }
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Badge status personnalisé */
+.badge-status {
+    transition: all 0.2s ease;
+}
+.badge-status.published {
+    background: #dcfce7;
+    color: #166534;
+}
+.badge-status.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+.badge-status.draft {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+.badge-status.rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Line clamp pour les titres longs */
+.line-clamp-1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Muted text color */
+.text-muted-foreground {
+    color: #6B7280;
+}
+</style>

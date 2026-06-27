@@ -1,0 +1,626 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Modération des critiques · Mémoire Écrite{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ============================================================
+       STYLES SPÉCIFIQUES À LA MODÉRATION DES CRITIQUES
+       ============================================================ */
+
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+    .page-header h1 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        font-family: 'Poppins', sans-serif;
+        color: #1F2937;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .page-header h1 i {
+        color: #C79A5B;
+    }
+    .page-header .subtitle {
+        color: #6B7280;
+        font-size: 0.82rem;
+        margin-top: 0.1rem;
+    }
+    .page-header .subtitle strong {
+        color: #1F2937;
+    }
+
+    /* --- Carte --- */
+    .card-moderation {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+    .card-moderation .card-header {
+        padding: 0.8rem 1.2rem;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        background: #f8f9fa;
+    }
+    .card-moderation .card-header .count {
+        font-size: 0.8rem;
+        color: #6B7280;
+    }
+    .card-moderation .card-header .count strong {
+        color: #1F2937;
+    }
+    .card-moderation .card-header .badge-pending {
+        font-size: 0.65rem;
+        font-weight: 700;
+        padding: 0.2rem 0.8rem;
+        border-radius: 20px;
+        background: #FEF3C7;
+        color: #92400E;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+    .card-moderation .card-header .badge-pending .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #F59E0B;
+        display: inline-block;
+        animation: pulse-dot 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* --- Tableau --- */
+    .table-wrap {
+        overflow-x: auto;
+        padding: 0 0.2rem;
+    }
+    .table-wrap table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+    }
+    .table-wrap thead {
+        background: #f8f9fa;
+        border-bottom: 2px solid #e5e7eb;
+    }
+    .table-wrap thead th {
+        text-align: left;
+        padding: 0.7rem 0.8rem;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #6B7280;
+        white-space: nowrap;
+    }
+    .table-wrap tbody tr {
+        border-bottom: 1px solid #f3f4f6;
+        transition: background 0.15s;
+    }
+    .table-wrap tbody tr:hover {
+        background: #fafafa;
+    }
+    .table-wrap tbody td {
+        padding: 0.7rem 0.8rem;
+        vertical-align: middle;
+    }
+
+    /* --- Avatar --- */
+    .avatar-sm {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.65rem;
+        color: white;
+        flex-shrink: 0;
+    }
+    .author-info {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+    .author-info .name {
+        font-weight: 600;
+        font-size: 0.82rem;
+        color: #1F2937;
+    }
+    .author-info .role-badge {
+        font-size: 0.55rem;
+        font-weight: 600;
+        padding: 0.1rem 0.5rem;
+        border-radius: 10px;
+        background: #E8F0ED;
+        color: #0F4C3A;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    /* --- Note --- */
+    .rating-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.2rem 0.7rem;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        background: #FEF3C7;
+        color: #92400E;
+    }
+    .rating-badge .stars {
+        color: #F59E0B;
+    }
+
+    /* --- Contenu --- */
+    .review-content {
+        max-width: 280px;
+        font-size: 0.82rem;
+        color: #1F2937;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        line-height: 1.5;
+    }
+    .review-content .quote {
+        color: #6B7280;
+        font-size: 0.7rem;
+        margin-right: 0.2rem;
+    }
+
+    /* --- Date --- */
+    .date-info {
+        font-size: 0.75rem;
+        color: #6B7280;
+        white-space: nowrap;
+    }
+    .date-info .time {
+        font-size: 0.65rem;
+        color: #9CA3AF;
+        display: block;
+    }
+
+    /* --- Actions --- */
+    .actions-group {
+        display: flex;
+        gap: 0.3rem;
+        flex-wrap: wrap;
+    }
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.25rem 0.8rem;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+    .btn-action i {
+        font-size: 0.65rem;
+    }
+    .btn-action.approve {
+        background: #D1FAE5;
+        color: #065F46;
+    }
+    .btn-action.approve:hover {
+        background: #A7F3D0;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+    }
+    .btn-action.reject {
+        background: #FEE2E2;
+        color: #991B1B;
+    }
+    .btn-action.reject:hover {
+        background: #FECACA;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+    }
+    .btn-action.view {
+        background: #E0E7FF;
+        color: #3730A3;
+    }
+    .btn-action.view:hover {
+        background: #C7D2FE;
+        transform: translateY(-1px);
+    }
+
+    /* --- État vide --- */
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+    }
+    .empty-state .icon {
+        font-size: 3rem;
+        color: #D1D5DB;
+        margin-bottom: 1rem;
+    }
+    .empty-state .icon .check {
+        color: #10B981;
+    }
+    .empty-state h3 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1F2937;
+        margin-bottom: 0.3rem;
+    }
+    .empty-state p {
+        color: #6B7280;
+        font-size: 0.85rem;
+    }
+
+    /* --- Filtres rapides --- */
+    .filter-pills {
+        display: flex;
+        gap: 0.3rem;
+        flex-wrap: wrap;
+    }
+    .filter-pills .pill {
+        padding: 0.2rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        border: 1px solid #e5e7eb;
+        background: white;
+        color: #6B7280;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .filter-pills .pill:hover {
+        border-color: #0F4C3A;
+        color: #0F4C3A;
+    }
+    .filter-pills .pill.active {
+        background: #0F4C3A;
+        color: white;
+        border-color: #0F4C3A;
+    }
+
+    /* --- Responsive --- */
+    @media (max-width: 768px) {
+        .table-wrap table {
+            font-size: 0.75rem;
+        }
+        .table-wrap thead th,
+        .table-wrap tbody td {
+            padding: 0.4rem 0.5rem;
+        }
+        .review-content {
+            max-width: 120px;
+        }
+        .page-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .actions-group {
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+        .btn-action {
+            justify-content: center;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.65rem;
+        }
+        .author-info .role-badge {
+            display: none;
+        }
+        .filter-pills {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+
+<div class="dash-layout">
+    {% include "userprofile/include/sidebar-dash.html" %}
+    
+    <main class="main">
+        
+        <!-- ============================================================
+        EN-TÊTE
+        ============================================================ -->
+        <div class="page-header">
+            <div>
+                <h1>
+                    <i class="fas fa-star"></i>
+                    Modération des critiques
+                </h1>
+                <div class="subtitle">
+                    <strong>{{ pending_reviews|length }}</strong> critique{% if pending_reviews|length > 1 %}s{% endif %} en attente de modération
+                </div>
+            </div>
+            <div class="filter-pills">
+                <button class="pill active" onclick="filterReviews('all', this)">Toutes</button>
+                <button class="pill" onclick="filterReviews('pending', this)">En attente</button>
+                <button class="pill" onclick="filterReviews('approved', this)">Approuvées</button>
+                <button class="pill" onclick="filterReviews('rejected', this)">Rejetées</button>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        TABLEAU
+        ============================================================ -->
+        <div class="card-moderation">
+            <div class="card-header">
+                <span class="count">
+                    <strong>{{ pending_reviews|length }}</strong> critique{% if pending_reviews|length > 1 %}s{% endif %}
+                    <span class="badge-pending">
+                        <span class="dot"></span>
+                        {{ pending_reviews|length }} en attente
+                    </span>
+                </span>
+                <span style="font-size:0.75rem;color:#6B7280;">
+                    <i class="fas fa-clock" style="color:#F59E0B;"></i>
+                    En attente de modération
+                </span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:15%;">Auteur</th>
+                            <th style="width:25%;">Article</th>
+                            <th style="width:10%;">Note</th>
+                            <th style="width:25%;">Contenu</th>
+                            <th style="width:12%;">Date</th>
+                            <th style="width:13%;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for review in pending_reviews %}
+                        <tr>
+                            <!-- Auteur -->
+                            <td>
+                                <div class="author-info">
+                                    <div class="avatar-sm" style="background: 
+                                        {% if forloop.counter|divisibleby:5 %}#7C3AED
+                                        {% elif forloop.counter|divisibleby:4 %}#0F4C3A
+                                        {% elif forloop.counter|divisibleby:3 %}#C79A5B
+                                        {% elif forloop.counter|divisibleby:2 %}#2563EB
+                                        {% else %}#DC2626{% endif %};">
+                                        {{ review.author.username|first|upper }}
+                                    </div>
+                                    <div>
+                                        <div class="name">{{ review.author.get_full_name|default:review.author.username }}</div>
+                                        <span class="role-badge">
+                                            {% if review.author.role == 'contributor' %}Contributeur{% else %}Utilisateur{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Article -->
+                            <td>
+                                <a href="{% url 'catalogue:detail' review.work.slug %}" 
+                                   class="text-sm font-medium text-[#0F4C3A] hover:underline">
+                                    {{ review.work.title|truncatechars:40 }}
+                                </a>
+                                <span class="text-xs text-gray-400 block mt-0.5">
+                                    {{ review.work.category.name }}
+                                </span>
+                            </td>
+
+                            <!-- Note -->
+                            <td>
+                                <span class="rating-badge">
+                                    <span class="stars">
+                                        {% for i in "12345"|make_list %}
+                                            {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                                        {% endfor %}
+                                    </span>
+                                    {{ review.rating }}/5
+                                </span>
+                            </td>
+
+                            <!-- Contenu -->
+                            <td>
+                                <div class="review-content">
+                                    <span class="quote">"</span>
+                                    {{ review.content }}
+                                    <span class="quote">"</span>
+                                </div>
+                            </td>
+
+                            <!-- Date -->
+                            <td>
+                                <div class="date-info">
+                                    {{ review.created_at|date:"d/m/Y" }}
+                                    <span class="time">{{ review.created_at|date:"H:i" }}</span>
+                                </div>
+                            </td>
+
+                            <!-- Actions -->
+                            <td>
+                                <div class="actions-group">
+                                    <form method="post" style="display:inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="comment_id" value="{{ review.id }}">
+                                        <input type="hidden" name="action" value="approve">
+                                        <button type="submit" class="btn-action approve" title="Approuver">
+                                            <i class="fas fa-check"></i> Approuver
+                                        </button>
+                                    </form>
+                                    <form method="post" style="display:inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="comment_id" value="{{ review.id }}">
+                                        <input type="hidden" name="action" value="reject">
+                                        <button type="submit" class="btn-action reject" title="Rejeter">
+                                            <i class="fas fa-times"></i> Rejeter
+                                        </button>
+                                    </form>
+                                    <a href="{% url 'catalogue:detail' review.work.slug %}" 
+                                       class="btn-action view" title="Voir l'article">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <div class="icon">
+                                        <i class="fas fa-check-circle check"></i>
+                                    </div>
+                                    <h3>Toutes les critiques sont modérées !</h3>
+                                    <p>Aucune critique en attente d'approbation pour le moment.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            PIED DU TABLEAU
+            ============================================================ -->
+            {% if pending_reviews %}
+            <div class="px-6 py-3 border-t border-gray-100 bg-gray-50/50 flex items-center justify-between flex-wrap gap-2">
+                <span class="text-xs text-gray-500">
+                    Affichage de <strong>{{ pending_reviews|length }}</strong> critique{% if pending_reviews|length > 1 %}s{% endif %}
+                </span>
+                <div class="flex items-center gap-3 text-xs text-gray-500">
+                    <span>
+                        <i class="fas fa-check-circle text-emerald-500 mr-1"></i>
+                        Approuver : visible publiquement
+                    </span>
+                    <span>
+                        <i class="fas fa-times-circle text-red-500 mr-1"></i>
+                        Rejeter : retiré de la plateforme
+                    </span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- ============================================================
+        STATISTIQUES RAPIDES (EN BAS)
+        ============================================================ -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+            <div class="bg-white rounded-xl border border-gray-200 p-4 text-center hover:shadow-md transition-shadow">
+                <div class="text-2xl font-bold text-[#C79A5B]">{{ pending_reviews|length }}</div>
+                <div class="text-xs text-gray-500 uppercase tracking-wider">En attente</div>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 p-4 text-center hover:shadow-md transition-shadow">
+                <div class="text-2xl font-bold text-[#10B981]">{{ stats.approved|default:0 }}</div>
+                <div class="text-xs text-gray-500 uppercase tracking-wider">Approuvées</div>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 p-4 text-center hover:shadow-md transition-shadow">
+                <div class="text-2xl font-bold text-[#EF4444]">{{ stats.rejected|default:0 }}</div>
+                <div class="text-xs text-gray-500 uppercase tracking-wider">Rejetées</div>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 p-4 text-center hover:shadow-md transition-shadow">
+                <div class="text-2xl font-bold text-[#2563EB]">{{ stats.total|default:0 }}</div>
+                <div class="text-xs text-gray-500 uppercase tracking-wider">Total critiques</div>
+</div>
+        </div>
+
+        <!-- ============================================================
+        TOUTES LES CRITIQUES (FLAGGÉES INCLUS)
+        ============================================================ -->
+        {% if all_reviews %}
+        <div class="bg-white rounded-xl border border-gray-200 p-6 mt-8">
+            <h2 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                <i class="fas fa-list text-[#0F4C3A]"></i>
+                Toutes les critiques
+            </h2>
+            <div class="max-h-96 overflow-y-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50 sticky top-0">
+                        <tr>
+                            <th class="px-3 py-2 text-left text-xs font-semibold text-gray-600">Article</th>
+                            <th class="px-3 py-2 text-left text-xs font-semibold text-gray-600">Auteur</th>
+                            <th class="px-3 py-2 text-center text-xs font-semibold text-gray-600">Note</th>
+                            <th class="px-3 py-2 text-center text-xs font-semibold text-gray-600">Signalé</th>
+                            <th class="px-3 py-2 text-left text-xs font-semibold text-gray-600">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for review in all_reviews %}
+                        <tr class="border-b border-gray-100 hover:bg-gray-50 {% if review.reports.exists %}bg-red-50{% endif %}">
+                            <td class="px-3 py-2">
+                                <a href="{% url 'catalogue:detail' review.work.slug %}" class="text-sm font-medium text-[#0F4C3A] hover:underline">
+                                    {{ review.work.title|truncatechars:35 }}
+                                </a>
+                                <span class="text-xs text-gray-400 block">{{ review.work.category.name }}</span>
+                            </td>
+                            <td class="px-3 py-2 text-gray-700">{{ review.author.get_full_name|default:review.author.username }}</td>
+                            <td class="px-3 py-2 text-center">
+                                <span class="text-yellow-600">
+                                    {% for i in "12345"|make_list %}
+                                        {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                                    {% endfor %}
+                                </span>
+                            </td>
+                            <td class="px-3 py-2 text-center">
+                                {% if review.reports.exists %}
+                                    <span class="bg-red-100 text-red-800 px-2 py-0.5 rounded-full text-xs font-semibold">Oui ({{ review.reports.count }})</span>
+                                {% else %}
+                                    <span class="text-gray-400">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-3 py-2 text-gray-600">{{ review.created_at|date:"d/m/Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+    </main>
+</div>
+
+<!-- ============================================================
+JAVASCRIPT : FILTRES
+============================================================ -->
+<script>
+    function filterReviews(filter, button) {
+        // Retirer la classe active de tous les pills
+        document.querySelectorAll('.filter-pills .pill').forEach(p => {
+            p.classList.remove('active');
+        });
+        // Ajouter la classe active au bouton cliqué
+        button.classList.add('active');
+        
+        // Ici vous pouvez ajouter la logique de filtrage AJAX
+        console.log('Filtre sélectionné :', filter);
+        
+        // Exemple : si filtre = 'all', afficher tout, sinon filtrer par statut
+        // ... à implémenter selon vos besoins
+    }
+</script>
+
+{% endblock content %}
+{% block footer %}{% endblock footer %}

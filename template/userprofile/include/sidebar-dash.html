@@ -1,0 +1,175 @@
+{% load static %}
+
+<!-- ============================================================
+SIDEBAR DASHBOARD (pour admin et contributeur)
+============================================================ -->
+<aside class="sidebar-dash" id="sidebar">
+    <!-- User card -->
+    <div class="user-card">
+        <div class="avatar">
+            {% if user.avatar %}
+                <img src="{{ user.avatar.url }}" alt="{{ user.username }}">
+            {% else %}
+                {{ user.username|first|upper }}
+            {% endif %}
+        </div>
+        <div class="name">{{ user.get_full_name|default:user.username }}</div>
+        <div class="role">
+            {% if user.is_staff %}Administrateur
+            {% elif user.role == 'contributor' %}Contributeur
+            {% else %}Membre{% endif %}
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+        {% if user.is_staff %}
+        <div class="nav-section-title">Principal</div>
+        <div class="nav-grid">
+            <a href="{% url 'userprofile:dashboard' %}" class="nav-card active">
+                <i class="fas fa-tachometer-alt"></i> Tableau de bord
+            </a>
+            <a href="{% url 'userprofile:notifications' %}" class="nav-card">
+                <i class="fas fa-bell"></i> Notifications
+                {% if stats.notifications|default:0 > 0 %}<span class="badge-dot"></span>{% endif %}
+            </a>
+        </div>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section-title">Gestion</div>
+        <div class="nav-grid">
+            <a href="{% url 'userprofile:admin_works_management' %}" class="nav-card">
+                <i class="fas fa-book-open"></i> Œuvres
+            </a>
+            <a href="{% url 'userprofile:admin_reviews_moderation' %}" class="nav-card">
+                <i class="fas fa-star"></i> Critiques
+            </a>
+            <a href="{% url 'userprofile:admin_comments_moderation' %}" class="nav-card">
+                <i class="fas fa-comment"></i> Commentaires
+            </a>
+            <a href="{% url 'userprofile:admin_reports' %}" class="nav-card">
+                <i class="fas fa-flag"></i> Signalements
+                {% if stats.pending_reports|default:0 > 0 %}<span class="badge-dot"></span>{% endif %}
+            </a>
+            <a href="{% url 'userprofile:admin_external_submissions' %}" class="nav-card">
+                <i class="fas fa-inbox"></i> Soumissions externes
+            </a>
+        </div>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section-title">Données</div>
+        <div class="nav-grid">
+            <a href="{% url 'userprofile:admin_import_csv' %}" class="nav-card">
+                <i class="fas fa-file-import"></i> Import CSV
+            </a>
+            <a href="{% url 'userprofile:admin_import_logs' %}" class="nav-card">
+                <i class="fas fa-history"></i> Logs d'import
+            </a>
+            <a href="{% url 'userprofile:admin_api_keys' %}" class="nav-card">
+                <i class="fas fa-key"></i> Clés API
+            </a>
+            <a href="{% url 'userprofile:admin_send_notification' %}" class="nav-card">
+                <i class="fas fa-paper-plane"></i> Envoyer notification
+            </a>
+        </div>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section-title">Statistiques</div>
+        <div class="nav-grid">
+            <a href="{% url 'userprofile:admin_stats' %}" class="nav-card">
+                <i class="fas fa-chart-pie"></i> Publications
+            </a>
+        </div>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section-title">Gestion des comptes</div>
+        <div class="nav-grid">
+            <a href="{% url 'userprofile:profile' %}" class="nav-card">
+                <i class="fas fa-user-cog"></i> Mon profil
+            </a>
+            <a href="{% url 'userprofile:admin_users' %}" class="nav-card">
+                <i class="fas fa-users"></i> Utilisateurs
+                <span class="badge-dot" style="background:#C79A5B;"></span>
+            </a>
+        </div>
+
+        {% elif user.role == 'contributor' %}
+        <div class="nav-section-title">Principal</div>
+        <div class="nav-grid">
+            <a href="{% url 'userprofile:dashboard' %}" class="nav-card active">
+                <i class="fas fa-tachometer-alt"></i> Tableau de bord
+            </a>
+        </div>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section-title">Mes contenus</div>
+        <div class="nav-grid">
+            <a href="{% url 'userprofile:my_reviews' %}" class="nav-card">
+                <i class="fas fa-star"></i> Mes critiques
+            </a>
+            <a href="{% url 'userprofile:my_comments' %}" class="nav-card">
+                <i class="fas fa-comment"></i> Mes commentaires
+            </a>
+            <a href="{% url 'catalogue:my_articles' %}" class="nav-card">
+                <i class="fas fa-file-alt"></i> Mes articles
+            </a>
+        </div>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section-title">Actions</div>
+        <div class="nav-grid">
+            <a href="{% url 'catalogue:submit' %}" class="nav-card">
+                <i class="fas fa-upload"></i> Soumettre un article
+            </a>
+            <a href="{% url 'userprofile:notifications' %}" class="nav-card">
+                <i class="fas fa-bell"></i> Notifications
+                {% if stats.notifications|default:0 > 0 %}<span class="badge-dot"></span>{% endif %}
+            </a>
+            <a href="{% url 'userprofile:profile' %}" class="nav-card">
+                <i class="fas fa-user-cog"></i> Mon profil
+            </a>
+        </div>
+
+        {% else %}
+        <div class="nav-section-title">Principal</div>
+        <div class="nav-grid">
+            <a href="{% url 'userprofile:dashboard' %}" class="nav-card active">
+                <i class="fas fa-tachometer-alt"></i> Tableau de bord
+            </a>
+        </div>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section-title">Mes contenus</div>
+        <div class="nav-grid">
+            <a href="{% url 'userprofile:my_comments' %}" class="nav-card">
+                <i class="fas fa-comment"></i> Mes commentaires
+            </a>
+            <a href="{% url 'catalogue:my_articles' %}" class="nav-card">
+                <i class="fas fa-file-alt"></i> Mes articles
+            </a>
+        </div>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section-title">Actions</div>
+        <div class="nav-grid">
+            <a href="{% url 'catalogue:submit' %}" class="nav-card">
+                <i class="fas fa-upload"></i> Soumettre un article
+            </a>
+            <a href="{% url 'userprofile:notifications' %}" class="nav-card">
+                <i class="fas fa-bell"></i> Notifications
+                {% if stats.notifications|default:0 > 0 %}<span class="badge-dot"></span>{% endif %}
+            </a>
+            <a href="{% url 'userprofile:profile' %}" class="nav-card">
+                <i class="fas fa-user-cog"></i> Mon profil
+            </a>
+        </div>
+        {% endif %}
+
+        <div class="nav-divider"></div>
+        <div class="nav-grid">
+            <a href="{% url 'userprofile:logout' %}" class="nav-card" style="color:rgba(239,68,68,0.8);">
+                <i class="fas fa-sign-out-alt"></i> Déconnexion
+            </a>
+        </div>
+    </nav>
+</aside>

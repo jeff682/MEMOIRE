@@ -1,6 +1,6 @@
 from django.test import TestCase
 from django.contrib.auth import get_user_model
-from catalogue.models import Category, Work, Review, Comment
+from catalogue.models import Category, Work, Comment
 from ..constants import CONTRIBUTOR_THRESHOLD
 
 User = get_user_model()
@@ -34,14 +34,15 @@ class CatalogueSignalsTest(TestCase):
 
     def test_review_status_pending_to_approved_increments_counter(self):
         self.assertEqual(self.reviewer.approved_reviews_count, 0)
-        review = Review.objects.create(
+        comment = Comment.objects.create(
             work=self.work,
             author=self.reviewer,
             content='Bien',
+            rating=4,
             status='pending'
         )
-        review.status = 'approved'
-        review.save(update_fields=['status'])
+        comment.status = 'approved'
+        comment.save(update_fields=['status'])
         self.reviewer.refresh_from_db()
         self.assertEqual(self.reviewer.approved_reviews_count, 1)
 
@@ -59,16 +60,17 @@ class CatalogueSignalsTest(TestCase):
         self.assertEqual(self.commenter.approved_comments_count, 1)
 
     def test_no_increment_if_already_approved(self):
-        review = Review.objects.create(
+        comment = Comment.objects.create(
             work=self.work,
             author=self.reviewer,
             content='Bien',
+            rating=4,
             status='approved'
         )
         self.reviewer.refresh_from_db()
         count_after_creation = self.reviewer.approved_reviews_count
-        review.content = 'Mise à jour'
-        review.status = 'approved'
-        review.save(update_fields=['content', 'status'])
+        comment.content = 'Mise à jour'
+        comment.status = 'approved'
+        comment.save(update_fields=['content', 'status'])
         self.reviewer.refresh_from_db()
         self.assertEqual(self.reviewer.approved_reviews_count, count_after_creation)

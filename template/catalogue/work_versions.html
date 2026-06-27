@@ -1,0 +1,89 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Historique · {{ work.title }} · Mémoire Écrite{% endblock %}
+
+{% block extra_head %}
+<style>
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.75rem; flex-wrap: wrap; gap: .75rem;
+}
+.page-header h1 { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+.page-header p { font-size: .82rem; color: var(--muted); margin-top: .15rem; }
+
+.version-card {
+  background: var(--surface); border-radius: 14px;
+  border: 1px solid var(--border); padding: 1.25rem;
+  margin-bottom: .75rem; transition: all .2s;
+  display: flex; align-items: center; gap: 1rem;
+}
+.version-card:hover { border-color: #C79A5B40; box-shadow: 0 4px 14px rgba(15,76,58,.04); }
+.version-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: rgba(59,130,246,0.1); color: var(--info);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; flex-shrink: 0;
+}
+.version-body { flex: 1; }
+.version-title { font-size: .9rem; font-weight: 600; color: var(--text); }
+.version-meta { font-size: .7rem; color: var(--muted); margin-top: .15rem; }
+.version-note {
+  font-size: .78rem; color: #4B5563; margin-top: .3rem;
+  padding: .4rem .65rem; background: var(--bg); border-radius: 8px;
+}
+
+.empty-box {
+  text-align: center; padding: 3rem 1.5rem;
+  background: var(--surface); border-radius: 14px; border: 1px solid var(--border);
+}
+.empty-box i { font-size: 2.5rem; color: var(--gold); margin-bottom: .75rem; }
+.empty-box h3 { font-size: 1rem; font-weight: 600; margin-bottom: .3rem; }
+.empty-box p { font-size: .82rem; color: var(--muted); }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+<div class="dash-layout">
+  {% include "userprofile/include/sidebar-dash.html" %}
+  <main class="main">
+
+    <div class="page-header">
+      <div>
+        <h1>📋 Historique des versions</h1>
+        <p>{{ work.title }}</p>
+      </div>
+      <a href="{% url 'catalogue:detail' work.slug %}" class="btn-cancel" style="padding:.5rem 1rem;font-size:.8rem;border-radius:10px;">
+        <i class="fas fa-arrow-left"></i> Retour à l'œuvre
+      </a>
+    </div>
+
+    {% if versions %}
+      {% for version in versions %}
+      <div class="version-card">
+        <div class="version-icon"><i class="fas fa-file-pdf"></i></div>
+        <div class="version-body">
+          <div class="version-title">Version {{ forloop.counter }}</div>
+          <div class="version-meta">
+            <i class="fas fa-calendar"></i> {{ version.created_at|date:"d/m/Y H:i" }}
+            {% if version.note %} · <i class="fas fa-sticky-note"></i> {{ version.note }}{% endif %}
+          </div>
+          <div class="version-note">
+            <a href="{{ version.file.url }}" style="color: var(--accent); text-decoration: none; font-weight: 500;">
+              <i class="fas fa-download"></i> Télécharger ce fichier
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-box">
+        <i class="fas fa-history"></i>
+        <h3>Aucune version enregistrée</h3>
+        <p>L'historique des versions apparaîtra ici à chaque modification.</p>
+      </div>
+    {% endif %}
+
+  </main>
+</div>
+{% endblock content %}

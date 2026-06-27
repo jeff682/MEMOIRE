@@ -1,0 +1,787 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Rechercher{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          background: '#f8f9fa',
+          foreground: '#1f2937',
+          card: '#ffffff',
+          'card-foreground': '#1f2937',
+          primary: '#0f4c3a',
+          'primary-foreground': '#ffffff',
+          secondary: '#e8f0ed',
+          'secondary-foreground': '#0f4c3a',
+          muted: '#f1f3f5',
+          'muted-foreground': '#6b7280',
+          accent: '#c79a5b',
+          'accent-foreground': '#ffffff',
+          gold: '#c79a5b',
+          'gold-foreground': '#ffffff',
+          border: '#e5e7eb',
+        },
+        fontFamily: {
+          sans: ['Inter', 'sans-serif'],
+          heading: ['Poppins', 'sans-serif'],
+        },
+      },
+    },
+  }
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; }
+  .font-heading { font-family: 'Poppins', sans-serif; }
+  .accent-primary { accent-color: #0f4c3a; }
+  .line-clamp-2 {
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  /* --- Panneau filtres latéral --- */
+  .filter-panel {
+    position: fixed;
+    top: 0;
+    left: -420px;
+    width: 400px;
+    height: 100vh;
+    background: white;
+    z-index: 1000;
+    transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 4px 0 30px rgba(0, 0, 0, 0.1);
+    overflow-y: auto;
+    padding: 1.5rem;
+  }
+  .filter-panel.open {
+    left: 0;
+  }
+  .filter-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 999;
+    display: none;
+    backdrop-filter: blur(4px);
+  }
+  .filter-overlay.active {
+    display: block;
+  }
+  .filter-panel .close-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: #f3f4f6;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .filter-panel .close-btn:hover {
+    background: #e5e7eb;
+  }
+
+  /* --- Résultats --- */
+  .result-card {
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    background: white;
+    padding: 1.25rem;
+    transition: all 0.2s;
+  }
+  .result-card:hover {
+    border-color: #C79A5B40;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  }
+
+  .badge-domain {
+    padding: 0.15rem 0.7rem;
+    border-radius: 20px;
+    font-size: 0.65rem;
+    font-weight: 600;
+  }
+  .badge-type {
+    padding: 0.15rem 0.7rem;
+    border-radius: 20px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    background: #C79A5B;
+    color: white;
+  }
+  .badge-status.published { background: #D1FAE5; color: #065F46; }
+  .badge-status.review { background: #FEF3C7; color: #92400E; }
+
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.7rem;
+    border-radius: 16px;
+    font-size: 0.7rem;
+    background: #E8F0ED;
+    color: #0F4C3A;
+    border: 1px solid #0F4C3A20;
+  }
+  .filter-chip .remove {
+    cursor: pointer;
+    color: #6B7280;
+  }
+  .filter-chip .remove:hover {
+    color: #DC2626;
+  }
+
+  .search-history-item {
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    transition: background 0.15s;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .search-history-item:hover {
+    background: #f3f4f6;
+  }
+
+  /* --- Résultats en grille --- */
+  .results-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  @media (min-width: 768px) {
+    .results-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* --- Bouton filtre --- */
+  .btn-filter {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 40px;
+    border: 1px solid #e5e7eb;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #1F2937;
+    white-space: nowrap;
+  }
+  .btn-filter:hover {
+    border-color: #0F4C3A;
+    background: #f8f9fa;
+  }
+  .btn-filter .badge-count {
+    background: #0F4C3A;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    font-weight: 700;
+  }
+
+  /* --- Scrollbar personnalisée --- */
+  .filter-panel::-webkit-scrollbar {
+    width: 4px;
+  }
+  .filter-panel::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+  .filter-panel::-webkit-scrollbar-thumb {
+    background: #C79A5B;
+    border-radius: 4px;
+  }
+
+  /* --- Page pleine hauteur avec footer en bas --- */
+  .page-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .page-content {
+    flex: 1;
+  }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+
+{% include "include/nav.html" %}
+
+<!-- ============================================================ -->
+<!-- ============ WRAPPER PLEINE HAUTEUR ============ -->
+<!-- ============================================================ -->
+<div class="page-wrapper">
+
+  <!-- ============================================================ -->
+  <!-- ============ OVERLAY FILTRES ============ -->
+  <!-- ============================================================ -->
+  <div id="filter-overlay" class="filter-overlay" onclick="toggleFilters()"></div>
+
+  <!-- ============================================================ -->
+  <!-- ============ PANNEAU FILTRES LATÉRAL ============ -->
+  <!-- ============================================================ -->
+  <div id="filter-panel" class="filter-panel">
+    <button class="close-btn" onclick="toggleFilters()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+
+    <h2 class="font-heading text-xl font-semibold text-foreground mb-6 flex items-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+      Filtres
+    </h2>
+
+    <div class="space-y-5">
+      <!-- Domaine -->
+      <div>
+        <label class="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Domaine</label>
+        <select id="f-domain" onchange="applyFilters()" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+          <option value="">Tous les domaines</option>
+          <option>Littérature</option><option>Sciences</option><option>Philosophie</option>
+          <option>Droit</option><option>Médecine</option><option>Arts</option>
+          <option>Histoire</option><option>Sociologie</option><option>Économie</option>
+          <option>Informatique</option><option>Théologie</option><option>Psychologie</option>
+        </select>
+      </div>
+
+      <!-- Type d'œuvre -->
+      <div>
+        <label class="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Type d'œuvre</label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+            <input type="checkbox" value="Thèse" onchange="applyFilters()" class="f-type h-4 w-4 rounded border-border accent-primary" />Thèse
+          </label>
+          <label class="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+            <input type="checkbox" value="Mémoire" onchange="applyFilters()" class="f-type h-4 w-4 rounded border-border accent-primary" />Mémoire
+          </label>
+          <label class="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+            <input type="checkbox" value="Article" onchange="applyFilters()" class="f-type h-4 w-4 rounded border-border accent-primary" />Article
+          </label>
+          <label class="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+            <input type="checkbox" value="Essai" onchange="applyFilters()" class="f-type h-4 w-4 rounded border-border accent-primary" />Essai
+          </label>
+        </div>
+      </div>
+
+      <!-- Année -->
+      <div>
+        <label class="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Année</label>
+        <div class="flex items-center gap-3">
+          <input id="f-year-from" type="number" placeholder="De" onchange="applyFilters()" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary" />
+          <span class="text-muted-foreground">→</span>
+          <input id="f-year-to" type="number" placeholder="À" onchange="applyFilters()" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary" />
+        </div>
+      </div>
+
+      <!-- Statut -->
+      <div>
+        <label class="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Statut</label>
+        <div class="flex flex-wrap gap-3">
+          <label class="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+            <input type="radio" name="statut" value="" checked onchange="applyFilters()" class="h-4 w-4 border-border accent-primary" />Tous
+          </label>
+          <label class="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+            <input type="radio" name="statut" value="Publié" onchange="applyFilters()" class="h-4 w-4 border-border accent-primary" />Publié
+          </label>
+          <label class="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+            <input type="radio" name="statut" value="En révision" onchange="applyFilters()" class="h-4 w-4 border-border accent-primary" />En révision
+          </label>
+        </div>
+      </div>
+
+      <!-- Auteur -->
+      <div>
+        <label class="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Auteur</label>
+        <input id="f-author" type="text" placeholder="Nom de l'auteur..." oninput="applyFilters()" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary" />
+      </div>
+
+      <!-- Institution -->
+      <div>
+        <label class="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Institution</label>
+        <input id="f-institution" type="text" placeholder="Nom de l'institution..." oninput="applyFilters()" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary" />
+      </div>
+
+      <!-- Faculté -->
+      <div>
+        <label class="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Faculté</label>
+        <input id="f-faculty" type="text" placeholder="Nom de la faculté..." oninput="applyFilters()" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary" />
+      </div>
+
+      <!-- Mots-clés -->
+      <div>
+        <label class="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Mots-clés</label>
+        <input id="f-keyword" type="text" placeholder="Mot-clé..." oninput="applyFilters()" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary" />
+      </div>
+
+      <!-- Tri -->
+      <div>
+        <label class="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Trier par</label>
+        <select id="f-sort" onchange="applyFilters()" class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+          <option value="pertinence">Pertinence</option>
+          <option value="recent">Plus récent</option>
+          <option value="downloads">Téléchargements</option>
+          <option value="views">Vues</option>
+        </select>
+      </div>
+
+      <!-- Réinitialiser -->
+      <div class="pt-2">
+        <button onclick="resetFilters()" class="w-full py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-600 hover:border-primary/30 hover:text-primary transition-all">
+          <svg xmlns="http://www.w3.org/2000/svg" class="inline h-4 w-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9m0 0v6m0-6h-6"/></svg>
+          Réinitialiser tous les filtres
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ============ CONTENU PRINCIPAL ============ -->
+  <!-- ============================================================ -->
+  <div class="page-content">
+
+    <!-- Barre de recherche avec bouton filtre -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <div class="flex items-center gap-3 max-w-4xl mx-auto">
+        <!-- Bouton Filtres -->
+        <button onclick="toggleFilters()" class="btn-filter" id="filter-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+          Filtres
+          <span id="filter-count" class="badge-count hidden">0</span>
+        </button>
+
+        <!-- Barre de recherche (formulaire GET vers la vue Django) -->
+        <form method="get" action="{% url 'catalogue:recherche' %}" class="flex-1 flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 shadow-sm transition focus-within:border-primary focus-within:shadow-md">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search-input" name="q" type="text" autocomplete="off" value="{{ query|default:'' }}" placeholder="Rechercher un mémoire, un auteur, une université..." class="w-full bg-transparent py-2 text-base text-foreground outline-none placeholder:text-muted-foreground" />
+<button type="submit" class="shrink-0 border border-academic px-5 py-2 rounded-lg text-sm font-medium transition bg-white text-academic hover:bg-academic hover:text-green-600">
+             Rechercher
+           </button>
+        </form>
+      </div>
+
+      <!-- Filtres actifs -->
+      <div id="active-filters" class="flex flex-wrap items-center gap-2 mt-3 max-w-4xl mx-auto"></div>
+
+      <!-- Suggestions tendances -->
+      <div class="max-w-4xl mx-auto mt-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-muted-foreground">Populaires :</span>
+          <button onclick="quickSearch('Intelligence artificielle')" class="rounded-full border border-border px-3 py-1 text-xs text-foreground transition-colors hover:border-primary hover:text-primary">Intelligence artificielle</button>
+          <button onclick="quickSearch('Paludisme')" class="rounded-full border border-border px-3 py-1 text-xs text-foreground transition-colors hover:border-primary hover:text-primary">Paludisme</button>
+          <button onclick="quickSearch('Droit africain')" class="rounded-full border border-border px-3 py-1 text-xs text-foreground transition-colors hover:border-primary hover:text-primary">Droit africain</button>
+          <button onclick="quickSearch('Éducation')" class="rounded-full border border-border px-3 py-1 text-xs text-foreground transition-colors hover:border-primary hover:text-primary">Éducation</button>
+          <button onclick="quickSearch('Philosophie')" class="rounded-full border border-border px-3 py-1 text-xs text-foreground transition-colors hover:border-primary hover:text-primary">Philosophie</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ============ RÉSULTATS DE RECHERCHE ============ -->
+    <!-- ============================================================ -->
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+      <!-- Résultats Django (serveur) -->
+      {% if works %}
+      <div class="mt-6">
+        <p class="text-sm text-muted-foreground pb-3 border-b border-gray-200">
+          <strong class="text-foreground">{{ works.paginator.count }}</strong> résultat{{ works.paginator.count|pluralize:"s" }}
+          {% if query %}pour <span class="text-primary font-medium">"{{ query }}"</span>{% endif %}
+        </p>
+        <div class="mt-4 space-y-4">
+          {% for work in works %}
+          <article class="result-card">
+            <div class="flex gap-4">
+              <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-secondary">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="badge-domain" style="color:{{ work.category.color }}; background-color:{{ work.category.color }}20;">{{ work.category.name }}</span>
+                  <span class="badge-type">{{ work.get_work_type_display }}</span>
+                  <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium" style="background-color:#E8F0ED; color:#0F4C3A;">Publié</span>
+                </div>
+                <h3 class="mt-2 font-heading text-lg font-semibold leading-snug text-foreground">
+                  <a href="{% url 'catalogue:detail' work.slug %}" class="transition-colors hover:text-primary">{{ work.title }}</a>
+                </h3>
+                <p class="mt-1 text-sm text-muted-foreground">{{ work.author.get_full_name|default:work.author.username }} · {{ work.category.name }}</p>
+                <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{{ work.abstract|truncatewords:25 }}</p>
+                <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+                  <span class="flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="3" y1="10" y2="14"/></svg>{{ work.published_at|date:"Y"|default:"—" }}</span>
+                  <span class="flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>{{ work.views_count }}</span>
+                  <span class="flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>{{ work.downloads_count }}</span>
+                </div>
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        <!-- Pagination Django -->
+        {% if works.has_other_pages %}
+        <nav class="mt-8 flex items-center justify-center gap-2" aria-label="Pagination">
+          {% if works.has_previous %}
+          <a href="?q={{ query }}&page={{ works.previous_page_number }}" class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-primary">Précédent</a>
+          {% endif %}
+          {% for num in works.paginator.page_range %}
+            {% if works.number == num %}
+            <span class="h-9 w-9 rounded-lg bg-primary text-sm font-semibold text-primary-foreground flex items-center justify-center">{{ num }}</span>
+            {% elif num >= works.number|add:'-2' and num <= works.number|add:'2' %}
+            <a href="?q={{ query }}&page={{ num }}" class="h-9 w-9 rounded-lg border border-border bg-card text-sm font-medium hover:bg-secondary hover:text-primary flex items-center justify-center">{{ num }}</a>
+            {% endif %}
+          {% endfor %}
+          {% if works.has_next %}
+          <a href="?q={{ query }}&page={{ works.next_page_number }}" class="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium hover:bg-secondary hover:text-primary">Suivant</a>
+          {% endif %}
+        </nav>
+        {% endif %}
+      </div>
+
+      <!-- Section JS (affichée quand pas de résultats serveur, pour données fictives) -->
+      {% else %}
+      <div class="mt-6">
+        <p class="text-sm text-muted-foreground pb-3 border-b border-gray-200">
+          0 résultat
+        </p>
+        <div class="mt-4 text-center py-12">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-gray-300 mx-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <p class="mt-3 font-heading text-lg font-semibold text-foreground">Aucun résultat trouvé</p>
+          <p class="text-sm text-muted-foreground">Essayez d'autres mots-clés ou ajustez vos filtres.</p>
+        </div>
+      </div>
+      {% endif %}
+
+  <!-- ============================================================ -->
+  <!-- ============ FIN DU CONTENU ============ -->
+  <!-- ============================================================ -->
+
+</div>
+
+<!-- ============================================================ -->
+<!-- ============ JAVASCRIPT ============ -->
+<!-- ============================================================ -->
+
+<script>
+  // ============================================================
+  // DONNÉES DE TEST
+  // ============================================================
+  const DATA = [
+    { title: "L'impact de l'IA sur les pratiques juridiques en Afrique subsaharienne", author: "Dr. Aminata Diallo", inst: "Institut de Recherche en IA", domain: "Droit", color: "#2563EB", type: "Thèse", status: "Publié", year: 2024, downloads: 245, views: 1200, keywords: "intelligence artificielle ia droit africain" },
+    { title: "Optimisation des algorithmes de détection précoce du paludisme", author: "Dr. Kofi Mensah", inst: "Centre de Recherche en Santé", domain: "Médecine", color: "#0f4c3a", type: "Mémoire", status: "Publié", year: 2024, downloads: 2300, views: 11800, keywords: "paludisme santé cnn détection médecine" },
+    { title: "La reconstruction identitaire dans la littérature postcoloniale", author: "Emmanuel Nkrumah Asante", inst: "Institut des Études Littéraires", domain: "Littérature", color: "#7C3AED", type: "Thèse", status: "En révision", year: 2023, downloads: 521, views: 2600, keywords: "littérature postcoloniale identité philosophie" },
+    { title: "Apprentissage numérique et inclusion scolaire en milieu rural", author: "Fatou Sow", inst: "UCAD", domain: "Sciences", color: "#D97706", type: "Article", status: "Publié", year: 2025, downloads: 880, views: 4100, keywords: "éducation numérique inclusion scolaire" },
+    { title: "Éthique et conscience : relecture de la philosophie africaine", author: "Prof. Jean Bekolo", inst: "UGB", domain: "Philosophie", color: "#7C3AED", type: "Essai", status: "Publié", year: 2022, downloads: 410, views: 1900, keywords: "philosophie africaine éthique conscience" },
+    { title: "Gouvernance des données personnelles en Afrique", author: "Fatou Traoré", inst: "Université de Lomé", domain: "Droit", color: "#DC2626", type: "Mémoire", status: "Publié", year: 2024, downloads: 189, views: 3100, keywords: "données personnelles gouvernance droit" },
+    { title: "Transition énergétique et développement durable au Sahel", author: "Dr. Mamadou Diallo", inst: "Institut des Énergies", domain: "Sciences", color: "#0891B2", type: "Thèse", status: "En révision", year: 2023, downloads: 340, views: 2100, keywords: "énergie durable sahel transition" },
+    { title: "Poésie orale et identité culturelle en Afrique de l'Ouest", author: "Mariama Ndiaye", inst: "UGB", domain: "Littérature", color: "#7C3AED", type: "Essai", status: "Publié", year: 2022, downloads: 156, views: 980, keywords: "poésie orale identité culture" },
+  ];
+
+  // ============================================================
+  // ÉTAT
+  // ============================================================
+  let currentView = 'list';
+  let searchHistory = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+  let activeFilters = {};
+
+  // ============================================================
+  // FONCTIONS
+  // ============================================================
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function toggleFilters() {
+    const panel = document.getElementById('filter-panel');
+    const overlay = document.getElementById('filter-overlay');
+    panel.classList.toggle('open');
+    overlay.classList.toggle('active');
+  }
+
+  function quickSearch(term) {
+    document.getElementById('search-input').value = term;
+    performSearch();
+  }
+
+  function performSearch() {
+    const q = document.getElementById('search-input').value.trim();
+    if (!q) {
+      document.getElementById('results-header').classList.add('hidden');
+      document.getElementById('results-list').innerHTML = '';
+      document.getElementById('no-results').classList.add('hidden');
+      renderHistory();
+      return;
+    }
+
+    addToHistory(q);
+    applyFilters();
+  }
+
+  function addToHistory(query) {
+    if (!query) return;
+    searchHistory = searchHistory.filter(item => item !== query);
+    searchHistory.unshift(query);
+    if (searchHistory.length > 20) searchHistory.pop();
+    localStorage.setItem('searchHistory', JSON.stringify(searchHistory));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const container = document.getElementById('history-list');
+    if (!searchHistory.length) {
+      container.innerHTML = '<span class="text-xs text-muted-foreground">Aucune recherche récente</span>';
+      return;
+    }
+    container.innerHTML = searchHistory.map(item => `
+      <span class="search-history-item inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border text-sm hover:border-primary transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span onclick="loadSearch('${escapeHtml(item)}')" class="cursor-pointer">${escapeHtml(item)}</span>
+        <button onclick="removeHistory('${escapeHtml(item)}')" class="text-gray-400 hover:text-red-500 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </span>
+    `).join('');
+  }
+
+  function loadSearch(query) {
+    document.getElementById('search-input').value = query;
+    performSearch();
+  }
+
+  function removeHistory(query) {
+    searchHistory = searchHistory.filter(item => item !== query);
+    localStorage.setItem('searchHistory', JSON.stringify(searchHistory));
+    renderHistory();
+    const currentQ = document.getElementById('search-input').value.trim();
+    if (currentQ === query) {
+      performSearch();
+    }
+  }
+
+  function clearHistory() {
+    searchHistory = [];
+    localStorage.setItem('searchHistory', JSON.stringify(searchHistory));
+    renderHistory();
+  }
+
+  function applyFilters() {
+    const q = document.getElementById('search-input').value.trim().toLowerCase();
+    const domain = document.getElementById('f-domain').value;
+    const types = [...document.querySelectorAll('.f-type:checked')].map(c => c.value);
+    const yFrom = parseInt(document.getElementById('f-year-from').value) || null;
+    const yTo = parseInt(document.getElementById('f-year-to').value) || null;
+    const status = document.querySelector('input[name="statut"]:checked').value;
+    const author = document.getElementById('f-author').value.trim().toLowerCase();
+    const institution = document.getElementById('f-institution').value.trim().toLowerCase();
+    const faculty = document.getElementById('f-faculty').value.trim().toLowerCase();
+    const keyword = document.getElementById('f-keyword').value.trim().toLowerCase();
+    const sort = document.getElementById('f-sort').value;
+
+    let res = DATA.filter(d => {
+      if (q && !(d.title.toLowerCase().includes(q) || 
+                 d.keywords.includes(q) || 
+                 d.author.toLowerCase().includes(q) ||
+                 d.inst.toLowerCase().includes(q))) return false;
+      
+      if (domain && d.domain !== domain) return false;
+      if (types.length && !types.includes(d.type)) return false;
+      if (yFrom && d.year < yFrom) return false;
+      if (yTo && d.year > yTo) return false;
+      if (status && d.status !== status) return false;
+      if (author && !d.author.toLowerCase().includes(author)) return false;
+      if (institution && !d.inst.toLowerCase().includes(institution)) return false;
+      if (faculty && !d.faculty?.toLowerCase().includes(faculty)) return false;
+      if (keyword && !d.keywords.includes(keyword)) return false;
+      return true;
+    });
+
+    if (sort === 'recent') res.sort((a,b) => b.year - a.year);
+    if (sort === 'downloads') res.sort((a,b) => b.downloads - a.downloads);
+    if (sort === 'views') res.sort((a,b) => b.views - a.views);
+
+    const filterCount = document.querySelectorAll('.f-type:checked').length + 
+                       (domain ? 1 : 0) + 
+                       (document.getElementById('f-year-from').value ? 1 : 0) +
+                       (document.getElementById('f-year-to').value ? 1 : 0) +
+                       (status ? 1 : 0) +
+                       (author ? 1 : 0) +
+                       (institution ? 1 : 0) +
+                       (faculty ? 1 : 0) +
+                       (keyword ? 1 : 0);
+    const badge = document.getElementById('filter-count');
+    if (filterCount > 0) {
+      badge.textContent = filterCount;
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+
+    renderActiveFilters({ q, domain, types, status, author, institution, faculty, keyword });
+    renderResults(res);
+  }
+
+  function renderActiveFilters(f) {
+    const container = document.getElementById('active-filters');
+    const chips = [];
+
+    const addChip = (label, clearFn) => {
+      chips.push({ label, clear: clearFn });
+    };
+
+    if (f.q) addChip(`"${f.q}"`, () => { document.getElementById('search-input').value = ''; performSearch(); });
+    if (f.domain) addChip(f.domain, () => { document.getElementById('f-domain').value = ''; applyFilters(); });
+    f.types.forEach(t => addChip(t, () => { 
+      document.querySelector(`.f-type[value="${t}"]`).checked = false; 
+      applyFilters(); 
+    }));
+    if (f.status) addChip(f.status, () => { document.querySelector('input[name="statut"][value=""]').checked = true; applyFilters(); });
+    if (f.author) addChip(`Auteur: ${f.author}`, () => { document.getElementById('f-author').value = ''; applyFilters(); });
+    if (f.institution) addChip(`Institution: ${f.institution}`, () => { document.getElementById('f-institution').value = ''; applyFilters(); });
+    if (f.faculty) addChip(`Faculté: ${f.faculty}`, () => { document.getElementById('f-faculty').value = ''; applyFilters(); });
+    if (f.keyword) addChip(`Mot-clé: ${f.keyword}`, () => { document.getElementById('f-keyword').value = ''; applyFilters(); });
+
+    container.innerHTML = '';
+    chips.forEach((c) => {
+      const span = document.createElement('span');
+      span.className = 'filter-chip';
+      span.innerHTML = escapeHtml(c.label) + 
+        '<span class="remove" onclick="this.parentElement.remove();' + c.clear.toString() + '()"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>';
+      container.appendChild(span);
+    });
+  }
+
+  function renderResults(res) {
+    const header = document.getElementById('results-header');
+    const list = document.getElementById('results-list');
+    const empty = document.getElementById('no-results');
+    const count = document.getElementById('result-count');
+    const plural = document.getElementById('result-plural');
+    const query = document.getElementById('result-query');
+
+    const q = document.getElementById('search-input').value.trim();
+
+    if (!q && !res.length) {
+      header.classList.add('hidden');
+      list.innerHTML = '';
+      empty.classList.add('hidden');
+      return;
+    }
+
+    header.classList.remove('hidden');
+    count.textContent = res.length;
+    plural.textContent = res.length > 1 ? 's' : '';
+    query.textContent = q || 'tous les documents';
+
+    if (!res.length) {
+      list.innerHTML = '';
+      empty.classList.remove('hidden');
+      empty.classList.add('flex');
+      return;
+    }
+
+    empty.classList.add('hidden');
+    empty.classList.remove('flex');
+
+    const isGrid = currentView === 'grid';
+    const containerClass = isGrid ? 'results-grid' : '';
+
+    list.innerHTML = `
+      <div class="${containerClass}">
+        ${res.map(d => `
+          <article class="result-card">
+            <div class="flex gap-3">
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="badge-domain" style="background-color: ${d.color}20; color: ${d.color};">${escapeHtml(d.domain)}</span>
+                  <span class="badge-type">${escapeHtml(d.type)}</span>
+                  <span class="badge-status ${d.status === 'Publié' ? 'published' : 'review'}">${escapeHtml(d.status)}</span>
+                </div>
+                <h3 class="font-heading font-semibold text-foreground text-sm mt-1.5 hover:text-primary transition-colors">
+                  <a href="#">${escapeHtml(d.title)}</a>
+                </h3>
+                <p class="text-xs text-muted-foreground mt-0.5">${escapeHtml(d.author)} · ${escapeHtml(d.inst)}</p>
+                <div class="flex flex-wrap items-center gap-3 mt-2 text-xs text-muted-foreground">
+                  <span>${d.year}</span>
+                  <span><i class="fas fa-download"></i> ${d.downloads}</span>
+                  <span><i class="fas fa-eye"></i> ${d.views}</span>
+                </div>
+                <div class="mt-2">
+                  <a href="#" class="text-xs font-medium text-primary hover:text-accent transition-colors">
+                    Voir <i class="fas fa-arrow-right text-[10px]"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function toggleView(view) {
+    currentView = view;
+    document.getElementById('view-list').className = view === 'list' 
+      ? 'p-1.5 rounded-lg bg-primary/10 text-primary' 
+      : 'p-1.5 rounded-lg text-muted-foreground hover:bg-secondary';
+    document.getElementById('view-grid').className = view === 'grid'
+      ? 'p-1.5 rounded-lg bg-primary/10 text-primary'
+      : 'p-1.5 rounded-lg text-muted-foreground hover:bg-secondary';
+    applyFilters();
+  }
+
+  function resetFilters() {
+    document.getElementById('f-domain').value = '';
+    document.querySelectorAll('.f-type').forEach(c => c.checked = false);
+    document.getElementById('f-year-from').value = '';
+    document.getElementById('f-year-to').value = '';
+    document.querySelector('input[name="statut"][value=""]').checked = true;
+    document.getElementById('f-author').value = '';
+    document.getElementById('f-institution').value = '';
+    document.getElementById('f-faculty').value = '';
+    document.getElementById('f-keyword').value = '';
+    document.getElementById('f-sort').value = 'pertinence';
+    applyFilters();
+  }
+
+  // ============================================================
+  // INITIALISATION
+  // ============================================================
+  document.addEventListener('DOMContentLoaded', function() {
+    renderHistory();
+    
+    const urlParams = new URLSearchParams(window.location.search);
+    const q = urlParams.get('q');
+    if (q) {
+      document.getElementById('search-input').value = q;
+      performSearch();
+    }
+
+    document.getElementById('search-input').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        performSearch();
+      }
+    });
+  });
+</script>
+
+{% endblock content %}

@@ -1,0 +1,285 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+
+{% block title %}Domaines du savoir{% endblock %}
+{% block extra_head %}
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          primary:    '#0F4C3A',
+          accent:     '#C79A5B',
+          background: '#f8f9fab9',
+          foreground: '#1F2937',
+          muted:      '#eef0f2aa',
+          'muted-fg': '#6B7280',
+          secondary:  '#e8f0ed92',
+        },
+        fontFamily: {
+          poppins: ['Poppins', 'sans-serif'],
+          inter:   ['Inter',   'sans-serif'],
+        },
+      },
+    },
+  }
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; background-color: #F8F9FA; color: #1F2937; }
+
+  .hero-grid {
+    background-image:
+      linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .domain-card { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+  .domain-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(15,76,58,0.13); border-color: #C79A5B !important; }
+  .domain-card:hover .explore-link { color: #0F4C3A; }
+  .domain-card:hover .explore-arrow { transform: translateX(4px); }
+  .domain-card:hover .domain-icon { transform: scale(1.06); }
+
+  .explore-link  { color: #9CA3AF; transition: color 0.15s; }
+  .explore-arrow { display: inline-block; transition: transform 0.15s; }
+  .domain-icon   { transition: transform 0.18s ease; }
+
+  .nav-active { color: #0F4C3A; position: relative; }
+  .nav-active::after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 2px; background-color: #C79A5B; border-radius: 2px; }
+
+  /* === STYLES POUR LE TRI === */
+  .pill {
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .pill.active {
+    background-color: #0F4C3A;
+    color: #ffffff;
+  }
+  .pill:not(.active):hover {
+    background-color: #E8F0ED;
+    color: #0F4C3A;
+  }
+
+  #sort-menu {
+    display: none;
+    transition: opacity 0.2s ease;
+  }
+  #sort-menu.open {
+    display: block;
+  }
+
+  .rotate-180 {
+    transform: rotate(180deg);
+  }
+
+  .page-btn.active {
+    background-color: #0F4C3A;
+    color: white;
+    border-color: #0F4C3A;
+  }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+
+{% include "include/nav.html" %}
+
+
+
+<!-- ==================== PAGE HEADER ==================== -->
+<section class="bg-primary relative overflow-hidden pb-20">
+  <div class="hero-grid absolute inset-0"></div>
+  <div class="absolute top-0 left-0 right-0 h-1 bg-accent"></div>
+  <div class="absolute -right-32 -top-32 w-96 h-96 rounded-full bg-accent opacity-10"></div>
+
+  <div class="max-w-[1440px] mx-auto px-8 pt-10 relative">
+    <nav class="flex items-center gap-2 text-green-300 text-sm mb-8">
+      <a href="#" class="hover:text-white transition-colors">Accueil</a>
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-60"><polyline points="9 18 15 12 9 6"/></svg>
+      <span class="text-white font-medium">Domaines</span>
+    </nav>
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-accent/40 bg-accent/10 mb-6">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C79A5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span class="text-accent text-xs font-semibold tracking-wide uppercase">Explorer par discipline</span>
+    </div>
+    <h1 class="font-poppins text-5xl font-bold text-white mb-4">Domaines du savoir</h1>
+    <p class="text-green-100 text-lg max-w-2xl leading-relaxed">
+      Parcourez les œuvres et documents par domaine de prédilection. Chaque discipline regroupe des mémoires vérifiés et indexés par notre comité éditorial.
+    </p>
+  </div>
+</section>
+
+<!-- STATS FLOTTANTES -->
+<section class="max-w-[1440px] mx-auto px-8 -mt-10 relative z-10 mb-12">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-white rounded-xl shadow-lg border border-black/10 px-6 py-5 flex items-center gap-4">
+      <div class="w-11 h-11 rounded-lg bg-secondary flex items-center justify-center shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F4C3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      </div>
+      <div><div class="font-poppins text-2xl font-bold text-primary leading-none mb-1">87</div><div class="text-xs text-muted-fg">Domaines disponibles</div></div>
+    </div>
+    <div class="bg-white rounded-xl shadow-lg border border-black/10 px-6 py-5 flex items-center gap-4">
+      <div class="w-11 h-11 rounded-lg bg-secondary flex items-center justify-center shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F4C3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </div>
+      <div><div class="font-poppins text-2xl font-bold text-primary leading-none mb-1">12 450</div><div class="text-xs text-muted-fg">Œuvres indexées</div></div>
+    </div>
+    <div class="bg-white rounded-xl shadow-lg border border-black/10 px-6 py-5 flex items-center gap-4">
+      <div class="w-11 h-11 rounded-lg bg-secondary flex items-center justify-center shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F4C3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <div><div class="font-poppins text-2xl font-bold text-primary leading-none mb-1">324</div><div class="text-xs text-muted-fg">Institutions partenaires</div></div>
+    </div>
+    <div class="bg-white rounded-xl shadow-lg border border-black/10 px-6 py-5 flex items-center gap-4">
+      <div class="w-11 h-11 rounded-lg bg-secondary flex items-center justify-center shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F4C3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a2 2 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div><div class="font-poppins text-2xl font-bold text-primary leading-none mb-1">2 890</div><div class="text-xs text-muted-fg">Contributeurs</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FILTRES -->
+<section class="max-w-[1440px] mx-auto px-8 mb-8">
+  <div class="bg-white border border-black/10 rounded-xl px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-sm text-muted-fg font-medium mr-1">Filtrer :</span>
+      <button onclick="setFilter(this,'Tous')" class="pill active px-4 py-1.5 rounded-full text-sm font-medium bg-academic text-white transition-all">Tous</button>
+      <button onclick="setFilter(this,'Littérature')" class="pill px-4 py-1.5 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-academic hover:text-white transition-all">Littérature</button>
+      <button onclick="setFilter(this,'Sciences')" class="pill px-4 py-1.5 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-academic hover:text-white transition-all">Sciences</button>
+      <button onclick="setFilter(this,'Philosophie')" class="pill px-4 py-1.5 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-academic hover:text-white transition-all">Philosophie</button>
+      <button onclick="setFilter(this,'Arts')" class="pill px-4 py-1.5 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-academic hover:text-white transition-all">Arts</button>
+    </div>
+    <div class="relative">
+      <button id="sort-btn" onclick="toggleSort(event)" class="flex items-center gap-2 px-4 py-2 rounded-lg border border-black/10 text-sm font-medium hover:border-academic transition-colors">
+        <span class="text-gray-500 text-xs">Trier :</span>
+        <span id="sort-label">Popularité</span>
+        <svg id="sort-chevron" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-200"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div id="sort-menu" class="absolute right-0 top-full mt-1 bg-white border border-black/10 rounded-lg shadow-lg overflow-hidden z-20 min-w-[180px]">
+        <button onclick="selectSort('Popularité')" class="w-full px-4 py-2.5 text-left text-sm hover:bg-gray-100 transition-colors">Popularité</button>
+        <button onclick="selectSort('Alphabétique')" class="w-full px-4 py-2.5 text-left text-sm hover:bg-gray-100 transition-colors">Alphabétique</button>
+        <button onclick="selectSort('Nombre d\'œuvres')" class="w-full px-4 py-2.5 text-left text-sm hover:bg-gray-100 transition-colors">Nombre d'œuvres</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GRILLE DES DOMAINES -->
+<section class="max-w-[1440px] mx-auto px-8 mb-14">
+  <div id="domain-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+    {% for domain in domains %}
+    <a href="{{ domain.get_absolute_url }}" class="domain-card bg-white rounded-xl border border-black/10 overflow-hidden" data-tag="">
+      <div class="h-1.5" style="background-color: {{ domain.color }};"></div>
+      <div class="p-6">
+        <div class="domain-icon w-14 h-14 rounded-2xl flex items-center justify-center mb-5" style="background-color: {{ domain.color }}20;">
+          <i class="fas {{ domain.icon|default:'fa-book' }} text-2xl" style="color: {{ domain.color }};"></i>
+        </div>
+        <h3 class="font-poppins text-base font-semibold mb-1">{{ domain.name }}</h3>
+        <p class="text-sm text-muted-fg mb-5">{{ domain.works_count }} œuvres</p>
+        <div class="flex items-center justify-between">
+          <span class="explore-link flex items-center gap-1.5 text-sm font-medium">Explorer <span class="explore-arrow">→</span></span>
+        </div>
+      </div>
+    </a>
+    {% empty %}
+    <div class="col-span-full text-center py-16 text-muted-fg">
+      <i class="fas fa-folder-open text-4xl mb-3 block"></i>
+      <p>Aucun domaine disponible pour le moment.</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- PAGINATION -->
+<section class="max-w-[1440px] mx-auto px-8 mb-20">
+  <div class="flex items-center justify-center gap-1.5">
+    <button onclick="changePage(currentPage - 1)" class="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-black/10 text-sm font-medium text-muted-fg hover:border-primary hover:text-primary transition-colors">
+      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Précédent
+    </button>
+    <button onclick="changePage(1)" class="page-btn active w-9 h-9 rounded-lg border border-black/10 text-sm font-semibold text-muted-fg" data-page="1">1</button>
+    <button onclick="changePage(2)" class="page-btn w-9 h-9 rounded-lg border border-black/10 text-sm font-semibold text-muted-fg" data-page="2">2</button>
+    <button onclick="changePage(3)" class="page-btn w-9 h-9 rounded-lg border border-black/10 text-sm font-semibold text-muted-fg" data-page="3">3</button>
+    <span class="w-9 h-9 flex items-center justify-center text-muted-fg text-sm">…</span>
+    <button onclick="changePage(12)" class="page-btn w-9 h-9 rounded-lg border border-black/10 text-sm font-semibold text-muted-fg" data-page="12">12</button>
+    <button onclick="changePage(currentPage + 1)" class="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-black/10 text-sm font-medium text-muted-fg hover:border-primary hover:text-primary transition-colors">
+      Suivant
+      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+</section>
+
+<script>
+  // ============ GESTION DU TRI ============
+  function toggleSort(event) {
+    event.stopPropagation(); // Empêcher la propagation du clic
+    
+    const menu = document.getElementById('sort-menu');
+    const chevron = document.getElementById('sort-chevron');
+    
+    if (menu) {
+      menu.classList.toggle('open');
+      if (chevron) {
+        chevron.classList.toggle('rotate-180');
+      }
+    }
+  }
+
+  function selectSort(value) {
+    const label = document.getElementById('sort-label');
+    const menu = document.getElementById('sort-menu');
+    const chevron = document.getElementById('sort-chevron');
+    
+    if (label) label.textContent = value;
+    if (menu) menu.classList.remove('open');
+    if (chevron) chevron.classList.remove('rotate-180');
+    
+    console.log('Tri par :', value);
+    // Ajoute ici ta logique de tri
+  }
+
+  // ============ GESTION DES FILTRES ============
+  function setFilter(button, value) {
+    // Retirer la classe active de tous les boutons
+    document.querySelectorAll('.pill').forEach(btn => {
+      btn.classList.remove('bg-academic', 'text-white');
+      btn.classList.add('bg-gray-100', 'text-gray-700');
+    });
+    
+    // Ajouter la classe active au bouton cliqué
+    button.classList.remove('bg-gray-100', 'text-gray-700');
+    button.classList.add('bg-academic', 'text-white');
+    
+    console.log('Filtre :', value);
+    // Ajoute ici ta logique de filtrage
+  }
+
+  // ============ FERMER LE MENU AU CLIC EXTÉRIEUR ============
+  document.addEventListener('click', function(event) {
+    const sortContainer = document.querySelector('.relative');
+    const menu = document.getElementById('sort-menu');
+    const chevron = document.getElementById('sort-chevron');
+    
+    if (sortContainer && !sortContainer.contains(event.target)) {
+      if (menu && menu.classList.contains('open')) {
+        menu.classList.remove('open');
+        if (chevron) {
+          chevron.classList.remove('rotate-180');
+        }
+      }
+    }
+  });
+
+  // ============ PAGINATION ============
+  let currentPage = 1;
+
+  function changePage(page) {
+    console.log('Page :', page);
+    // Logique de changement de page
+  }
+</script>
+
+{% endblock content %}

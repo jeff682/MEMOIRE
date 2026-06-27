@@ -1,0 +1,98 @@
+{% extends "core/base.html" %}
+{% block title %}Historique des imports · Mémoire Écrite{% endblock %}
+{% block extra_head %}
+<style>
+.log-stat { display:flex;align-items:center;gap:.6rem;padding:.6rem .9rem;border-radius:10px;background:var(--bg);font-size:.82rem; }
+.log-stat .num { font-family:'Poppins';font-size:1.3rem;font-weight:700;color:var(--accent); }
+.type-badge { padding:.15rem .5rem;border-radius:12px;font-size:.68rem;font-weight:700;display:inline-flex;align-items:center;gap:.3rem; }
+.type-badge.csv { background:rgba(59,130,246,0.1);color:#2563EB; }
+.type-badge.api { background:rgba(16,185,129,0.1);color:#059669; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="dash-layout">
+  {% include "userprofile/include/sidebar-dash.html" %}
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <h1>📋 Historique des imports</h1>
+        <p style="color:var(--muted);font-size:.82rem;">Journal de tous les imports CSV et API</p>
+      </div>
+      <div style="display:flex;gap:.75rem;">
+        <a href="{% url 'userprofile:admin_import_csv' %}" class="btn btn-accept" style="display:inline-flex;align-items:center;gap:.4rem;font-size:.8rem;">
+          <i class="fas fa-file-import"></i> Nouvel import CSV
+        </a>
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 1.25rem;">
+      <div class="kpi-card">
+        <div class="kpi-icon green"><i class="fas fa-check-double"></i></div>
+        <div><div class="kpi-value">{{ logs.paginator.count }}</div><div class="kpi-label">Total imports</div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon blue"><i class="fas fa-file-csv"></i></div>
+        <div><div class="kpi-value">{{ logs.paginator.count }}</div><div class="kpi-label">Fichiers traités</div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon gold"><i class="fas fa-clock"></i></div>
+        <div><div class="kpi-value">{{ logs.paginator.num_pages }}</div><div class="kpi-label">Pages</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Effectué par</th>
+              <th>Fichier</th>
+              <th>Importés</th>
+              <th>Erreurs</th>
+              <th>Statut</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in logs %}
+            <tr>
+              <td>
+                {% if log.import_type == 'csv' %}
+                <span class="type-badge csv"><i class="fas fa-file-csv"></i> CSV</span>
+                {% else %}
+                <span class="type-badge api"><i class="fas fa-plug"></i> API</span>
+                {% endif %}
+              </td>
+              <td style="font-size:.82rem;">{{ log.performed_by.get_full_name|default:log.performed_by.username }}</td>
+              <td style="font-size:.78rem;color:var(--muted);">{{ log.file_name|truncatechars:25|default:"—" }}</td>
+              <td><strong style="color:#059669;">{{ log.records_imported }}</strong></td>
+              <td><strong style="color:{% if log.records_failed > 0 %}var(--danger){% else %}var(--muted){% endif %};">{{ log.records_failed }}</strong></td>
+              <td>
+                {% if log.status == 'success' %}
+                <span class="badge-soft published">Succès</span>
+                {% elif log.status == 'error' %}
+                <span class="badge-soft rejected">Erreur</span>
+                {% else %}
+                <span class="badge-soft draft" style="background:#FEF3C7;color:#92400E;">Partiel</span>
+                {% endif %}
+              </td>
+              <td style="font-size:.78rem;color:var(--muted);">{{ log.created_at|date:"d/m/Y H:i" }}</td>
+            </tr>
+            {% if log.error_message %}
+            <tr><td colspan="7" style="padding:.35rem .75rem .35rem 2.5rem;font-size:.72rem;color:var(--danger);background:#FEF2F2;">{{ log.error_message|truncatechars:100 }}</td></tr>
+            {% endif %}
+            {% empty %}
+            <tr><td colspan="7" style="text-align:center;padding:2.5rem;color:var(--muted);">
+              <i class="fas fa-clipboard-list" style="font-size:2rem;color:var(--gold);display:block;margin-bottom:.5rem;"></i>
+              Aucun import enregistré.
+            </td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+{% block footer %}{% endblock footer %}

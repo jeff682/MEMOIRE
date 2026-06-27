@@ -17,6 +17,7 @@ INSTALLED_APPS = [
     'memories',
     'userprofile',
     'catalogue',
+    'core',
 ]
 
 MIDDLEWARE = [
@@ -25,6 +26,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django_ratelimit.middleware.RatelimitMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -67,7 +69,7 @@ AUTH_USER_MODEL = 'userprofile.CustomUser'
 
 LOGIN_URL = 'userprofile:login'
 LOGIN_REDIRECT_URL = 'userprofile:dashboard'
-LOGOUT_REDIRECT_URL = 'core:home'
+LOGOUT_REDIRECT_URL = '/'
 
 LANGUAGE_CODE = 'fr-fr'
 TIME_ZONE = 'UTC'

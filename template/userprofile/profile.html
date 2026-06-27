@@ -1,0 +1,780 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Mon profil · Mémoire Écrite{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ============================================================
+       STYLES DU PROFIL
+       ============================================================ */
+
+    .profile-wrapper {
+        display: flex;
+        gap: 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+        background: #F8F9FA;
+        min-height: calc(100vh - 80px - 60px);
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* --- Sidebar gauche --- */
+    .profile-sidebar {
+        width: 280px;
+        flex-shrink: 0;
+        background: white;
+        border-radius: 12px;
+        padding: 2rem 1.5rem;
+        border: 1px solid #e5e7eb;
+        text-align: center;
+        height: fit-content;
+        position: sticky;
+        top: 90px;
+    }
+    .profile-sidebar .avatar-lg {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        margin: 0 auto 1rem;
+        background: linear-gradient(135deg, #0F4C3A, #C79A5B);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        font-weight: 700;
+        color: white;
+        overflow: hidden;
+        border: 4px solid #fff;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+    .profile-sidebar .avatar-lg img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .profile-sidebar .name {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #1F2937;
+        font-family: 'Poppins', sans-serif;
+    }
+    .profile-sidebar .title {
+        font-size: 0.8rem;
+        color: #6B7280;
+        margin-top: 0.1rem;
+    }
+    .profile-sidebar .role-badge {
+        display: inline-block;
+        margin-top: 0.5rem;
+        padding: 0.2rem 1rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        background: #E8F0ED;
+        color: #0F4C3A;
+    }
+    .profile-sidebar .edit-profile-btn {
+        width: 100%;
+        margin-top: 1.2rem;
+        padding: 0.6rem;
+        border-radius: 8px;
+        background: #0F4C3A;
+        color: white;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .profile-sidebar .edit-profile-btn:hover {
+        background: #0b3d2f;
+    }
+
+    /* --- Statistiques sous l'avatar --- */
+    .profile-sidebar .stats-row {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e5e7eb;
+    }
+    .profile-sidebar .stats-row .stat-item {
+        text-align: center;
+    }
+    .profile-sidebar .stats-row .stat-item .number {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #1F2937;
+        font-family: 'Poppins', sans-serif;
+    }
+    .profile-sidebar .stats-row .stat-item .label {
+        font-size: 0.6rem;
+        color: #6B7280;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    /* --- Contenu principal --- */
+    .profile-main {
+        flex: 1;
+        min-width: 0;
+        background: white;
+        border-radius: 12px;
+        padding: 2rem 2rem 2.5rem;
+        border: 1px solid #e5e7eb;
+    }
+
+    /* --- Sections --- */
+    .profile-main .section-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #1F2937;
+        margin-bottom: 1rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 1px solid #e5e7eb;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .profile-field {
+        display: flex;
+        padding: 0.4rem 0;
+        border-bottom: 1px solid #f3f4f6;
+    }
+    .profile-field:last-child {
+        border-bottom: none;
+    }
+    .profile-field .field-label {
+        width: 150px;
+        flex-shrink: 0;
+        font-size: 0.8rem;
+        color: #6B7280;
+        font-weight: 500;
+    }
+    .profile-field .field-value {
+        flex: 1;
+        font-size: 0.85rem;
+        color: #1F2937;
+    }
+    .profile-field .field-value .empty {
+        color: #D1D5DB;
+        font-style: italic;
+    }
+
+    /* --- Settings (toggles) --- */
+    .settings-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.6rem;
+    }
+    .setting-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.5rem 0.8rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #f3f4f6;
+    }
+    .setting-item .setting-label {
+        font-size: 0.8rem;
+        color: #1F2937;
+    }
+    .setting-toggle {
+        width: 40px;
+        height: 22px;
+        border-radius: 12px;
+        background: #D1D5DB;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+    }
+    .setting-toggle.active {
+        background: #0F4C3A;
+    }
+    .setting-toggle .dot {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: white;
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        transition: all 0.3s;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+    .setting-toggle.active .dot {
+        left: 20px;
+    }
+
+    /* --- Connect (3 cartes) --- */
+    .connect-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 1rem;
+    }
+    .connect-item {
+        text-align: center;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border: 1px solid #f3f4f6;
+    }
+    .connect-item .number {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #1F2937;
+        font-family: 'Poppins', sans-serif;
+    }
+    .connect-item .label {
+        font-size: 0.65rem;
+        color: #6B7280;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    /* --- Formulaire d'édition (caché par défaut) --- */
+    #edit-form {
+        display: none;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 2px solid #e5e7eb;
+    }
+    #edit-form.show {
+        display: block;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-family: 'Inter', sans-serif;
+        background: #fff;
+        color: #1F2937;
+        transition: all 0.2s;
+    }
+    .form-input:focus {
+        outline: none;
+        border-color: #0F4C3A;
+        box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.08);
+    }
+    textarea.form-input {
+        resize: vertical;
+        min-height: 70px;
+    }
+    .form-group {
+        margin-bottom: 0.8rem;
+    }
+    .form-group label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #1F2937;
+        margin-bottom: 0.25rem;
+    }
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.8rem;
+    }
+
+    /* --- Bouton submit --- */
+    .btn-submit {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+        padding: 0.6rem;
+        border-radius: 8px;
+        background: #0F4C3A;
+        color: #fff;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .btn-submit:hover {
+        background: #0b3d2f;
+    }
+
+    /* --- Avatar upload --- */
+    .avatar-upload-area {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 1rem 1.5rem;
+        background: #f8f9fa;
+        border: 2px dashed #d1d5db;
+        border-radius: 12px;
+        transition: all 0.2s;
+        flex-wrap: wrap;
+    }
+    .avatar-upload-area:hover {
+        border-color: #0F4C3A;
+        background: #f0fdf4;
+    }
+    .avatar-preview {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #fff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        flex-shrink: 0;
+        background: linear-gradient(135deg, #0F4C3A, #C79A5B);
+    }
+    .avatar-fallback {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0F4C3A, #C79A5B);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: white;
+        flex-shrink: 0;
+        border: 3px solid #fff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .avatar-upload-btn {
+        display: inline-block;
+        padding: 0.4rem 1rem;
+        border-radius: 8px;
+        background: #0F4C3A;
+        color: white;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s;
+    }
+    .avatar-upload-btn:hover {
+        background: #0b3d2f;
+    }
+    .avatar-hint {
+        font-size: 0.7rem;
+        color: #6B7280;
+        margin-top: 0.25rem;
+    }
+
+    /* --- Responsive --- */
+    @media (max-width: 1024px) {
+        .profile-wrapper {
+            flex-direction: column;
+            padding: 1rem;
+            gap: 1.5rem;
+        }
+        .profile-sidebar {
+            width: 100%;
+            position: relative;
+            top: 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            text-align: left;
+            padding: 1.5rem;
+            gap: 1rem;
+        }
+        .profile-sidebar .avatar-lg {
+            width: 80px;
+            height: 80px;
+            margin: 0;
+            font-size: 2rem;
+        }
+        .profile-sidebar .profile-info {
+            flex: 1;
+            text-align: left;
+        }
+        .profile-sidebar .name {
+            text-align: left;
+        }
+        .profile-sidebar .title {
+            text-align: left;
+        }
+        .profile-sidebar .role-badge {
+            margin: 0.3rem 0 0;
+        }
+        .profile-sidebar .stats-row {
+            margin-top: 0;
+            padding-top: 0;
+            border-top: none;
+            flex: 1;
+            min-width: 120px;
+        }
+        .profile-sidebar .edit-profile-btn {
+            width: auto;
+            margin-top: 0;
+            padding: 0.4rem 1.2rem;
+        }
+        .profile-main {
+            padding: 1.2rem;
+        }
+        .profile-field {
+            flex-wrap: wrap;
+        }
+        .profile-field .field-label {
+            width: 100%;
+            font-size: 0.65rem;
+            color: #9CA3AF;
+        }
+        .profile-field .field-value {
+            font-size: 0.8rem;
+        }
+        .settings-grid {
+            grid-template-columns: 1fr;
+        }
+        .connect-grid {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+        .avatar-upload-area {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+    }
+    @media (max-width: 480px) {
+        .profile-sidebar {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .profile-sidebar .profile-info {
+            text-align: center;
+        }
+        .profile-sidebar .name {
+            text-align: center;
+        }
+        .profile-sidebar .title {
+            text-align: center;
+        }
+        .profile-sidebar .stats-row {
+            width: 100%;
+        }
+        .connect-grid {
+            grid-template-columns: 1fr;
+        }
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+
+<div class="profile-wrapper">
+
+    <!-- ============================================================
+    SIDEBAR GAUCHE
+    ============================================================ -->
+    <aside class="profile-sidebar">
+
+        <!-- Avatar -->
+        <div class="avatar-lg">
+            {% if user.avatar %}
+                <img src="{{ user.avatar.url }}" alt="{{ user.username }}">
+            {% else %}
+                {{ user.username|first|upper }}
+            {% endif %}
+        </div>
+
+        <!-- Nom + Titre -->
+        <div class="profile-info">
+            <div class="name">{{ user.get_full_name|default:user.username }}</div>
+            <div class="title">
+                {% if user.profile.title %}
+                    {{ user.profile.title }}
+                {% else %}
+                    Membre de Mémoire Écrite
+                {% endif %}
+            </div>
+            <span class="role-badge">
+                {% if user.role == 'contributor' %}⭐ Contributeur{% else %}👤 Utilisateur{% endif %}
+            </span>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="stats-row">
+            <div class="stat-item">
+                <div class="number">{{ user.approved_comments_count|default:0 }}</div>
+                <div class="label">Commentaires</div>
+            </div>
+            <div class="stat-item">
+                <div class="number">{{ user.approved_reviews_count|default:0 }}</div>
+                <div class="label">Critiques</div>
+            </div>
+            <div class="stat-item">
+                <div class="number">{{ user.works.count|default:0 }}</div>
+                <div class="label">Œuvres</div>
+            </div>
+        </div>
+
+        <!-- Bouton Edit Profile -->
+        <button onclick="toggleEditForm()" class="edit-profile-btn">
+            <i class="fas fa-pen"></i> Edit Profile
+        </button>
+
+    </aside>
+
+    <!-- ============================================================
+    CONTENU PRINCIPAL
+    ============================================================ -->
+    <main class="profile-main">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+            <div>
+                <h2 class="section-title" style="border-bottom:none;padding-bottom:0;margin-bottom:0;">Mon profil</h2>
+                <p style="font-size:0.85rem;color:#6B7280;margin-top:0.25rem;">Gérez vos informations personnelles</p>
+            </div>
+            <a href="{% url 'userprofile:dashboard' %}" style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.85rem;font-weight:600;color:#0F4C3A;text-decoration:none;padding:0.5rem 1rem;border-radius:8px;border:1px solid #e5e7eb;background:#fff;transition:all 0.2s;">
+                <i class="fas fa-arrow-left" style="font-size:12px;"></i> Retour au dashboard
+            </a>
+        </div>
+
+        <!-- ============ USER INFORMATION ============ -->
+        <div>
+            <h2 class="section-title">Informations personnelles</h2>
+
+            <div class="profile-field">
+                <div class="field-label">Nom d'utilisateur</div>
+                <div class="field-value">{{ user.username }}</div>
+            </div>
+            <div class="profile-field">
+                <div class="field-label">Email</div>
+                <div class="field-value">{{ user.email }}</div>
+            </div>
+            <div class="profile-field">
+                <div class="field-label">Prénom</div>
+                <div class="field-value">{{ user.first_name|default:'<span class="empty">Non renseigné</span>'|safe }}</div>
+            </div>
+            <div class="profile-field">
+                <div class="field-label">Nom</div>
+                <div class="field-value">{{ user.last_name|default:'<span class="empty">Non renseigné</span>'|safe }}</div>
+            </div>
+            <div class="profile-field">
+                <div class="field-label">Biographie</div>
+                <div class="field-value">{{ user.bio|default:'<span class="empty">Aucune biographie</span>'|safe }}</div>
+            </div>
+        </div>
+
+        <!-- ============ CONTACT INFORMATION ============ -->
+        <div style="margin-top: 2rem;">
+            <h2 class="section-title">Informations de contact</h2>
+
+        <div>
+            <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Téléphone </label>
+            <input type="tel" name="phone" value="{{ user.phone }}" class="form-input" placeholder="22 123 456" pattern="[0-9]{8}" title="Entrez un numéro à 8 chiffres (ex: 22 123 456)">
+            <small style="display:block;font-size:0.7rem;color:#6B7280;margin-top:0.25rem;">Format : 22 123 456 (8 chiffres)</small>
+        </div>
+            <div class="profile-field">
+                <div class="field-label">Site web</div>
+                <div class="field-value">{% if user.profile.website %}<a href="{{ user.profile.website }}" target="_blank" style="color:#0F4C3A;text-decoration:none;">{{ user.profile.website }}</a>{% else %}<span class="empty">Non renseigné</span>{% endif %}</div>
+            </div>
+            <div class="profile-field">
+                <div class="field-label">Localisation</div>
+                <div class="field-value">{{ user.profile.location|default:'<span class="empty">Non renseigné</span>'|safe }}</div>
+            </div>
+            <div class="profile-field">
+                <div class="field-label">Date de naissance</div>
+                <div class="field-value">{{ user.profile.birth_date|default:'<span class="empty">Non renseignée</span>'|safe }}</div>
+            </div>
+        </div>
+
+        <!-- ============ SETTINGS ============ -->
+        <div style="margin-top: 2rem;">
+            <h2 class="section-title">Paramètres</h2>
+            <div class="settings-grid">
+                <div class="setting-item">
+                    <span class="setting-label">Notifications par email</span>
+                    <div class="setting-toggle {% if user.profile.email_notifications %}active{% endif %}" onclick="this.classList.toggle('active')">
+                        <div class="toggle-dot"></div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <span class="setting-label">Profil public</span>
+                    <div class="setting-toggle {% if user.profile.is_public %}active{% endif %}" onclick="this.classList.toggle('active')">
+                        <div class="toggle-dot"></div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <span class="setting-label">Recevoir des newsletters</span>
+                    <div class="setting-toggle {% if user.profile.newsletter %}active{% endif %}" onclick="this.classList.toggle('active')">
+                        <div class="toggle-dot"></div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <span class="setting-label">Commentaires publics</span>
+                    <div class="setting-toggle active" onclick="this.classList.toggle('active')">
+                        <div class="toggle-dot"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ CONNECT ============ -->
+        <div style="margin-top: 2rem;">
+            <h2 class="section-title">Statistiques</h2>
+            <div class="connect-grid">
+                <div class="connect-item">
+                    <div class="number">{{ user.approved_comments_count|default:0 }}</div>
+                    <div class="label">Commentaires</div>
+                </div>
+                <div class="connect-item">
+                    <div class="number">{{ user.approved_reviews_count|default:0 }}</div>
+                    <div class="label">Critiques</div>
+                </div>
+                <div class="connect-item">
+                    <div class="number">{{ user.works.count|default:0 }}</div>
+                    <div class="label">Œuvres</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ FORMULAIRE D'ÉDITION ============ -->
+        <div id="edit-form">
+            <h2 class="section-title"> Modifier le profil</h2>
+            <form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:1.25rem;">
+
+                {% csrf_token %}
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                    <div>
+                        <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Prénom</label>
+                        <input type="text" name="first_name" value="{{ user.first_name }}" class="form-input" placeholder="Votre prénom">
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Nom</label>
+                        <input type="text" name="last_name" value="{{ user.last_name }}" class="form-input" placeholder="Votre nom">
+                    </div>
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Biographie</label>
+                    <textarea name="bio" rows="3" class="form-input" placeholder="Parlez de vous...">{{ user.bio }}</textarea>
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Téléphone</label>
+                    <input type="text" name="phone" value="{{ user.phone }}" class="form-input" placeholder="+33 6 12 34 56 78">
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                    <div>
+                        <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Site web</label>
+                        <input type="url" name="website" value="{{ user.profile.website }}" class="form-input" placeholder="https://mon-site.com">
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Localisation</label>
+                        <input type="text" name="location" value="{{ user.profile.location }}" class="form-input" placeholder="Paris, France">
+                    </div>
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Date de naissance</label>
+                    <input type="date" name="birth_date" value="{{ user.profile.birth_date|date:'Y-m-d' }}" class="form-input">
+                </div>
+
+                <div>
+                    <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Avatar</label>
+                    <div class="avatar-upload-area">
+                        {% if user.avatar %}
+                            <img src="{{ user.avatar.url }}" alt="Avatar" class="avatar-preview" id="avatarPreviewEdit" />
+                        {% else %}
+                            <div class="avatar-fallback" id="avatarPreviewEdit">{{ user.username|first|upper }}</div>
+                        {% endif %}
+                        <div>
+                            <label class="avatar-upload-btn" for="id_avatar">Changer la photo</label>
+                            <input type="file" name="avatar" id="id_avatar" accept="image/*" style="display:none;">
+                            <p class="avatar-hint">JPG, PNG ou GIF. Max 2 Mo.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" style="display:flex;align-items:center;justify-content:center;gap:0.5rem;width:100%;padding:0.75rem;border-radius:10px;background:#0F4C3A;color:#fff;font-size:0.9rem;font-weight:600;border:none;cursor:pointer;transition:all 0.2s;margin-top:0.5rem;">
+                    <i class="fas fa-save"></i> Enregistrer les modifications
+                </button>
+            </form>
+        </div>
+
+    </main>
+</div>
+
+<script>
+    // ============================================================
+    // TOGGLE DU FORMULAIRE D'ÉDITION
+    // ============================================================
+    function toggleEditForm() {
+        const form = document.getElementById('edit-form');
+        const btn = document.querySelector('.edit-profile-btn');
+        
+        // Basculer l'affichage du formulaire
+        form.classList.toggle('show');
+        
+        // Changer le texte du bouton
+        if (form.classList.contains('show')) {
+            btn.innerHTML = '<i class="fas fa-times"></i> Fermer';
+            // Scroll vers le formulaire
+            setTimeout(() => {
+                form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        } else {
+            btn.innerHTML = '<i class="fas fa-pen"></i> Edit Profile';
+        }
+    }
+
+    // ============================================================
+    // TOGGLES DES PARAMÈTRES
+    // ============================================================
+    document.querySelectorAll('.setting-toggle').forEach(toggle => {
+        toggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            this.classList.toggle('active');
+        });
+    });
+
+    // ============================================================
+    // GESTION DE L'AVATAR
+    // ============================================================
+    (function() {
+        const fileInput = document.getElementById('id_avatar');
+        if (!fileInput) return;
+
+        const preview = document.getElementById('avatarPreviewEdit');
+        if (!preview) return;
+
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const img = document.createElement('img');
+                img.src = ev.target.result;
+                img.className = 'avatar-preview';
+                img.id = 'avatarPreviewEdit';
+                preview.replaceWith(img);
+            };
+            reader.readAsDataURL(file);
+        });
+    })();
+
+    // ============================================================
+    // AFFICHER LE FORMULAIRE SI DES ERREURS SONT PRÉSENTES
+    // ============================================================
+    {% if form.errors or profile_form.errors %}
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('edit-form').classList.add('show');
+        document.querySelector('.edit-profile-btn').innerHTML = '<i class="fas fa-times"></i> Fermer';
+    });
+    {% endif %}
+</script>
+
+{% endblock content %}
+
+{% block footer %}{% endblock footer %}

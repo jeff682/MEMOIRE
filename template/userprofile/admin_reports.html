@@ -1,0 +1,654 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Signalements · Administration{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ============================================================
+       STYLES SPÉCIFIQUES AUX SIGNALEMENTS
+       ============================================================ */
+
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.75rem;
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+    .page-header h1 {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #1F2937;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .page-header h1 i {
+        color: #DC2626;
+    }
+    .page-header .subtitle {
+        color: #6B7280;
+        font-size: .82rem;
+        margin-top: .15rem;
+    }
+    .page-header .subtitle strong {
+        color: #1F2937;
+    }
+    .page-header .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.4rem 1rem;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #6B7280;
+        border: 1px solid #e5e7eb;
+        background: white;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    .page-header .btn-back:hover {
+        background: #f3f4f6;
+        border-color: #0F4C3A40;
+        color: #1F2937;
+    }
+
+    /* --- Stats --- */
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        padding: 1.1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+        transition: all 0.2s;
+    }
+    .stat-card:hover {
+        border-color: #C79A5B40;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .95rem;
+        flex-shrink: 0;
+    }
+    .stat-icon.red {
+        background: rgba(239, 68, 68, 0.1);
+        color: #DC2626;
+    }
+    .stat-icon.gold {
+        background: rgba(199, 154, 91, 0.1);
+        color: #C79A5B;
+    }
+    .stat-icon.green {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10B981;
+    }
+    .stat-icon.blue {
+        background: rgba(37, 99, 235, 0.1);
+        color: #2563EB;
+    }
+    .stat-num {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #1F2937;
+    }
+    .stat-lbl {
+        font-size: .7rem;
+        color: #6B7280;
+        margin-top: .1rem;
+    }
+
+    /* --- Filtres --- */
+    .filter-bar {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.25rem;
+        background: white;
+        padding: 0.5rem 0.8rem;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+    }
+    .filter-bar .pill {
+        padding: 0.25rem 1rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        border: 1px solid #e5e7eb;
+        background: white;
+        color: #6B7280;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .filter-bar .pill:hover {
+        border-color: #0F4C3A;
+        color: #0F4C3A;
+    }
+    .filter-bar .pill.active {
+        background: #0F4C3A;
+        color: white;
+        border-color: #0F4C3A;
+    }
+    .filter-bar .pill .count {
+        background: rgba(255,255,255,0.2);
+        padding: 0.05rem 0.4rem;
+        border-radius: 10px;
+        font-size: 0.6rem;
+        margin-left: 0.2rem;
+    }
+    .filter-bar .pill.active .count {
+        background: rgba(255,255,255,0.2);
+    }
+
+    /* --- Carte de signalement --- */
+    .report-card {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        padding: 1.25rem;
+        margin-bottom: .75rem;
+        transition: all .2s;
+    }
+    .report-card:hover {
+        border-color: #C79A5B40;
+        box-shadow: 0 4px 14px rgba(15, 76, 58, .04);
+    }
+    .report-card.pending {
+        border-left: 4px solid #C79A5B;
+    }
+    .report-card.resolved {
+        border-left: 4px solid #10B981;
+    }
+    .report-card.dismissed {
+        border-left: 4px solid #6B7280;
+        opacity: 0.7;
+    }
+
+    .report-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        margin-bottom: .5rem;
+        flex-wrap: wrap;
+    }
+    .report-header .report-reason {
+        font-size: .65rem;
+        font-weight: 700;
+        padding: .15rem .65rem;
+        border-radius: 20px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+    .report-header .report-reason i {
+        font-size: 0.55rem;
+    }
+    .report-header .report-reason.spam {
+        background: rgba(239, 68, 68, 0.1);
+        color: #DC2626;
+    }
+    .report-header .report-reason.harassment {
+        background: rgba(239, 68, 68, 0.15);
+        color: #DC2626;
+    }
+    .report-header .report-reason.spoiler {
+        background: rgba(245, 158, 11, 0.1);
+        color: #D97706;
+    }
+    .report-header .report-reason.plagiarism {
+        background: rgba(124, 58, 237, 0.1);
+        color: #7C3AED;
+    }
+    .report-header .report-reason.other {
+        background: #F3F4F6;
+        color: #4B5563;
+    }
+
+    .report-header .report-status {
+        font-size: .65rem;
+        font-weight: 600;
+        padding: .1rem .6rem;
+        border-radius: 20px;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+    .report-header .report-status.pending {
+        background: #FEF3C7;
+        color: #92400E;
+    }
+    .report-header .report-status.resolved {
+        background: #D1FAE5;
+        color: #065F46;
+    }
+    .report-header .report-status.dismissed {
+        background: #F3F4F6;
+        color: #4B5563;
+    }
+
+    .report-header .report-date {
+        font-size: .68rem;
+        color: #6B7280;
+    }
+
+    .report-body {
+        font-size: .84rem;
+        color: #4B5563;
+        line-height: 1.6;
+    }
+    .report-meta {
+        font-size: .7rem;
+        color: #6B7280;
+        margin-bottom: .4rem;
+    }
+    .report-meta a {
+        color: #0F4C3A;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    .report-meta a:hover {
+        text-decoration: underline;
+    }
+
+    .report-comment {
+        padding: .6rem .85rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border-left: 3px solid #C79A5B;
+        margin: .5rem 0;
+        font-size: .82rem;
+        color: #4B5563;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    .report-comment .comment-author {
+        font-weight: 600;
+        color: #1F2937;
+        white-space: nowrap;
+    }
+    .report-comment .comment-content {
+        flex: 1;
+    }
+    .report-comment .comment-rating {
+        font-size: 0.7rem;
+        color: #C79A5B;
+        flex-shrink: 0;
+    }
+
+    .report-actions {
+        display: flex;
+        gap: .5rem;
+        margin-top: .75rem;
+        flex-wrap: wrap;
+    }
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.25rem 0.8rem;
+        border-radius: 6px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+    .btn-action i {
+        font-size: 0.65rem;
+    }
+    .btn-action.resolve {
+        background: #D1FAE5;
+        color: #065F46;
+    }
+    .btn-action.resolve:hover {
+        background: #A7F3D0;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+    }
+    .btn-action.dismiss {
+        background: #F3F4F6;
+        color: #4B5563;
+    }
+    .btn-action.dismiss:hover {
+        background: #E5E7EB;
+        transform: translateY(-1px);
+    }
+    .btn-action.view {
+        background: #E0E7FF;
+        color: #3730A3;
+    }
+    .btn-action.view:hover {
+        background: #C7D2FE;
+        transform: translateY(-1px);
+    }
+
+    /* --- État vide --- */
+    .empty-box {
+        text-align: center;
+        padding: 3.5rem 1.5rem;
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+    }
+    .empty-box i {
+        font-size: 2.5rem;
+        color: #C79A5B;
+        margin-bottom: .75rem;
+        opacity: 0.5;
+    }
+    .empty-box h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1F2937;
+        margin-bottom: .3rem;
+    }
+    .empty-box p {
+        font-size: .82rem;
+        color: #6B7280;
+    }
+
+    /* --- Pagination --- */
+    .pagination-wrap {
+        display: flex;
+        justify-content: center;
+        gap: .5rem;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e5e7eb;
+    }
+    .pagination-wrap .page-link {
+        padding: 0.3rem 0.8rem;
+        border-radius: 6px;
+        border: 1px solid #e5e7eb;
+        font-size: 0.8rem;
+        color: #6B7280;
+        text-decoration: none;
+        transition: all 0.2s;
+        background: white;
+    }
+    .pagination-wrap .page-link:hover {
+        background: #f3f4f6;
+        border-color: #0F4C3A40;
+        color: #1F2937;
+    }
+    .pagination-wrap .page-link.active {
+        background: #0F4C3A;
+        color: white;
+        border-color: #0F4C3A;
+    }
+    .pagination-wrap .page-info {
+        display: flex;
+        align-items: center;
+        font-size: 0.8rem;
+        color: #6B7280;
+        padding: 0.3rem 0.8rem;
+    }
+
+    /* --- Responsive --- */
+    @media (max-width: 768px) {
+        .stats-row {
+            grid-template-columns: 1fr 1fr;
+        }
+        .page-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .filter-bar {
+            flex-wrap: wrap;
+        }
+        .report-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .report-comment {
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+        .report-comment .comment-author {
+            white-space: normal;
+        }
+        .report-actions {
+            flex-wrap: wrap;
+        }
+    }
+    @media (max-width: 480px) {
+        .stats-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+
+<div class="dash-layout">
+    {% include "userprofile/include/sidebar-dash.html" %}
+    
+    <main class="main">
+
+        <!-- ============================================================
+        EN-TÊTE
+        ============================================================ -->
+        <div class="page-header">
+            <div>
+                <h1>
+                    <i class="fas fa-flag"></i>
+                    Signalements
+                </h1>
+                <div class="subtitle">
+                    Gérez les signalements de la communauté · 
+                    <strong>{{ pending_count }}</strong> en attente
+                </div>
+            </div>
+            <a href="{% url 'userprofile:dashboard' %}" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+        </div>
+
+        <!-- ============================================================
+        STATISTIQUES
+        ============================================================ -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon red"><i class="fas fa-flag"></i></div>
+                <div>
+                    <div class="stat-num">{{ reports|length }}</div>
+                    <div class="stat-lbl">Total signalements</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon gold"><i class="fas fa-clock"></i></div>
+                <div>
+                    <div class="stat-num">{{ pending_count }}</div>
+                    <div class="stat-lbl">En attente</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fas fa-check"></i></div>
+                <div>
+                    <div class="stat-num">{{ resolved_count }}</div>
+                    <div class="stat-lbl">Résolus</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        FILTRES
+        ============================================================ -->
+        <div class="filter-bar">
+            <button class="pill active" onclick="filterReports('all', this)">
+                Tous <span class="count">{{ reports|length }}</span>
+            </button>
+            <button class="pill" onclick="filterReports('pending', this)">
+                En attente <span class="count">{{ pending_count }}</span>
+            </button>
+            <button class="pill" onclick="filterReports('resolved', this)">
+                Résolus <span class="count">{{ resolved_count }}</span>
+            </button>
+            <button class="pill" onclick="filterReports('dismissed', this)">
+                Rejetés <span class="count">{{ dismissed_count|default:0 }}</span>
+            </button>
+        </div>
+
+        <!-- ============================================================
+        LISTE DES SIGNALEMENTS
+        ============================================================ -->
+        {% if reports %}
+            {% for report in reports %}
+            <div class="report-card {{ report.status }}" data-status="{{ report.status }}">
+                <div class="report-header">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="report-reason {{ report.reason }}">
+                            <i class="fas fa-tag"></i>
+                            {{ report.get_reason_display }}
+                        </span>
+                        <span class="report-status {{ report.status }}">
+                            {% if report.status == 'pending' %}
+                                <i class="fas fa-clock"></i> En attente
+                            {% elif report.status == 'resolved' %}
+                                <i class="fas fa-check"></i> Résolu
+                            {% else %}
+                                <i class="fas fa-times"></i> Rejeté
+                            {% endif %}
+                        </span>
+                        {% if report.detail %}
+                        <span style="font-size:.75rem;color:#6B7280;background:#f3f4f6;padding:.1rem .6rem;border-radius:12px;">
+                            {{ report.detail|truncatechars:40 }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    <span class="report-date">{{ report.created_at|date:"d/m/Y H:i" }}</span>
+                </div>
+
+                <div class="report-meta">
+                    <i class="fas fa-user"></i>
+                    Signalé par <strong>{{ report.reporter.get_full_name|default:report.reporter.username }}</strong>
+                    <span class="mx-1">·</span>
+                    <i class="fas fa-file-alt"></i>
+                    sur <a href="{% url 'catalogue:detail' report.comment.work.slug %}">
+                        {{ report.comment.work.title|truncatechars:45 }}
+                    </a>
+                </div>
+
+                <div class="report-comment">
+                    <span class="comment-author">
+                        <i class="fas fa-user-circle"></i>
+                        {{ report.comment.author.get_full_name|default:report.comment.author.username }}
+                    </span>
+                    <span class="comment-content">: {{ report.comment.content|truncatechars:250 }}</span>
+                    {% if report.comment.rating %}
+                    <span class="comment-rating">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= report.comment.rating %}★{% else %}☆{% endif %}
+                        {% endfor %}
+                        {{ report.comment.rating }}/5
+                    </span>
+                    {% endif %}
+                </div>
+
+                {% if report.status == 'pending' %}
+                <div class="report-actions">
+                    <form method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="report_id" value="{{ report.id }}">
+                        <button type="submit" name="action" value="resolve" class="btn-action resolve">
+                            <i class="fas fa-check"></i> Masquer le commentaire
+                        </button>
+                    </form>
+                    <form method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="report_id" value="{{ report.id }}">
+                        <button type="submit" name="action" value="dismiss" class="btn-action dismiss">
+                            <i class="fas fa-times"></i> Rejeter
+                        </button>
+                    </form>
+                    <a href="{% url 'catalogue:detail' report.comment.work.slug %}" class="btn-action view">
+                        <i class="fas fa-eye"></i> Voir
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <!-- ============================================================
+            PAGINATION
+            ============================================================ -->
+            {% if reports.has_other_pages %}
+            <div class="pagination-wrap">
+                {% if reports.has_previous %}
+                <a href="?page={{ reports.previous_page_number }}" class="page-link">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                {% endif %}
+                <span class="page-info">{{ reports.number }} / {{ reports.paginator.num_pages }}</span>
+                {% if reports.has_next %}
+                <a href="?page={{ reports.next_page_number }}" class="page-link">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        {% else %}
+            <!-- ============================================================
+            ÉTAT VIDE
+            ============================================================ -->
+            <div class="empty-box">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Aucun signalement</h3>
+                <p>Tout est en ordre ! La communauté respecte les règles.</p>
+            </div>
+        {% endif %}
+
+    </main>
+</div>
+
+<!-- ============================================================
+JAVASCRIPT : FILTRES
+============================================================ -->
+<script>
+    function filterReports(filter, button) {
+        // Retirer la classe active de tous les pills
+        document.querySelectorAll('.filter-bar .pill').forEach(p => {
+            p.classList.remove('active');
+        });
+        // Ajouter la classe active au bouton cliqué
+        button.classList.add('active');
+        
+        // Filtrer les cartes
+        const cards = document.querySelectorAll('.report-card');
+        cards.forEach(card => {
+            if (filter === 'all') {
+                card.style.display = 'block';
+            } else {
+                const status = card.dataset.status;
+                card.style.display = status === filter ? 'block' : 'none';
+            }
+        });
+    }
+</script>
+
+{% endblock content %}

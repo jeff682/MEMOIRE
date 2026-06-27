@@ -1,0 +1,582 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Statistiques · Mémoire Écrite{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ============================================================
+       STYLES SPÉCIFIQUES AUX STATISTIQUES - COMPACT
+       ============================================================ */
+
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+    .page-header h1 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #1F2937;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    .page-header h1 i {
+        color: #C79A5B;
+    }
+    .page-header .subtitle {
+        color: #6B7280;
+        font-size: .75rem;
+        margin-top: .1rem;
+    }
+    .page-header .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.3rem 0.8rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #6B7280;
+        border: 1px solid #e5e7eb;
+        background: white;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    .page-header .btn-back:hover {
+        background: #f3f4f6;
+        border-color: #0F4C3A40;
+        color: #1F2937;
+    }
+
+    /* --- KPI Cards --- */
+    .kpi-grid {
+        display: grid;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+    }
+    .kpi-grid-4 {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .kpi-grid-2 {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .kpi-card {
+        background: white;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+        padding: 0.7rem 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        transition: all 0.2s;
+    }
+    .kpi-card:hover {
+        border-color: #C79A5B40;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        transform: translateY(-1px);
+    }
+    .kpi-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        flex-shrink: 0;
+    }
+    .kpi-icon.green {
+        background: rgba(15, 76, 58, 0.08);
+        color: #0F4C3A;
+    }
+    .kpi-icon.blue {
+        background: rgba(37, 99, 235, 0.08);
+        color: #2563EB;
+    }
+    .kpi-icon.gold {
+        background: rgba(199, 154, 91, 0.08);
+        color: #C79A5B;
+    }
+    .kpi-icon.red {
+        background: rgba(239, 68, 68, 0.08);
+        color: #DC2626;
+    }
+    .kpi-icon.purple {
+        background: rgba(124, 58, 237, 0.08);
+        color: #7C3AED;
+    }
+    .kpi-icon.gray {
+        background: rgba(107, 114, 128, 0.08);
+        color: #6B7280;
+    }
+    .kpi-value {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #1F2937;
+        line-height: 1.1;
+    }
+    .kpi-label {
+        font-size: .6rem;
+        color: #6B7280;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.2rem;
+    }
+    .kpi-trend {
+        font-size: 0.5rem;
+        font-weight: 600;
+        padding: 0.05rem 0.4rem;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.15rem;
+    }
+    .kpi-trend.up {
+        background: #D1FAE5;
+        color: #065F46;
+    }
+    .kpi-trend.down {
+        background: #FEE2E2;
+        color: #991B1B;
+    }
+    .kpi-trend.neutral {
+        background: #F3F4F6;
+        color: #4B5563;
+    }
+
+    /* --- Cartes classement --- */
+    .stat-card {
+        background: white;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+        padding: 0.8rem 1rem;
+        transition: all 0.2s;
+    }
+    .stat-card:hover {
+        border-color: #C79A5B40;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    }
+    .stat-section-title {
+        font-family: 'Poppins', sans-serif;
+        font-size: .65rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: #C79A5B;
+        margin-bottom: .4rem;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+    .stat-section-title i {
+        font-size: 0.7rem;
+    }
+
+    .top-list-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: .3rem .5rem;
+        border-radius: 6px;
+        transition: background .15s;
+    }
+    .top-list-item:hover {
+        background: #f8f9fa;
+    }
+    .top-list-item + .top-list-item {
+        border-top: 1px solid #f3f4f6;
+    }
+    .top-list-item .item-info {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+    }
+    .top-list-item .item-name {
+        font-size: .72rem;
+        font-weight: 500;
+        color: #1F2937;
+    }
+    .top-list-item .item-count {
+        font-size: .7rem;
+        font-weight: 700;
+        color: #C79A5B;
+        background: rgba(199, 154, 91, 0.08);
+        padding: 0.05rem 0.5rem;
+        border-radius: 10px;
+    }
+
+    .top-rank {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .6rem;
+        font-weight: 700;
+        color: #fff;
+        flex-shrink: 0;
+    }
+    .top-rank.gold {
+        background: linear-gradient(135deg, #C79A5B, #b3884a);
+        box-shadow: 0 2px 4px rgba(199, 154, 91, 0.2);
+    }
+    .top-rank.silver {
+        background: linear-gradient(135deg, #9CA3AF, #7A818A);
+        box-shadow: 0 2px 4px rgba(156, 163, 175, 0.2);
+    }
+    .top-rank.bronze {
+        background: linear-gradient(135deg, #B45309, #92400E);
+        box-shadow: 0 2px 4px rgba(180, 83, 9, 0.2);
+    }
+    .top-rank.normal {
+        background: #f3f4f6;
+        color: #6B7280;
+    }
+
+    /* --- État vide --- */
+    .empty-stats {
+        text-align: center;
+        padding: 0.8rem;
+        color: #6B7280;
+        font-size: .7rem;
+    }
+    .empty-stats i {
+        font-size: 1.2rem;
+        color: #D1D5DB;
+        display: block;
+        margin-bottom: 0.3rem;
+    }
+
+    /* --- Graphiques --- */
+    .chart-bars {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.2rem;
+        padding: 0.3rem 0;
+        align-items: flex-end;
+        min-height: 50px;
+    }
+    .chart-bar-item {
+        flex: 1;
+        min-width: 28px;
+        text-align: center;
+    }
+    .chart-bar-item .bar {
+        border-radius: 3px 3px 0 0;
+        min-height: 3px;
+        max-height: 60px;
+        width: 100%;
+        transition: height 0.3s ease;
+    }
+    .chart-bar-item .bar-label {
+        font-size: 0.45rem;
+        color: #6B7280;
+        display: block;
+        margin-top: 0.1rem;
+    }
+    .chart-info {
+        font-size: 0.55rem;
+        color: #6B7280;
+        text-align: center;
+        margin-top: 0.2rem;
+    }
+
+    /* --- Responsive --- */
+    @media (max-width: 1024px) {
+        .kpi-grid-4 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .kpi-grid-4 {
+            grid-template-columns: 1fr 1fr;
+        }
+        .kpi-grid-2 {
+            grid-template-columns: 1fr;
+        }
+        .kpi-card {
+            padding: 0.6rem 0.8rem;
+        }
+        .kpi-value {
+            font-size: 1rem;
+        }
+        .top-list-item {
+            padding: 0.25rem 0.4rem;
+        }
+        .top-list-item .item-name {
+            font-size: 0.68rem;
+        }
+        .stat-card {
+            padding: 0.7rem 0.8rem;
+        }
+        .chart-bar-item {
+            min-width: 20px;
+        }
+    }
+    @media (max-width: 480px) {
+        .kpi-grid-4 {
+            grid-template-columns: 1fr;
+        }
+        .page-header h1 {
+            font-size: 1rem;
+        }
+    }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+
+<div class="dash-layout">
+    {% include "userprofile/include/sidebar-dash.html" %}
+    
+    <main class="main">
+
+        <!-- ============================================================
+        EN-TÊTE
+        ============================================================ -->
+        <div class="page-header">
+            <div>
+                <h1>
+                    <i class="fas fa-chart-pie"></i>
+                    Statistiques
+                </h1>
+                <div class="subtitle">
+                    Vue d'ensemble · <strong>{{ total_works }}</strong> œuvres publiées
+                </div>
+            </div>
+            <a href="{% url 'userprofile:dashboard' %}" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+        </div>
+
+        <!-- ============================================================
+        KPI - ARTICLES
+        ============================================================ -->
+        <div class="kpi-grid kpi-grid-4">
+            <div class="kpi-card">
+                <div class="kpi-icon green"><i class="fas fa-file-alt"></i></div>
+                <div>
+                    <div class="kpi-value">{{ total_works }}</div>
+                    <div class="kpi-label">Total articles</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon blue"><i class="fas fa-check-circle"></i></div>
+                <div>
+                    <div class="kpi-value">{{ published }}</div>
+                    <div class="kpi-label">Publiés <span class="kpi-trend up"><i class="fas fa-arrow-up"></i> +12%</span></div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon gold"><i class="fas fa-clock"></i></div>
+                <div>
+                    <div class="kpi-value">{{ pending }}</div>
+                    <div class="kpi-label">En attente <span class="kpi-trend neutral"><i class="fas fa-minus"></i> Stable</span></div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon gray"><i class="fas fa-file"></i></div>
+                <div>
+                    <div class="kpi-value">{{ draft }}</div>
+                    <div class="kpi-label">Brouillons <span class="kpi-trend down"><i class="fas fa-arrow-down"></i> -3%</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        KPI - UTILISATEURS & INTERACTIONS
+        ============================================================ -->
+        <div class="kpi-grid kpi-grid-4">
+            <div class="kpi-card">
+                <div class="kpi-icon green"><i class="fas fa-users"></i></div>
+                <div>
+                    <div class="kpi-value">{{ total_users }}</div>
+                    <div class="kpi-label">Utilisateurs <span class="kpi-trend up"><i class="fas fa-arrow-up"></i> +8%</span></div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon blue"><i class="fas fa-comment-dots"></i></div>
+                <div>
+                    <div class="kpi-value">{{ total_comments }}</div>
+                    <div class="kpi-label">Commentaires</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon gold"><i class="fas fa-star"></i></div>
+                <div>
+                    <div class="kpi-value">{{ total_reviews }}</div>
+                    <div class="kpi-label">Critiques <span class="kpi-trend up"><i class="fas fa-arrow-up"></i> +5%</span></div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon red"><i class="fas fa-flag"></i></div>
+                <div>
+                    <div class="kpi-value">{{ total_reports }}</div>
+                    <div class="kpi-label">Signalements <span class="kpi-trend down"><i class="fas fa-arrow-down"></i> -15%</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        KPI - ENGAGEMENT
+        ============================================================ -->
+        <div class="kpi-grid kpi-grid-2">
+            <div class="kpi-card">
+                <div class="kpi-icon blue"><i class="fas fa-eye"></i></div>
+                <div>
+                    <div class="kpi-value">{{ total_views|default:"0" }}</div>
+                    <div class="kpi-label">Vues totales <span class="kpi-trend up"><i class="fas fa-arrow-up"></i> +24%</span></div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon green"><i class="fas fa-download"></i></div>
+                <div>
+                    <div class="kpi-value">{{ total_downloads|default:"0" }}</div>
+                    <div class="kpi-label">Téléchargements <span class="kpi-trend up"><i class="fas fa-arrow-up"></i> +18%</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        KPI - MÉDIANES
+        ============================================================ -->
+        <div class="kpi-grid kpi-grid-2" style="margin-bottom: 0.75rem;">
+            <div class="kpi-card">
+                <div class="kpi-icon purple"><i class="fas fa-tag"></i></div>
+                <div>
+                    <div class="kpi-value">{{ total_categories }}</div>
+                    <div class="kpi-label">Disciplines</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon gold"><i class="fas fa-star-half-alt"></i></div>
+                <div>
+                    <div class="kpi-value">{{ avg_rating|default:"0.0" }}</div>
+                    <div class="kpi-label">Note moyenne <span class="kpi-trend neutral"><i class="fas fa-minus"></i> Stable</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+        CLASSEMENTS
+        ============================================================ -->
+        <div class="kpi-grid kpi-grid-2">
+            
+            <!-- Top 5 Domaines -->
+            <div class="stat-card">
+                <div class="stat-section-title">
+                    <i class="fas fa-trophy"></i> Top 5 domaines
+                </div>
+                {% for cat in top_categories|slice:":5" %}
+                <div class="top-list-item">
+                    <div class="item-info">
+                        <span class="top-rank 
+                            {% if forloop.counter == 1 %}gold{% elif forloop.counter == 2 %}silver{% elif forloop.counter == 3 %}bronze{% else %}normal{% endif %}">
+                            {{ forloop.counter }}
+                        </span>
+                        <span class="item-name">{{ cat.name }}</span>
+                    </div>
+                    <span class="item-count">{{ cat.works_count }}</span>
+                </div>
+                {% empty %}
+                <div class="empty-stats">
+                    <i class="fas fa-folder-open"></i>
+                    Aucune donnée
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Top 5 Auteurs -->
+            <div class="stat-card">
+                <div class="stat-section-title">
+                    <i class="fas fa-crown"></i> Top 5 auteurs
+                </div>
+                {% for author in top_authors|slice:":5" %}
+                <div class="top-list-item">
+                    <div class="item-info">
+                        <span class="top-rank 
+                            {% if forloop.counter == 1 %}gold{% elif forloop.counter == 2 %}silver{% elif forloop.counter == 3 %}bronze{% else %}normal{% endif %}">
+                            {{ forloop.counter }}
+                        </span>
+                        <span class="item-name">{{ author.get_full_name|default:author.username }}</span>
+                    </div>
+                    <span class="item-count">{{ author.pub_count }}</span>
+                </div>
+                {% empty %}
+                <div class="empty-stats">
+                    <i class="fas fa-users"></i>
+                    Aucune donnée
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- ============================================================
+        STATISTIQUES SUPPLÉMENTAIRES
+        ============================================================ -->
+        <div class="kpi-grid kpi-grid-2" style="margin-top: 0.75rem;">
+            
+            <!-- Soumissions par mois -->
+            <div class="stat-card">
+                <div class="stat-section-title">
+                    <i class="fas fa-calendar-alt"></i> Soumissions / mois
+                </div>
+                <div class="chart-bars">
+                    {% for item in works_by_month %}
+                    <div class="chart-bar-item">
+                        <div class="bar" style="background:#0F4C3A;height:{{ item.count|floatformat:0 }}px;"></div>
+                        <span class="bar-label">{{ item.month|slice:"-2:" }}</span>
+                    </div>
+                    {% empty %}
+                    <div class="empty-stats" style="width:100%;">
+                        <i class="fas fa-chart-bar"></i> Aucune donnée
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="chart-info">
+                    <i class="fas fa-info-circle"></i> 12 derniers mois
+                </div>
+            </div>
+
+            <!-- Inscriptions par mois -->
+            <div class="stat-card">
+                <div class="stat-section-title">
+                    <i class="fas fa-user-plus"></i> Inscriptions / mois
+                </div>
+                <div class="chart-bars">
+                    {% for item in users_by_month %}
+                    <div class="chart-bar-item">
+                        <div class="bar" style="background:#7C3AED;height:{{ item.count|floatformat:0 }}px;"></div>
+                        <span class="bar-label">{{ item.month|slice:"-2:" }}</span>
+                    </div>
+                    {% empty %}
+                    <div class="empty-stats" style="width:100%;">
+                        <i class="fas fa-users"></i> Aucune donnée
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="chart-info">
+                    <i class="fas fa-info-circle"></i> 12 derniers mois
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+{% endblock content %}

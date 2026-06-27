@@ -1,0 +1,293 @@
+<!-- ============================================================
+KPI CARDS AVEC ICÔNES ET TENDANCES
+============================================================ -->
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+    
+    <!-- Total œuvres -->
+    <div class="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-shadow hover:border-[#C79A5B]">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Total œuvres</span>
+            <div class="w-8 h-8 rounded-lg bg-[#0F4C3A]/10 flex items-center justify-center">
+                <i class="fas fa-book text-[#0F4C3A] text-sm"></i>
+            </div>
+        </div>
+        <div class="flex items-end justify-between">
+            <span class="text-2xl font-bold text-[#0F4C3A]">{{ stats.total_works|default:0 }}</span>
+            <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                <i class="fas fa-arrow-up text-[10px] mr-0.5"></i> +12%
+            </span>
+        </div>
+    </div>
+    
+    <!-- En attente validation -->
+    <div class="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-shadow hover:border-[#C79A5B]">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">En attente</span>
+            <div class="w-8 h-8 rounded-lg bg-[#D97706]/10 flex items-center justify-center">
+                <i class="fas fa-clock text-[#D97706] text-sm"></i>
+            </div>
+        </div>
+        <div class="flex items-end justify-between">
+            <span class="text-2xl font-bold text-[#D97706]">{{ stats.pending_works|default:0 }}</span>
+            <span class="text-xs font-medium text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">
+                <i class="fas fa-arrow-up text-[10px] mr-0.5"></i> +3
+            </span>
+        </div>
+    </div>
+    
+    <!-- Utilisateurs -->
+    <div class="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-shadow hover:border-[#C79A5B]">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Utilisateurs</span>
+            <div class="w-8 h-8 rounded-lg bg-[#2563EB]/10 flex items-center justify-center">
+                <i class="fas fa-users text-[#2563EB] text-sm"></i>
+            </div>
+        </div>
+        <div class="flex items-end justify-between">
+            <span class="text-2xl font-bold text-[#2563EB]">{{ stats.total_users|default:0 }}</span>
+            <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                <i class="fas fa-arrow-up text-[10px] mr-0.5"></i> +5%
+            </span>
+        </div>
+    </div>
+    
+    <!-- Signalements -->
+    <div class="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-shadow hover:border-[#C79A5B]">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Signalements</span>
+            <div class="w-8 h-8 rounded-lg bg-[#DC2626]/10 flex items-center justify-center">
+                <i class="fas fa-flag text-[#DC2626] text-sm"></i>
+            </div>
+        </div>
+        <div class="flex items-end justify-between">
+            <span class="text-2xl font-bold text-[#DC2626]">{{ stats.pending_reports|default:0 }}</span>
+            <span class="text-xs font-medium text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
+                <i class="fas fa-arrow-up text-[10px] mr-0.5"></i> +2
+            </span>
+        </div>
+    </div>
+    
+    <!-- Critiques en attente -->
+    <div class="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-shadow hover:border-[#C79A5B]">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Appréciations</span>
+            <div class="w-8 h-8 rounded-lg bg-[#C79A5B]/10 flex items-center justify-center">
+                <i class="fas fa-star text-[#C79A5B] text-sm"></i>
+            </div>
+        </div>
+        <div class="flex items-end justify-between">
+            <span class="text-2xl font-bold text-[#C79A5B]">{{ stats.pending_reviews|default:0 }}</span>
+            <span class="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+                <i class="fas fa-minus text-[10px] mr-0.5"></i> Stable
+            </span>
+        </div>
+    </div>
+    
+    <!-- Commentaires en attente -->
+    <div class="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-shadow hover:border-[#C79A5B]">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Commentaires</span>
+            <div class="w-8 h-8 rounded-lg bg-[#7C3AED]/10 flex items-center justify-center">
+                <i class="fas fa-comment-dots text-[#7C3AED] text-sm"></i>
+            </div>
+        </div>
+        <div class="flex items-end justify-between">
+            <span class="text-2xl font-bold text-[#7C3AED]">{{ stats.pending_comments|default:0 }}</span>
+            <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                <i class="fas fa-arrow-down text-[10px] mr-0.5"></i> -8%
+            </span>
+        </div>
+    </div>
+    
+</div>
+
+<!-- ============================================================
+TABLEAU AVEC FILTRES ET ACTIONS
+============================================================ -->
+<div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-6">
+    <!-- En-tête du tableau -->
+    <div class="px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3 bg-gray-50">
+        <div class="flex items-center gap-3">
+            <h3 class="font-semibold text-gray-800 text-sm flex items-center gap-2">
+                <i class="fas fa-file-alt text-[#0F4C3A]"></i>
+                Mémoires à valider
+            </h3>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full text-white bg-red-500">
+                {{ stats.pending_works|default:0 }} en attente
+            </span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button class="text-xs text-gray-500 hover:text-[#0F4C3A] transition px-2 py-1 rounded border border-gray-200 hover:border-[#0F4C3A]">
+                <i class="fas fa-filter text-[10px] mr-1"></i> Filtrer
+            </button>
+            <button class="text-xs text-[#0F4C3A] hover:underline font-medium">
+                Voir tout <i class="fas fa-arrow-right text-[10px] ml-1"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Tableau -->
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-gray-100 bg-gray-50/50">
+                    <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Titre</th>
+                    <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Auteur</th>
+                    <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Discipline</th>
+                    <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Soumis le</th>
+                    <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for work in pending_works_list %}
+                <tr class="hover:bg-gray-50/80 transition group">
+                    <td class="px-4 py-3">
+                        <span class="font-medium text-gray-800 text-sm">{{ work.title|truncatechars:35 }}</span>
+                    </td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-2">
+                            <div class="w-6 h-6 rounded-full bg-[#0F4C3A]/10 flex items-center justify-center text-[#0F4C3A] text-[10px] font-bold">
+                                {{ work.author.username|first|upper }}
+                            </div>
+                            <span class="text-sm text-gray-600">{{ work.author.get_full_name|default:work.author.username }}</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3">
+                        <span class="inline-block text-xs font-medium px-2.5 py-1 rounded-full bg-[#0F4C3A]/10 text-[#0F4C3A]">
+                            {{ work.category.name }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-sm text-gray-500">
+                        {{ work.created_at|date:"d/m/Y" }}
+                        <span class="text-xs text-gray-400 block">{{ work.created_at|date:"H:i" }}</span>
+                    </td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-1.5">
+                            <a href="{% url 'catalogue:detail' work.slug %}" 
+                               class="p-1.5 rounded-lg text-gray-400 hover:text-[#0F4C3A] hover:bg-[#0F4C3A]/5 transition" 
+                               title="Voir">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <form method="post" action="{% url 'userprofile:admin_works_management' %}" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="work_id" value="{{ work.id }}">
+                                <button type="submit" name="action" value="publish" 
+                                        class="p-1.5 rounded-lg text-emerald-600 hover:text-white hover:bg-emerald-600 transition" 
+                                        title="Valider">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                            </form>
+                            <form method="post" action="{% url 'userprofile:admin_works_management' %}" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="work_id" value="{{ work.id }}">
+                                <button type="submit" name="action" value="reject" 
+                                        class="p-1.5 rounded-lg text-red-400 hover:text-white hover:bg-red-500 transition" 
+                                        title="Rejeter">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="px-4 py-8 text-center">
+                        <div class="flex flex-col items-center justify-center text-gray-400">
+                            <i class="fas fa-check-circle text-3xl text-emerald-500 mb-2"></i>
+                            <p class="text-sm font-medium">Tout est validé !</p>
+                            <p class="text-xs">Aucun mémoire en attente de validation.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pied du tableau -->
+    {% if pending_works_list %}
+    <div class="px-6 py-3 border-t border-gray-100 bg-gray-50/50 flex items-center justify-between">
+        <span class="text-xs text-gray-500">
+            Affichage de <strong>{{ pending_works_list|length }}</strong> élément(s)
+        </span>
+        <div class="flex items-center gap-1">
+            <button class="px-2 py-1 rounded text-xs text-gray-400 hover:text-gray-600 transition">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <span class="text-xs text-gray-600">1/1</span>
+            <button class="px-2 py-1 rounded text-xs text-gray-400 hover:text-gray-600 transition">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ============================================================
+ACTIVITÉ RÉCENTE AVEC AVATARS
+============================================================ -->
+<div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50">
+        <h3 class="font-semibold text-gray-800 text-sm flex items-center gap-2">
+            <i class="fas fa-history text-[#0F4C3A]"></i>
+            Dernières activités
+        </h3>
+        <span class="text-xs text-gray-400">
+            <i class="fas fa-circle text-emerald-500 text-[6px] mr-1"></i>
+            En direct
+        </span>
+    </div>
+    
+    <div class="divide-y divide-gray-100">
+        {% for work in recent_works|slice:":5" %}
+        <div class="flex items-center justify-between px-6 py-3 hover:bg-gray-50/50 transition group">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-white text-xs font-bold"
+                     style="background: linear-gradient(135deg, 
+                     {% if forloop.counter == 1 %}#0F4C3A{% elif forloop.counter == 2 %}#C79A5B{% elif forloop.counter == 3 %}#2563EB{% elif forloop.counter == 4 %}#7C3AED{% else %}#DC2626{% endif %}, 
+                     {% if forloop.counter == 1 %}#1a6b54{% elif forloop.counter == 2 %}#b3884a{% elif forloop.counter == 3 %}#1D4ED8{% elif forloop.counter == 4 %}#6D28D9{% else %}#991B1B{% endif %});">
+                    {{ work.author.username|first|upper }}
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-medium text-gray-800 truncate">{{ work.title }}</span>
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-[#0F4C3A]/10 text-[#0F4C3A] font-medium flex-shrink-0">
+                            {{ work.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-gray-400 mt-0.5">
+                        <span>par {{ work.author.get_full_name|default:work.author.username }}</span>
+                        <span class="w-1 h-1 rounded-full bg-gray-300"></span>
+                        <span>{{ work.created_at|date:"d/m/Y" }}</span>
+                        <span class="w-1 h-1 rounded-full bg-gray-300"></span>
+                        <span class="text-gray-400">{{ work.created_at|timesince }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+                <a href="{% url 'catalogue:detail' work.slug %}" 
+                   class="text-xs font-medium text-[#0F4C3A] hover:underline opacity-0 group-hover:opacity-100 transition">
+                    Voir <i class="fas fa-arrow-right text-[10px] ml-1"></i>
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="px-6 py-8 text-center">
+            <div class="flex flex-col items-center justify-center text-gray-400">
+                <i class="fas fa-inbox text-3xl mb-2 text-gray-300"></i>
+                <p class="text-sm font-medium">Aucune activité récente</p>
+                <p class="text-xs">Les dernières actions apparaîtront ici.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pied -->
+    {% if recent_works %}
+    <div class="px-6 py-3 border-t border-gray-100 bg-gray-50/50 flex justify-end">
+        <a href="#" class="text-xs text-[#0F4C3A] hover:underline font-medium">
+            Voir toutes les activités <i class="fas fa-arrow-right text-[10px] ml-1"></i>
+        </a>
+    </div>
+    {% endif %}
+</div>

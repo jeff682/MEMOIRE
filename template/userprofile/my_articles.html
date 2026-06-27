@@ -1,0 +1,190 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Mes articles · Mémoire Écrite{% endblock %}
+
+{% block extra_head %}
+<style>
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.75rem; flex-wrap: wrap; gap: .75rem;
+}
+.page-header h1 { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+.page-header p { font-size: .82rem; color: var(--muted); margin-top: .15rem; }
+
+.stats-row {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1rem; margin-bottom: 1.5rem;
+}
+.stat-card {
+  background: var(--surface); border-radius: 14px;
+  border: 1px solid var(--border); padding: 1.1rem 1.25rem;
+  display: flex; align-items: center; gap: .85rem; transition: all .2s;
+}
+.stat-card:hover { border-color: #C79A5B40; box-shadow: 0 4px 12px rgba(15,76,58,.05); }
+.stat-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .95rem; flex-shrink: 0;
+}
+.stat-icon.green { background: rgba(16,185,129,0.1); color: #10B981; }
+.stat-icon.gold  { background: rgba(199,154,91,0.1); color: var(--gold); }
+.stat-icon.red   { background: rgba(239,68,68,0.1); color: var(--danger); }
+.stat-icon.blue  { background: rgba(59,130,246,0.1); color: var(--info); }
+.stat-num { font-family: 'Poppins'; font-size: 1.35rem; font-weight: 700; color: var(--text); }
+.stat-lbl { font-size: .7rem; color: var(--muted); margin-top: .1rem; }
+
+.search-box { flex: 1; min-width: 220px; position: relative; }
+.search-box input {
+  width: 100%; padding: .5rem .75rem .5rem 2.3rem;
+  border-radius: 10px; border: 1px solid var(--border);
+  font-size: .82rem; background: var(--surface); color: var(--text);
+  outline: none; transition: border .2s;
+}
+.search-box input:focus { border-color: var(--accent); }
+.search-box i {
+  position: absolute; left: .8rem; top: 50%; transform: translateY(-50%);
+  font-size: .75rem; color: var(--muted);
+}
+
+.filter-bar { display: flex; gap: .5rem; margin-bottom: 1.25rem; flex-wrap: wrap; align-items: center; }
+.filter-chip {
+  padding: .4rem .9rem; border-radius: 20px; font-size: .75rem;
+  font-weight: 600; border: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); cursor: pointer; transition: all .15s;
+  text-decoration: none; display: inline-block;
+}
+.filter-chip:hover { border-color: var(--gold); color: var(--gold); }
+.filter-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.work-item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 1.1rem 1.25rem;
+  margin-bottom: .75rem; transition: all .2s;
+}
+.work-item:hover { border-color: #C79A5B40; box-shadow: 0 4px 14px rgba(15,76,58,.04); transform: translateX(3px); }
+.work-title { font-size: .92rem; font-weight: 600; margin-bottom: .3rem; }
+.work-title a { color: var(--text); text-decoration: none; }
+.work-title a:hover { color: var(--accent); }
+.work-meta { font-size: .7rem; color: var(--muted); display: flex; gap: .8rem; flex-wrap: wrap; margin-bottom: .4rem; }
+.work-meta span { display: inline-flex; align-items: center; gap: .3rem; }
+.work-abstract { font-size: .78rem; color: #4B5563; line-height: 1.55; overflow: hidden; margin-bottom: .5rem; }
+.work-bottom { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.work-stats { display: flex; gap: 1rem; font-size: .68rem; color: var(--muted); }
+.work-stats span { display: inline-flex; align-items: center; gap: .3rem; }
+.work-actions { display: flex; gap: .35rem; }
+
+.empty-box {
+  text-align: center; padding: 3.5rem 1.5rem;
+  background: var(--surface); border-radius: 14px; border: 1px solid var(--border);
+}
+.empty-box i { font-size: 2.5rem; color: var(--gold); margin-bottom: .75rem; }
+.empty-box h3 { font-size: 1rem; font-weight: 600; margin-bottom: .3rem; }
+.empty-box p { font-size: .82rem; color: var(--muted); margin-bottom: 1.25rem; }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+<div class="dash-layout">
+  {% include "userprofile/include/sidebar-dash.html" %}
+  <main class="main">
+
+    <div class="page-header">
+      <div>
+        <h1> Mes articles</h1>
+        <p>Gérez vos publications et leur cycle de vie</p>
+      </div>
+      <a href="{% url 'catalogue:submit' %}" class="btn-accept" style="display:inline-flex;align-items:center;gap:.4rem;">
+        <i class="fas fa-plus"></i> Nouvel article
+      </a>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-layer-group"></i></div>
+        <div class="stat-num">{{ works.count }}</div><div class="stat-lbl">Total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+        <div class="stat-num">{{ status_counts.published }}</div><div class="stat-lbl">Publiés</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon gold"><i class="fas fa-clock"></i></div>
+        <div class="stat-num">{{ status_counts.pending }}</div><div class="stat-lbl">En attente</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red"><i class="fas fa-times-circle"></i></div>
+        <div class="stat-num">{{ status_counts.rejected }}</div><div class="stat-lbl">Rejetés</div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Rechercher par titre...">
+      </div>
+      <a href="#" class="filter-chip active">Tous</a>
+      <a href="#" class="filter-chip">Publiés</a>
+      <a href="#" class="filter-chip">En attente</a>
+      <a href="#" class="filter-chip">Rejetés</a>
+    </div>
+
+    {% if works %}
+      {% for work in works %}
+      <div class="work-item">
+        <div class="work-title">
+          <a href="{% url 'catalogue:detail' work.slug %}">{{ work.title }}</a>
+        </div>
+        <div class="work-meta">
+          <span><i class="fas fa-folder"></i> {{ work.category.name }}</span>
+          <span><i class="fas fa-tag"></i> {{ work.get_work_type_display }}</span>
+          <span><i class="fas fa-calendar"></i> {{ work.created_at|date:"d/m/Y" }}</span>
+        </div>
+<div class="work-abstract">{{ work.abstract|truncatechars:160 }}</div>
+         <div class="work-bottom">
+           <div class="work-stats">
+             <span><i class="fas fa-eye"></i> {{ work.views_count }} vues</span>
+             <span><i class="fas fa-download"></i> {{ work.downloads_count }}</span>
+           </div>
+           <span class="badge-soft {{ work.status }}">{{ work.get_status_display }}</span>
+           <div class="work-actions">
+             <a href="{% url 'catalogue:detail' work.slug %}" class="btn-icon" title="Voir"><i class="fas fa-eye"></i></a>
+             <a href="{% url 'catalogue:edit_work' work.slug %}" class="btn-icon" title="Modifier"><i class="fas fa-pen"></i></a>
+             <form method="post" action="{% url 'catalogue:delete_work' work.slug %}" style="display:inline;" onsubmit="return confirm('Supprimer « {{ work.title|escapejs }} » ?\n\nCette action est irréversible.')">
+               {% csrf_token %}
+               <button type="submit" class="btn-icon" title="Supprimer" style="color:var(--danger);"><i class="fas fa-trash"></i></button>
+             </form>
+           </div>
+         </div>
+         {% if work.comments.all|length > 0 %}
+         <div style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid #E5E7EB;">
+           <div style="font-size:.75rem;color:var(--muted);margin-bottom:.5rem;"><strong>Commentaires reçus :</strong></div>
+           {% for comment in work.comments.all|slice:":3" %}
+           {% if comment.status == 'approved' %}
+           <div style="font-size:.75rem;color:#4B5563;margin-bottom:.25rem;">
+             <span style="font-weight:600;">{{ comment.author.get_full_name|default:comment.author.username }}</span>
+             {% if comment.is_review %}<span style="color:var(--gold);"> ★{{ comment.rating }}</span>{% endif %}:
+             {{ comment.content|truncatechars:120 }}
+           </div>
+           {% endif %}
+           {% endfor %}
+           <a href="{% url 'catalogue:detail' work.slug %}" style="font-size:.7rem;color:var(--accent);">Voir les {{ work.comments.all|length }} commentaires</a>
+         </div>
+         {% endif %}
+       </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-box">
+        <i class="fas fa-file-alt"></i>
+        <h3>Aucune publication</h3>
+        <p>Vous n'avez pas encore soumis d'article.</p>
+        <a href="{% url 'catalogue:submit' %}" class="btn-accept" style="display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .85rem;font-size:.72rem;border-radius:8px;">
+          <i class="fas fa-plus" style="font-size:.65rem;"></i> Créer mon premier article
+        </a>
+      </div>
+    {% endif %}
+  </main>
+</div>
+{% endblock content %}
+
+{% block footer %}{% endblock footer %}
