@@ -141,9 +141,16 @@ textarea.form-input { min-height: 80px; }
 
     <!-- Breadcrumb / Header -->
     <div class="page-header">
-      <div>
-        <h1>{{ work.title }}</h1>
-        <p>Par {{ work.author.get_full_name|default:work.author.username }} · {{ work.category.name }}</p>
+      <div class="max-w-3xl">
+        <h1 class="work-title">{{ work.title }}</h1>
+        <p class="work-author">Par <strong>{{ work.author.get_full_name|default:work.author.username }}</strong> · <span style="color:{{ work.category.color }};">{{ work.category.name }}</span></p>
+      </div>
+      <div class="flex items-center gap-2">
+        {% if user.is_authenticated and user == work.author %}
+        <a href="{% url 'catalogue:edit_work' work.slug %}" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-accent/10 text-accent hover:bg-accent/20 transition-colors">
+          <i class="fas fa-pen"></i> Modifier
+        </a>
+        {% endif %}
       </div>
     </div>
 
@@ -157,34 +164,46 @@ textarea.form-input { min-height: 80px; }
     <!-- Stats rapides -->
     <div class="info-grid">
       <div class="info-card">
+        <div class="flex items-center justify-center mb-2">
+          <i class="fas fa-eye text-accent text-lg"></i>
+        </div>
         <div class="info-value">{{ work.views_count }}</div>
         <div class="info-label">Vues</div>
       </div>
       <div class="info-card">
+        <div class="flex items-center justify-center mb-2">
+          <i class="fas fa-download text-primary text-lg"></i>
+        </div>
         <div class="info-value">{{ work.downloads_count }}</div>
         <div class="info-label">Téléchargements</div>
       </div>
       <div class="info-card">
+        <div class="flex items-center justify-center mb-2">
+          <i class="fas fa-comments text-accent text-lg"></i>
+        </div>
         <div class="info-value">{{ comments|length }}</div>
         <div class="info-label">Commentaires</div>
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 280px;gap:1.5rem;align-items:start;">
-      <!-- Colonne principale -->
-      <div>
-        <!-- Résumé -->
-        <div class="work-card">
-          <h2 class="font-poppins text-lg font-semibold text-foreground mb-3">Résumé</h2>
-          <p style="font-size:.85rem;color:#4B5563;line-height:1.7;">{{ work.abstract }}</p>
-          {% if tags_list %}
-          <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem;">
-            {% for tag in tags_list %}
-            <span style="font-size:.7rem;padding:.2rem .6rem;border-radius:15px;background:#F3F4F6;color:#6B7280;">{{ tag }}</span>
-            {% endfor %}
-          </div>
-          {% endif %}
-        </div>
+<div style="display:grid;grid-template-columns:1fr 300px;gap:1.5rem;align-items:start;">
+       <!-- Colonne principale -->
+       <div>
+         <!-- Résumé -->
+         <div class="work-card">
+           <h2 class="font-poppins text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+             <i class="fas fa-align-left text-accent"></i>
+             Résumé
+           </h2>
+           <p style="font-size:.85rem;color:#4B5563;line-height:1.7;">{{ work.abstract }}</p>
+           {% if tags_list %}
+           <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem;">
+             {% for tag in tags_list %}
+             <span style="font-size:.7rem;padding:.2rem .6rem;border-radius:15px;background:#F3F4F6;color:#6B7280;">{{ tag }}</span>
+             {% endfor %}
+           </div>
+           {% endif %}
+         </div>
 
         <!-- Formulaire de commentaire / critique -->
         <div class="comment-form-card">
@@ -235,131 +254,144 @@ textarea.form-input { min-height: 80px; }
         </div>
 
         <!-- Liste des commentaires + critiques -->
-        <div class="comment-list">
-          {% for comment in comments %}
-          <div class="comment-item {% if comment.is_review %}is-review{% endif %}">
-            <div class="comment-header">
-              <span class="comment-author">{{ comment.author.get_full_name|default:comment.author.username }}</span>
-              {% if comment.is_review %}
-              <span class="comment-stars">
-                {% for i in "12345"|make_list %}
-                  {% if forloop.counter <= comment.rating %}★{% else %}☆{% endif %}
-                {% endfor %}
-              </span>
-              <span class="comment-badge review">Critique</span>
-              {% else %}
-              <span class="comment-badge comment">Commentaire</span>
-              {% endif %}
-              <span class="comment-date">{{ comment.created_at|date:"d/m/Y" }}</span>
-            </div>
-            <p class="comment-body">{{ comment.content }}</p>
-<div class="comment-actions" style="display:flex;gap:.3rem;flex-wrap:wrap;align-items:center;">
-               {% if user.is_authenticated %}
-               <button onclick="toggleReplyForm({{ comment.id }})" style="font-size:.7rem;color:var(--accent);background:none;border:none;cursor:pointer;padding:.2rem .4rem;">
-                 <i class="fas fa-reply"></i> Répondre
-               </button>
+<div class="comment-list">
+           {% for comment in comments %}
+           <div class="comment-item {% if comment.is_review %}is-review{% endif %}">
+             <div class="comment-header">
+               <span class="comment-author">{{ comment.author.get_full_name|default:comment.author.username }}</span>
+               {% if comment.is_review %}
+               <span class="comment-stars">
+                 {% for i in "12345"|make_list %}
+                   {% if forloop.counter <= comment.rating %}★{% else %}☆{% endif %}
+                 {% endfor %}
+               </span>
+               <span class="comment-badge review">Critique</span>
+               {% else %}
+               <span class="comment-badge comment">Commentaire</span>
                {% endif %}
-               {% if user == comment.author %}
-               <button onclick="editComment({{ comment.id }})" style="font-size:.7rem;color:var(--info);background:none;border:none;cursor:pointer;padding:.2rem .4rem;">
-                 <i class="fas fa-pen"></i> Modifier
-               </button>
-               <form method="post" action="{% url 'catalogue:delete_comment' comment.id %}" style="display:inline;" onsubmit="return confirm('Supprimer ce commentaire ?')">
-                 {% csrf_token %}
-                 <button type="submit" style="font-size:.7rem;color:var(--danger);background:none;border:none;cursor:pointer;padding:.2rem .4rem;">
-                   <i class="fas fa-trash"></i> Supprimer
-                 </button>
-               </form>
-               {% endif %}
-               {% if user.is_authenticated and user != comment.author %}
-               <button onclick="reportComment({{ comment.id }})" style="font-size:.7rem;color:#D97706;background:none;border:none;cursor:pointer;padding:.2rem .4rem;">
-                 <i class="fas fa-flag"></i> Signaler
-               </button>
-               {% endif %}
+               <span class="comment-date">{{ comment.created_at|date:"d/m/Y" }}</span>
              </div>
-             {% if user.is_authenticated %}
-             <div id="reply-form-{{ comment.id }}" style="display:none;margin-top:.5rem;">
-               <form method="post" action="{% url 'catalogue:add_comment' %}" style="display:flex;gap:.5rem;flex-wrap:wrap;">
+             <p class="comment-body">{{ comment.content }}</p>
+             <div class="comment-actions" style="display:flex;gap:.3rem;flex-wrap:wrap;align-items:center;">
+                {% if user.is_authenticated %}
+                <button onclick="toggleReplyForm({{ comment.id }})" style="font-size:.7rem;color:var(--accent);background:none;border:none;cursor:pointer;padding:.2rem .4rem;">
+                  <i class="fas fa-reply"></i> Répondre
+                </button>
+                {% endif %}
+                {% if user == comment.author %}
+                <button onclick="editComment({{ comment.id }})" style="font-size:.7rem;color:var(--info);background:none;border:none;cursor:pointer;padding:.2rem .4rem;">
+                  <i class="fas fa-pen"></i> Modifier
+                </button>
+                <form method="post" action="{% url 'catalogue:delete_comment' comment.id %}" style="display:inline;" onsubmit="return confirm('Supprimer ce commentaire ?')">
+                  {% csrf_token %}
+                  <button type="submit" style="font-size:.7rem;color:var(--danger);background:none;border:none;cursor:pointer;padding:.2rem .4rem;">
+                    <i class="fas fa-trash"></i> Supprimer
+                  </button>
+                </form>
+                {% endif %}
+                {% if user.is_authenticated and user != comment.author %}
+                <button onclick="reportComment({{ comment.id }})" style="font-size:.7rem;color:#D97706;background:none;border:none;cursor:pointer;padding:.2rem .4rem;">
+                  <i class="fas fa-flag"></i> Signaler
+                </button>
+                {% endif %}
+              </div>
+              {% if user.is_authenticated %}
+              <div id="reply-form-{{ comment.id }}" style="display:none;margin-top:.5rem;">
+                <form method="post" action="{% url 'catalogue:add_comment' %}" style="display:flex;gap:.5rem;flex-wrap:wrap;">
+                  {% csrf_token %}
+                  <input type="hidden" name="work_id" value="{{ work.id }}">
+                  <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                  <input type="text" name="content" placeholder="Votre réponse..." style="flex:1;padding:.4rem .7rem;border-radius:8px;border:1px solid var(--border);font-size:.78rem;min-width:200px;" required minlength="10">
+                  <button type="submit" style="padding:.4rem .7rem;border-radius:8px;background:var(--accent);color:#fff;border:none;font-size:.72rem;cursor:pointer;">Répondre</button>
+                </form>
+              </div>
+              {% endif %}
+              {% if user == comment.author %}
+              <div id="edit-form-{{ comment.id }}" style="display:none;margin-top:.5rem;">
+               <form method="post" action="{% url 'catalogue:edit_comment' comment.id %}" style="display:flex;gap:.5rem;flex-wrap:wrap;">
                  {% csrf_token %}
                  <input type="hidden" name="work_id" value="{{ work.id }}">
-                 <input type="hidden" name="parent_id" value="{{ comment.id }}">
-                 <input type="text" name="content" placeholder="Votre réponse..." style="flex:1;padding:.4rem .7rem;border-radius:8px;border:1px solid var(--border);font-size:.78rem;min-width:200px;" required minlength="10">
-                 <button type="submit" style="padding:.4rem .7rem;border-radius:8px;background:var(--accent);color:#fff;border:none;font-size:.72rem;cursor:pointer;">Répondre</button>
+                 {% if comment.is_review %}
+                 <input type="number" name="rating" value="{{ comment.rating }}" min="0" max="5" style="width:50px;padding:.4rem .5rem;border-radius:8px;border:1px solid var(--border);font-size:.78rem;" title="Note sur 5">
+                 {% endif %}
+                 <input type="text" name="content" value="{{ comment.content }}" style="flex:1;padding:.4rem .7rem;border-radius:8px;border:1px solid var(--border);font-size:.78rem;min-width:200px;" required>
+                 <button type="submit" style="padding:.4rem .7rem;border-radius:8px;background:var(--accent);color:#fff;border:none;font-size:.72rem;cursor:pointer;">Enregistrer</button>
                </form>
              </div>
              {% endif %}
-             {% if user == comment.author %}
-             <div id="edit-form-{{ comment.id }}" style="display:none;margin-top:.5rem;">
-              <form method="post" action="{% url 'catalogue:edit_comment' comment.id %}" style="display:flex;gap:.5rem;flex-wrap:wrap;">
-                {% csrf_token %}
-                <input type="hidden" name="work_id" value="{{ work.id }}">
-                {% if comment.is_review %}
-                <input type="number" name="rating" value="{{ comment.rating }}" min="0" max="5" style="width:50px;padding:.4rem .5rem;border-radius:8px;border:1px solid var(--border);font-size:.78rem;" title="Note sur 5">
-                {% endif %}
-                <input type="text" name="content" value="{{ comment.content }}" style="flex:1;padding:.4rem .7rem;border-radius:8px;border:1px solid var(--border);font-size:.78rem;min-width:200px;" required>
-                <button type="submit" style="padding:.4rem .7rem;border-radius:8px;background:var(--accent);color:#fff;border:none;font-size:.72rem;cursor:pointer;">Enregistrer</button>
-              </form>
-            </div>
-            {% endif %}
-            {% for reply in comment.replies.all %}
-            <div class="comment-reply">
-              <strong>{{ reply.author.get_full_name|default:reply.author.username }}</strong> · {{ reply.created_at|date:"d/m/Y" }}
-              <p style="margin-top:.2rem;">{{ reply.content }}</p>
-            </div>
-            {% endfor %}
-          </div>
-          {% empty %}
-          <div style="text-align:center;padding:2rem;color:var(--muted);font-size:.85rem;">
-            Aucun commentaire pour le moment. Soyez le premier !
-          </div>
-          {% endfor %}
-        </div>
-      </div>
+             {% for reply in comment.replies.all %}
+             <div class="comment-reply">
+               <strong>{{ reply.author.get_full_name|default:reply.author.username }}</strong> · {{ reply.created_at|date:"d/m/Y" }}
+               <p style="margin-top:.2rem;">{{ reply.content }}</p>
+             </div>
+             {% endfor %}
+           </div>
+           {% empty %}
+           <div style="text-align:center;padding:2rem;color:var(--muted);font-size:.85rem;">
+             Aucun commentaire pour le moment. Soyez le premier !
+           </div>
+           {% endfor %}
+         </div>
+       </div>
 
-      <!-- Sidebar actions -->
-      <aside class="sidebar">
-        <div class="side-card">
-          <h3>Actions</h3>
-          {% if work.file %}
-          <button onclick="openPdfPreview('{{ work.file.url }}')" class="btn-block btn-primary">
-            <i class="fas fa-eye"></i> Aperçu PDF
-          </button>
-          <a href="{{ work.file.url }}" class="btn-block btn-outline">
-            <i class="fas fa-download"></i> Télécharger
-          </a>
-          {% endif %}
-          {% if user.is_authenticated %}
-          <button onclick="flagSpoiler('{{ work.slug }}')" class="btn-block btn-outline" style="color:#D97706;border-color:#D97706;">
-            <i class="fas fa-exclamation-triangle"></i> Signaler un spoiler
-          </button>
-          {% endif %}
-          <a href="{% url 'catalogue:list' %}" class="btn-block btn-outline">
-            <i class="fas fa-arrow-left"></i> Catalogue
-          </a>
-          <a href="{% url 'catalogue:work_versions' work.slug %}" class="btn-block btn-outline">
-            <i class="fas fa-history"></i> Historique versions
-          </a>
-        </div>
+       <!-- Sidebar actions -->
+       <aside class="sidebar">
+         <div class="side-card">
+           <h3>Actions</h3>
+           {% if work.file %}
+           <button onclick="openPdfPreview('{{ work.file.url }}')" class="btn-block btn-primary">
+             <i class="fas fa-eye"></i> Aperçu PDF
+           </button>
+           <a href="{{ work.file.url }}" class="btn-block btn-outline" download>
+             <i class="fas fa-download"></i> Télécharger ({{ work.file.size|filesizeformat }})
+           </a>
+           {% endif %}
+           {% if user.is_authenticated %}
+           <button onclick="flagSpoiler('{{ work.slug }}')" class="btn-block btn-outline" style="color:#D97706;border-color:#D97706;">
+             <i class="fas fa-exclamation-triangle"></i> Signaler un spoiler
+           </button>
+           {% endif %}
+           <a href="{% url 'catalogue:list' %}" class="btn-block btn-outline">
+             <i class="fas fa-arrow-left"></i> Catalogue
+           </a>
+           <a href="{% url 'catalogue:work_versions' work.slug %}" class="btn-block btn-outline">
+             <i class="fas fa-history"></i> Historique versions
+           </a>
+         </div>
 
-        <div class="side-card">
-          <h3>Note moyenne</h3>
-          {% if average_rating %}
-          <div style="display:flex;align-items:center;gap:.5rem;">
-            <span style="font-size:1.25rem;color:var(--gold);">
-              {% for i in "12345"|make_list %}
-                {% if forloop.counter <= average_rating|floatformat:0|add:"0" %}★{% else %}☆{% endif %}
-              {% endfor %}
-            </span>
-            <span style="font-size:1rem;font-weight:700;color:var(--text);">{{ average_rating|floatformat:1 }}/5</span>
-          </div>
-          <p style="font-size:.7rem;color:var(--muted);margin-top:.35rem;">Basé sur {{ reviews_count }} critique{{ reviews_count|pluralize }}</p>
-          {% else %}
-          <p style="font-size:.8rem;color:var(--muted);">Aucune note pour le moment.</p>
-          {% endif %}
-        </div>
-      </aside>
-    </div>
-  </main>
-</div>
+         <div class="side-card">
+           <h3>Note moyenne</h3>
+           {% if average_rating %}
+           <div style="display:flex;align-items:center;gap:.5rem;">
+             <span style="font-size:1.25rem;color:var(--gold);">
+               {% for i in "12345"|make_list %}
+                 {% if forloop.counter <= average_rating|floatformat:0|add:"0" %}★{% else %}☆{% endif %}
+               {% endfor %}
+             </span>
+             <span style="font-size:1rem;font-weight:700;color:var(--text);">{{ average_rating|floatformat:1 }}/5</span>
+           </div>
+           <p style="font-size:.7rem;color:var(--muted);margin-top:.35rem;">Basé sur {{ reviews_count }} critique{{ reviews_count|pluralize }}</p>
+           {% else %}
+           <p style="font-size:.8rem;color:var(--muted);">Aucune note pour le moment.</p>
+           {% endif %}
+         </div>
+
+         {% if work.institution %}
+         <div class="side-card">
+           <h3>Institution</h3>
+           <p style="font-size:.85rem;color:var(--text);">{{ work.institution }}</p>
+         </div>
+         {% endif %}
+         {% if work.pages %}
+         <div class="side-card">
+           <h3>Pages</h3>
+           <p style="font-size:.85rem;color:var(--text);">{{ work.pages }}</p>
+         </div>
+         {% endif %}
+       </aside>
+     </div>
+   </main>
+ </div>
 
 <script>
 function switchTab(tab) {
@@ -450,8 +482,40 @@ function flagSpoiler(slug) {
   reasonInput.name = 'reason';
   reasonInput.value = reason || '';
   form.appendChild(reasonInput);
-document.body.appendChild(form);
-   form.submit();
+  document.body.appendChild(form);
+  form.submit();
+}
+
+// PDF Preview Modal
+function openPdfPreview(url) {
+  const modal = document.createElement('div');
+  modal.id = 'pdf-modal';
+  modal.className = 'fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4';
+  modal.innerHTML = `
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between p-4 border-b border-border">
+        <h3 class="font-poppins text-lg font-semibold text-foreground">Aperçu du document</h3>
+        <button onclick="closePdfPreview()" class="p-2 rounded-lg hover:bg-secondary transition-colors">
+          <i class="fas fa-times text-muted-foreground"></i>
+        </button>
+      </div>
+      <div class="flex-1 overflow-auto p-4">
+        <iframe src="${url}" class="w-full h-full min-h-[70vh] border border-border rounded-lg" style="background:#f8f9fa;"></iframe>
+      </div>
+      <div class="p-4 border-t border-border flex justify-end gap-2">
+        <button onclick="closePdfPreview()" class="px-4 py-2 rounded-lg text-sm font-medium border border-border hover:bg-secondary transition-colors">Fermer</button>
+        <a href="${url}" download class="px-4 py-2 rounded-lg text-sm font-medium bg-primary text-white hover:opacity-90 transition-opacity">Télécharger</a>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  document.body.style.overflow = 'hidden';
+}
+
+function closePdfPreview() {
+  const modal = document.getElementById('pdf-modal');
+  if (modal) modal.remove();
+  document.body.style.overflow = '';
 }
 </script>
 {% endblock content %}
