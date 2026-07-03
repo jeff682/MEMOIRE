@@ -1,7 +1,33 @@
 from django.contrib import admin
 from django.db.models import Count, Q
 from django.utils import timezone
-from .models import Category, Work, Comment, WorkAssignment, ReviewDecision, WorkVersion
+from .models import Category, Work, Comment, WorkAssignment, ReviewDecision, WorkVersion, APIKey
+
+
+@admin.register(APIKey)
+class APIKeyAdmin(admin.ModelAdmin):
+    list_display = ['name', 'user', 'can_read', 'can_write', 'can_delete', 'can_manage_users', 'can_manage_works', 'can_manage_reviews', 'is_active', 'rate_limit', 'requests_count', 'created_at']
+    list_filter = ['can_read', 'can_write', 'can_delete', 'can_manage_users', 'can_manage_works', 'can_manage_reviews', 'is_active']
+    search_fields = ['name', 'user__username', 'key']
+    fieldsets = (
+        ('Général', {
+            'fields': ('user', 'name', 'key', 'is_active', 'expires_at')
+        }),
+        ('Limites', {
+            'fields': ('rate_limit', 'requests_count')
+        }),
+        ('Permissions', {
+            'fields': (
+                'can_read',
+                'can_write',
+                'can_delete',
+                'can_manage_users',
+                'can_manage_works',
+                'can_manage_reviews',
+            )
+        }),
+    )
+    readonly_fields = ['key', 'requests_count']
 
 
 @admin.register(Category)

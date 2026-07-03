@@ -5,34 +5,9 @@
 <!-- ==================== HERO SECTION ==================== -->
 {% include "include/hero_index.html" %}
 
-<!-- ==================== STATISTIQUES ==================== -->
-<section class="max-w-7xl mx-auto px-6 lg:px-8 section-spacing">
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
-        <div class="stat-card text-center">
-            <div class="w-12 h-12 bg-academic/10 rounded-xl flex items-center justify-center mx-auto text-academic text-xl mb-3"><i class="fas fa-book"></i></div>
-            <div class="text-3xl font-bold text-academic font-poppins">12 450</div>
-            <div class="text-sm text-muted-foreground mt-1">Œuvres indexées</div>
-        </div>
-        <div class="stat-card text-center">
-            <div class="w-12 h-12 bg-gold/10 rounded-xl flex items-center justify-center mx-auto text-gold text-xl mb-3"><i class="fas fa-tags"></i></div>
-            <div class="text-3xl font-bold text-academic font-poppins">87</div>
-            <div class="text-sm text-muted-foreground mt-1">Disciplines couvertes</div>
-        </div>
-        <div class="stat-card text-center">
-            <div class="w-12 h-12 bg-academic/10 rounded-xl flex items-center justify-center mx-auto text-academic text-xl mb-3"><i class="fas fa-building"></i></div>
-            <div class="text-3xl font-bold text-academic font-poppins">324</div>
-            <div class="text-sm text-muted-foreground mt-1">Institutions partenaires</div>
-        </div>
-        <div class="stat-card text-center">
-            <div class="w-12 h-12 bg-gold/10 rounded-xl flex items-center justify-center mx-auto text-gold text-xl mb-3"><i class="fas fa-users"></i></div>
-            <div class="text-3xl font-bold text-academic font-poppins">2 890</div>
-            <div class="text-sm text-muted-foreground mt-1">Contributeurs inscrits</div>
-        </div>
-    </div>
-</section>
-
 <!-- ==================== ŒUVRES RÉCENTES ==================== -->
-    <section class="max-w-7xl mx-auto px-6 lg:px-8 section-spacing pt-0">
+<section style="background-color: #FFFFFF; padding: 3rem 0;">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
         <div class="flex items-center justify-between mb-6">
             <h2 class="font-poppins text-2xl font-semibold text-gray-800">Œuvres récentes</h2>
             <a href="/catalogue/" class="text-sm text-academic font-medium hover:underline">Voir tout <i class="fas fa-arrow-right ml-1"></i></a>
@@ -48,7 +23,7 @@
                                 <div class="flex items-center flex-wrap gap-2 mb-2">
                                     <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="color:#7C3AED; background-color:#EDE9FE;">{{ work.category.name }}</span>
                                     <span class="text-xs font-medium px-2.5 py-0.5 rounded-full border border-accent/40 text-accent bg-accent/10">{{ work.get_work_type_display }}</span>
-                                    <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">● {{ work.get_status_display }}</span>
+                                    <div class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">● {{ work.get_status_display }}</div>
                                 </div>
                                 <h3 class="font-semibold text-foreground text-base leading-snug mb-1 group-hover:text-academic transition-colors line-clamp-2 font-poppins">
                                     <a href="{{ work.get_absolute_url }}">{{ work.title }}</a>
@@ -75,10 +50,40 @@
             <div class="col-span-3 text-center text-muted-foreground py-8">Aucune œuvre publiée pour le moment.</div>
             {% endfor %}
         </div>
-    </section>
+    </div>
+</section>
 
-    <!-- ==================== DISCIPLINES POPULAIRES ==================== -->
-    <section class="max-w-7xl mx-auto px-6 lg:px-8 section-spacing pt-0">
+<!-- ==================== STATISTIQUES ==================== -->
+<section style="background-color: #a9baccd6; padding: 3rem 0;">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+            <div class="stat-card text-center">
+                <div class="w-12 h-12 stat-icon gold rounded-xl flex items-center justify-center mx-auto text-gold text-xl mb-3"><i class="fas fa-book"></i></div>
+                <div class="text-3xl font-bold text-academic font-poppins">{{ total_works|default:0 }}</div>
+                <div class="text-sm text-muted-foreground mt-1">Œuvres indexées</div>
+            </div>
+            <div class="stat-card text-center">
+                <div class="w-12 h-12 stat-icon gold rounded-xl flex items-center justify-center mx-auto text-gold text-xl mb-3"><i class="fas fa-tags"></i></div>
+                <div class="text-3xl font-bold text-academic font-poppins">{{ total_categories|default:0 }}</div>
+                <div class="text-sm text-muted-foreground mt-1">Disciplines couvertes</div>
+            </div>
+            <div class="stat-card text-center">
+                <div class="w-12 h-12 stat-icon green rounded-xl flex items-center justify-center mx-auto text-academic text-xl mb-3"><i class="fas fa-building"></i></div>
+                <div class="text-3xl font-bold text-academic font-poppins">{{ total_institutions|default:0 }}</div>
+                <div class="text-sm text-muted-foreground mt-1">Institutions partenaires</div>
+            </div>
+            <div class="stat-card text-center">
+                <div class="w-12 h-12 stat-icon gold rounded-xl flex items-center justify-center mx-auto text-gold text-xl mb-3"><i class="fas fa-users"></i></div>
+                <div class="text-3xl font-bold text-academic font-poppins">{{ total_contributors|default:0 }}</div>
+                <div class="text-sm text-muted-foreground mt-1">Contributeurs inscrits</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== DISCIPLINES POPULAIRES ==================== -->
+<section style="background-color: #F3F4F6; padding: 3rem 0;">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
         <div class="flex items-center justify-between mb-6">
             <h2 class="font-poppins text-2xl font-semibold text-gray-800">Domaines du savoir</h2>
             <a href="/catalogue/" class="text-sm text-academic font-medium hover:underline">Voir tout <i class="fas fa-arrow-right ml-1"></i></a>
@@ -86,17 +91,18 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
             {% for category in categories %}
             <div class="discipline-card text-center">
-                <div class="w-12 h-12 bg-academic/10 rounded-xl flex items-center justify-center mx-auto text-academic text-xl">
+                <div class="w-12 h-12 stat-icon gold rounded-xl flex items-center justify-center mx-auto text-academic text-xl">
                     <i class="fas fa-book"></i>
                 </div>
                 <div class="font-semibold text-gray-800 mt-3">{{ category.name }}</div>
             </div>
             {% endfor %}
         </div>
-    </section>
+    </div>
+</section>
 
 <!-- ==================== COMMENT ÇA MARCHE ==================== -->
-<section class="bg-soft-gold section-spacing">
+<section style="background-color: #F9F3E9; padding: 3rem 0;">
     <div class="max-w-7xl mx-auto px-6 lg:px-8">
         <h2 class="font-poppins text-2xl font-semibold text-center text-gray-800 mb-10">Comment contribuer</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">

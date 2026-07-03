@@ -245,10 +245,19 @@ class WorkSpoiler(models.Model):
 class APIKey(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='api_keys')
     name = models.CharField(max_length=100, default='Default Key')
-    key = models.CharField(max_length=64, unique=True)
+    key = models.CharField(max_length=64, unique=True, help_text='Clé API hachée')
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     last_used_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True, verbose_name='Expire le')
+    rate_limit = models.PositiveIntegerField(default=500, verbose_name='Limite de requêtes')
+    requests_count = models.PositiveIntegerField(default=0, verbose_name='Requêtes utilisées')
+    can_read = models.BooleanField(default=True, verbose_name='Lecture')
+    can_write = models.BooleanField(default=False, verbose_name='Écriture')
+    can_delete = models.BooleanField(default=False, verbose_name='Suppression')
+    can_manage_users = models.BooleanField(default=False, verbose_name='Gestion utilisateurs')
+    can_manage_works = models.BooleanField(default=False, verbose_name='Gestion œuvres')
+    can_manage_reviews = models.BooleanField(default=False, verbose_name='Gestion critiques')
 
     class Meta:
         verbose_name = 'Clé API'
@@ -257,6 +266,73 @@ class APIKey(models.Model):
 
     def __str__(self):
         return f"{self.user.username} • {self.name}"
+
+    def has_permission(self, permission):
+        perms = {
+            'read': self.can_read,
+            'write': self.can_write,
+            'delete': self.can_delete,
+            'manage_users': self.can_manage_users,
+            'manage_works': self.can_manage_works,
+            'manage_reviews': self.can_manage_reviews,
+        }
+        return perms.get(permission, False)
+
+    @property
+    def permissions_list(self):
+        perms = []
+        if self.can_read:
+            perms.append('read')
+        if self.can_write:
+            perms.append('write')
+        if self.can_delete:
+            perms.append('delete')
+        if self.can_manage_users:
+            perms.append('manage_users')
+        if self.can_manage_works:
+            perms.append('manage_works')
+        if self.can_manage_reviews:
+            perms.append('manage_reviews')
+        return perms
+
+    @property
+    def rate_limit_remaining(self):
+        return max(0, self.rate_limit - self.requests_count)
+
+    @property
+    def is_rate_limited(self):
+        return self.requests_count >= self.rate_limit
+
+    @property
+    def is_expired(self):
+        if self.expires_at is None:
+            return False
+        from django.utils import timezone
+        return timezone.now() >= self.expires_at
+
+    @property
+    def is_valid(self):
+        return self.is_active and not self.is_expired and not self.is_rate_limited
+
+    @classmethod
+    def generate_key(cls):
+        import secrets
+        return secrets.token_urlsafe(32)
+
+
+class WorkFollow(models.Model):
+    work = models.ForeignKey(Work, on_delete=models.CASCADE, related_name='followers')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='following_works')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Suivi d\'œuvre'
+        verbose_name_plural = 'Suivis d\'œuvre'
+        ordering = ['-created_at']
+        unique_together = ('work', 'user')
+
+    def __str__(self):
+        return f"{self.user.username} suit {self.work.title}"
 
 
 class ExternalSubmission(models.Model):
@@ -280,17 +356,23 @@ class APIImportLog(models.Model):
         ('api', 'Import API'),
     )
     STATUS_CHOICES = (
+        ('pending', 'En attente'),
+        ('processing', 'En cours'),
         ('success', 'Succès'),
-        ('error', 'Erreur'),
         ('partial', 'Partiel'),
+        ('error', 'Échec'),
     )
     import_type = models.CharField(max_length=10, choices=IMPORT_TYPE_CHOICES)
     performed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='import_logs')
-    records_imported = models.PositiveIntegerField(default=0)
-    records_failed = models.PositiveIntegerField(default=0)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='success')
-    error_message = models.TextField(blank=True)
     file_name = models.CharField(max_length=200, blank=True)
+    file_size = models.PositiveIntegerField(default=0, help_text="Taille du fichier en octets")
+    total_rows = models.PositiveIntegerField(default=0)
+    imported_rows = models.PositiveIntegerField(default=0)
+    error_rows = models.PositiveIntegerField(default=0)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    error_message = models.TextField(blank=True)
+    error_details = models.TextField(blank=True, help_text="Détails des erreurs au format JSON")
+    completed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -300,3 +382,78 @@ class APIImportLog(models.Model):
 
     def __str__(self):
         return f"{self.get_import_type_display()} par {self.performed_by.username} — {self.created_at.strftime('%d/%m/%Y %H:%M')}"
+
+    def get_error_details_list(self):
+        if not self.error_details:
+            return []
+        import json
+        try:
+            return json.loads(self.error_details)
+        except (json.JSONDecodeError, TypeError):
+            return []
+
+    def set_error_details_list(self, details):
+        import json
+        self.error_details = json.dumps(details, ensure_ascii=False)
+
+    @property
+    def records_imported(self):
+        return self.imported_rows
+
+    @property
+    def records_failed(self):
+        return self.error_rows
+
+
+class AuditLog(models.Model):
+    ACTION_CHOICES = (
+        ('login', 'Connexion'),
+        ('logout', 'Déconnexion'),
+        ('work_create', 'Création œuvre'),
+        ('work_update', 'Modification œuvre'),
+        ('work_delete', 'Suppression œuvre'),
+        ('work_status', 'Changement statut œuvre'),
+        ('comment_create', 'Création commentaire'),
+        ('comment_approve', 'Approbation commentaire'),
+        ('comment_reject', 'Rejet commentaire'),
+        ('report_create', 'Création signalement'),
+        ('report_resolve', 'Résolution signalement'),
+        ('role_change', 'Changement de rôle'),
+        ('import_csv', 'Import CSV'),
+        ('api_key_create', 'Création clé API'),
+        ('api_key_revoke', 'Révocation clé API'),
+    )
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='audit_logs')
+    action = models.CharField(max_length=30, choices=ACTION_CHOICES)
+    target_type = models.CharField(max_length=50, blank=True)
+    target_id = models.CharField(max_length=50, blank=True)
+    description = models.TextField(blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Log d\'audit'
+        verbose_name_plural = 'Logs d\'audit'
+        ordering = ['-created_at']
+
+
+class WorkView(models.Model):
+    work = models.ForeignKey(Work, on_delete=models.CASCADE, related_name='unique_views')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    session_key = models.CharField(max_length=40, blank=True, db_index=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Vue unique'
+        verbose_name_plural = 'Vues uniques'
+        ordering = ['-created_at']
+        unique_together = [('work', 'user', 'session_key')]
+
+    def __str__(self):
+        who = self.user.username if self.user else self.session_key or self.ip_address
+        return f"{who} a vu {self.work.title}"
+
+    def __str__(self):
+        return f"{self.get_action_display()} par {self.user} — {self.created_at.strftime('%d/%m/%Y %H:%M')}"

@@ -5,43 +5,289 @@
 
 {% block extra_head %}
 <style>
+    /* ============================================================
+       STYLES DU DASHBOARD - BORDURES FINES
+       ============================================================ */
+
+    .dash-layout {
+        display: flex;
+        gap: 0;
+        min-height: calc(100vh - 80px);
+        background: #F8F9FA;
+    }
+
+    .main-content {
+        flex: 1;
+        padding: 2rem 2.5rem;
+        max-width: calc(100% - 280px);
+        margin-left: 280px;
+    }
+
+    /* ============================================================
+       STATS GRID - BORDURES FINES ET LÉGÈRES
+       ============================================================ */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+        background: #FFFFFF;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        padding: 0.9rem 0.35rem;
+        text-align: center;
+        transition: all 0.2s ease;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card:hover {
+        border-color: #C79A5B;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        transform: translateY(-2px);
+    }
+
     .stat-card .icon {
-        float: right;
-        font-size: 1.3rem;
-        opacity: 0.15;
+        position: absolute;
+        top: 0.5rem;
+        right: 0.35rem;
+        font-size: 1.2rem;
+        opacity: 0.08;
+        color: #1F2937;
     }
+
+    .stat-card .number {
+        font-size: 1.6rem;
+        font-weight: 700;
+        font-family: 'Poppins', sans-serif;
+        line-height: 1.2;
+    }
+
+    .stat-card .number.green { color: #059669; }
+    .stat-card .number.gold { color: #C79A5B; }
+    .stat-card .number.blue { color: #2563EB; }
+    .stat-card .number.red { color: #DC2626; }
+
+    .stat-card .label {
+        font-size: 0.7rem;
+        color: #6B7280;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-weight: 500;
+        margin-top: 0.15rem;
+    }
+
+    /* ============================================================
+       CARTES DU DASHBOARD
+       ============================================================ */
     .card-dash {
-        background: white;
-        border-radius: 14px;
-        border: 1px solid #e5e7eb;
-        padding: 1.2rem 1.5rem;
+        background: #FFFFFF;
+        border-radius: 12px;
+        border: 1px solid #E5E7EB;
+        padding: 1.25rem 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        transition: all 0.2s ease;
     }
+
+    .card-dash:hover {
+        border-color: #C79A5B;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
     .card-dash .card-title {
         font-family: 'Poppins', sans-serif;
         font-size: 0.9rem;
         font-weight: 600;
         color: #1F2937;
         margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
     }
+
+    /* ============================================================
+       BADGES
+       ============================================================ */
     .badge-status {
         padding: 0.15rem 0.7rem;
         border-radius: 20px;
         font-size: 0.6rem;
         font-weight: 600;
         text-transform: uppercase;
+        display: inline-block;
     }
+
     .badge-status.published { background: #D1FAE5; color: #065F46; }
     .badge-status.pending { background: #FEF3C7; color: #92400E; }
     .badge-status.draft { background: #F3F4F6; color: #4B5563; }
     .badge-status.rejected { background: #FEE2E2; color: #991B1B; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
 
-    @media (max-width: 1280px) {
-        .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    /* ============================================================
+       GRID UTILITAIRES
+       ============================================================ */
+    .grid-2 { 
+        display: grid; 
+        grid-template-columns: 1fr 1fr; 
+        gap: 1.25rem; 
     }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+
+    /* Tablettes */
     @media (max-width: 1024px) {
-        .grid-2 { grid-template-columns: 1fr; }
+        .main-content {
+            padding: 1.5rem;
+            max-width: 100%;
+            margin-left: 0;
+        }
+
+        .stats-grid {
+            gap: 0.75rem;
+        }
+
+        .stat-card {
+            padding: 0.8rem 0.5rem;
+            border-radius: 10px;
+        }
+
+        .stat-card .number {
+            font-size: 1.3rem;
+        }
+
+        .stat-card .icon {
+            font-size: 1rem;
+            top: 0.4rem;
+            right: 0.3rem;
+        }
+
+        .grid-2 {
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .card-dash {
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+        }
     }
+
+    /* Mobiles */
+    @media (max-width: 768px) {
+        .dash-layout {
+            flex-direction: column;
+        }
+
+        .main-content {
+            padding: 1rem 1rem;
+            max-width: 100%;
+            margin-left: 0;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.6rem;
+        }
+
+        .stat-card {
+            padding: 0.55rem 0.4rem;
+            border-radius: 8px;
+            border-width: 1px;
+        }
+
+        .stat-card .number {
+            font-size: 1.1rem;
+        }
+
+        .stat-card .icon {
+            font-size: 0.9rem;
+            top: 0.3rem;
+            right: 0.3rem;
+            opacity: 0.06;
+        }
+
+        .stat-card .label {
+            font-size: 0.6rem;
+        }
+
+        .grid-2 {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        .card-dash {
+            padding: 0.875rem 1rem;
+            border-radius: 8px;
+            border-width: 1px;
+        }
+
+        .card-dash .card-title {
+            font-size: 0.85rem;
+        }
+
+        .badge-status {
+            font-size: 0.55rem;
+            padding: 0.1rem 0.5rem;
+        }
+    }
+
+    /* Très petits mobiles */
+    @media (max-width: 480px) {
+        .main-content {
+            padding: 0.75rem;
+        }
+
+        .stats-grid {
+            gap: 0.4rem;
+        }
+
+        .stat-card {
+            padding: 0.6rem 0.3rem;
+            border-radius: 6px;
+            border-width: 1px;
+            border-color: #F3F4F6;
+        }
+
+        .stat-card .number {
+            font-size: 1rem;
+        }
+
+        .stat-card .icon {
+            font-size: 0.85rem;
+            top: 0.25rem;
+            right: 0.25rem;
+            opacity: 0.05;
+        }
+
+        .stat-card .label {
+            font-size: 0.5rem;
+            letter-spacing: 0.02em;
+        }
+
+        .card-dash {
+            padding: 0.6rem 0.75rem;
+            border-radius: 6px;
+            border-width: 1px;
+        }
+
+        .card-dash .card-title {
+            font-size: 0.75rem;
+        }
+
+        .badge-status {
+            font-size: 0.45rem;
+            padding: 0.05rem 0.35rem;
+        }
+    }
+
+    /* ============================================================
+       SIDEBAR RESPONSIVE
+       ============================================================ */
     @media (max-width: 768px) {
         .sidebar-dash {
             width: 100%;
@@ -49,19 +295,39 @@
             position: relative;
             top: 0;
             border-right: none;
-            border-bottom: 1px solid rgba(255,255,255,0.07);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
         }
-        .dash-layout { flex-direction: column; }
-        .main-content { padding: 1rem; }
-        .stats-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ============================================================
+       ANIMATIONS
+       ============================================================ */
+    .stat-card {
+        animation: fadeInUp 0.4s ease-out both;
+    }
+    .stat-card:nth-child(1) { animation-delay: 0.05s; }
+    .stat-card:nth-child(2) { animation-delay: 0.10s; }
+    .stat-card:nth-child(3) { animation-delay: 0.15s; }
+    .stat-card:nth-child(4) { animation-delay: 0.20s; }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
 </style>
 {% endblock extra_head %}
 
 {% block content %}
 <div class="dash-layout">
-{% include "userprofile/include/sidebar-dash.html" %}
-<main class="main-content">
+    {% include "userprofile/include/sidebar-dash.html" %}
+    <main class="main-content">
+        <!-- En-tête -->
         <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div>
                 <h1 class="font-poppins text-2xl font-bold text-foreground">
@@ -71,9 +337,9 @@
                     {% now "l d F Y" %} · Bienvenue sur votre espace personnel
                 </p>
             </div>
-            
         </div>
 
+        <!-- Statistiques -->
         <div class="stats-grid">
             <div class="stat-card">
                 <span class="icon"><i class="fas fa-file-alt"></i></span>
@@ -97,6 +363,7 @@
             </div>
         </div>
 
+        <!-- Contenu dynamique selon le rôle -->
         {% if user.is_staff %}
             {% include "dashboards/admin_content.html" %}
         {% elif user.role == 'contributor' %}
@@ -107,4 +374,5 @@
     </main>
 </div>
 {% endblock content %}
+
 {% block footer %}{% endblock footer %}

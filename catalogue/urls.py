@@ -1,8 +1,14 @@
 # catalogue/urls.py
 from django.urls import path, re_path
+from rest_framework.routers import DefaultRouter
 from . import views
+from .api import viewsets as api_viewsets
 
 app_name = 'catalogue'
+
+router = DefaultRouter()
+router.register(r'api/categories', api_viewsets.CategoryViewSet, basename='api-category')
+router.register(r'api/articles', api_viewsets.WorkViewSet, basename='api-article')
 
 urlpatterns = [
     # ============================================================
@@ -30,6 +36,13 @@ urlpatterns = [
     path('soumettre/', views.submit_article_view, name='submit'),
     
     # ============================================================
+    # API ENDPOINTS
+    # ============================================================
+    path('api/my-permissions/', views.api_my_permissions, name='api_my_permissions'),
+    path('api/works/', views.api_works_list, name='api_works'),
+    path('api/suggestions/', views.autocomplete_suggestions, name='api_suggestions'),
+    
+    # ============================================================
     # RÉVISION (attribution, décision)
     # ============================================================
     re_path(r'^(?P<slug>[-\w]+)/assigner/$', views.assign_reviewer_view, name='assign_reviewer'),
@@ -49,9 +62,12 @@ urlpatterns = [
     # ============================================================
     re_path(r'^(?P<slug>[-\w]+)/spoiler/$', views.flag_spoiler_view, name='flag_spoiler'),
     re_path(r'^(?P<slug>[-\w]+)/versions/$', views.work_versions_view, name='work_versions'),
+    re_path(r'^(?P<slug>[-\w]+)/telecharger/$', views.download_work, name='download_work'),
     
     # ============================================================
     # DÉTAIL D'UNE ŒUVRE (doit être en dernier)
     # ============================================================
     re_path(r'^(?P<slug>[-\w]+)/$', views.work_detail_view, name='detail'),
 ]
+
+urlpatterns += router.urls

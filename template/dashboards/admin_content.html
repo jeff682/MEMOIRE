@@ -101,6 +101,96 @@ KPI CARDS AVEC ICÔNES ET TENDANCES
     
 </div>
 
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+        <h3 class="font-semibold text-gray-800 text-sm mb-4"><i class="fas fa-chart-bar text-[#0F4C3A] mr-2"></i>Œuvres publiées par mois</h3>
+        <div style="height: 260px; position: relative;">
+            <canvas id="worksChart"></canvas>
+        </div>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+        <h3 class="font-semibold text-gray-800 text-sm mb-4"><i class="fas fa-user-plus text-[#C79A5B] mr-2"></i>Inscriptions par mois</h3>
+        <div style="height: 260px; position: relative;">
+            <canvas id="usersChart"></canvas>
+        </div>
+    </div>
+</div>
+<script>
+(function() {
+    var worksMonth = {{ works_by_month|safe }};
+    var usersMonth = {{ users_by_month|safe }};
+    var monthNames = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+    var worksLabels = worksMonth.map(function(i){ 
+        var parts = i.month ? i.month.split('-') : ['','']; 
+        return parts[1] ? (monthNames[parseInt(parts[1],10)-1] || parts[1]) + ' ' + parts[0] : (i.month || ''); 
+    });
+    var worksData = worksMonth.map(function(i){ return i.count || 0; });
+    var usersLabels = usersMonth.map(function(i){ 
+        var parts = i.month ? i.month.split('-') : ['','']; 
+        return parts[1] ? (monthNames[parseInt(parts[1],10)-1] || parts[1]) + ' ' + parts[0] : (i.month || ''); 
+    });
+    var usersData = usersMonth.map(function(i){ return i.count || 0; });
+
+    var commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 900, easing: 'easeOutQuart' },
+        plugins: {
+            legend: { display: true, position: 'top', align: 'end', labels: { usePointStyle: true, pointStyle: 'rectRounded', padding: 16, font: { size: 12, family: 'Inter' } } },
+            tooltip: {
+                backgroundColor: '#1F2937',
+                titleFont: { family: 'Poppins', size: 13 },
+                bodyFont: { family: 'Inter', size: 12 },
+                padding: 12,
+                cornerRadius: 8,
+                displayColors: false,
+                callbacks: { label: function(ctx) { return ctx.dataset.label + ' : ' + ctx.parsed.y + (ctx.parsed.y > 1 ? ' unités' : ' unité'); } }
+            }
+        },
+        scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 }, color: '#9CA3AF' }, grid: { color: '#F3F4F6' }, border: { dash: [4, 4] } },
+            x: { ticks: { font: { size: 11 }, color: '#6B7280' }, grid: { display: false }, border: { dash: [4, 4] } }
+        }
+    };
+
+    new Chart(document.getElementById('worksChart'), {
+        type: 'bar',
+        data: {
+            labels: worksLabels,
+            datasets: [{ 
+                label: 'Œuvres publiées', 
+                data: worksData, 
+                backgroundColor: worksData.map(function(v){ return v > 0 ? '#0F4C3A' : '#E5E7EB'; }),
+                hoverBackgroundColor: '#0F4C3A',
+                borderRadius: 6,
+                borderSkipped: false,
+                barPercentage: 0.6,
+                categoryPercentage: 0.7
+            }]
+        },
+        options: commonOptions
+    });
+
+    new Chart(document.getElementById('usersChart'), {
+        type: 'bar',
+        data: {
+            labels: usersLabels,
+            datasets: [{ 
+                label: 'Inscriptions', 
+                data: usersData, 
+                backgroundColor: usersData.map(function(v){ return v > 0 ? '#C79A5B' : '#E5E7EB'; }),
+                hoverBackgroundColor: '#C79A5B',
+                borderRadius: 6,
+                borderSkipped: false,
+                barPercentage: 0.6,
+                categoryPercentage: 0.7
+            }]
+        },
+        options: commonOptions
+    });
+})();
+</script>
+
 <!-- ============================================================
 TABLEAU AVEC FILTRES ET ACTIONS
 ============================================================ -->

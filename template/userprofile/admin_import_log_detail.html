@@ -1,0 +1,253 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Détail import #{{ log.id }} · Mémoire Écrite{% endblock %}
+
+{% block extra_head %}
+<style>
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.25rem; flex-wrap: wrap; gap: .75rem;
+}
+.page-header h1 { font-size: 1.2rem; font-weight: 700; color: #1F2937; }
+.page-header .subtitle { font-size: .75rem; color: #6B7280; margin-top: .15rem; }
+.page-header .btn-back {
+  display: inline-flex; align-items: center; gap: .35rem;
+  padding: .35rem .85rem; border-radius: 8px; font-size: .75rem;
+  border: 1px solid #E5E7EB; background: #FFF; color: #6B7280;
+  text-decoration: none; transition: all .2s ease;
+}
+.page-header .btn-back:hover {
+  border-color: #0F4C3A; color: #0F4C3A; transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(15,76,58,.06);
+}
+
+.info-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem; margin-bottom: 1.25rem;
+}
+.info-card {
+  background: white; border-radius: 12px; border: 1px solid #e5e7eb;
+  padding: 1rem 1.25rem; box-shadow: 0 1px 2px rgba(0,0,0,.02);
+}
+.info-card .info-label {
+  font-size: .65rem; font-weight: 700; color: #6B7280;
+  text-transform: uppercase; letter-spacing: .04em; margin-bottom: .35rem;
+}
+.info-card .info-value {
+  font-size: .95rem; font-weight: 600; color: #1F2937;
+  word-break: break-word;
+}
+.info-card .info-sub {
+  font-size: .75rem; color: #6B7280; margin-top: .15rem;
+}
+
+.result-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem; margin-bottom: 1.25rem;
+}
+.result-card {
+  border-radius: 12px; border: 1px solid #e5e7eb; padding: 1rem;
+  text-align: center; background: white;
+}
+.result-card .result-value {
+  font-family: 'Poppins'; font-size: 1.6rem; font-weight: 700; color: #1F2937;
+}
+.result-card .result-label {
+  font-size: .72rem; color: #6B7280; margin-top: .2rem;
+}
+.result-card.success .result-value { color: #059669; }
+.result-card.error .result-value { color: #DC2626; }
+.result-card.warning .result-value { color: #D97706; }
+.result-card.neutral .result-value { color: #2563EB; }
+
+.card {
+  background: white; border-radius: 12px; border: 1px solid #e5e7eb;
+  box-shadow: 0 1px 2px rgba(0,0,0,.02); overflow: hidden; margin-bottom: 1rem;
+}
+.card-header {
+  padding: .85rem 1.1rem; border-bottom: 1px solid #f1f5f9;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem;
+  background: #FAFBFC;
+}
+.card-header .title { font-size: .88rem; font-weight: 600; color: #1F2937; }
+.card-body { padding: 1rem 1.1rem; }
+
+.table-wrap { overflow-x: auto; }
+.table-wrap table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.table-wrap th {
+  text-align: left; padding: .45rem .6rem; background: #F9FAFB;
+  color: #6B7280; font-weight: 600; font-size: .72rem; text-transform: uppercase;
+  border-bottom: 1px solid #e5e7eb;
+}
+.table-wrap td { padding: .5rem .6rem; border-bottom: 1px solid #f1f5f9; color: #374151; }
+.table-wrap tr:last-child td { border-bottom: none; }
+
+.badge-soft {
+  padding: .15rem .6rem; border-radius: 20px; font-size: .68rem;
+  font-weight: 700; display: inline-flex; align-items: center; gap: .3rem;
+}
+.badge-soft.published { background: #D1FAE5; color: #065F46; }
+.badge-soft.rejected { background: #FEE2E2; color: #991B1B; }
+.badge-soft.draft { background: #F3F4F6; color: #4B5563; }
+.badge-soft.pending { background: #FEF3C7; color: #92400E; }
+
+.empty-state { text-align: center; padding: 2.5rem 1rem; color: #6B7280; }
+.empty-state i { font-size: 2rem; color: #C79A5B; display: block; margin-bottom: .5rem; opacity: .5; }
+.empty-state .empty-title { font-size: .9rem; font-weight: 600; color: #374151; margin-bottom: .2rem; }
+.empty-state .empty-subtitle { font-size: .78rem; color: #6B7280; }
+
+.actions-bar {
+  display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem;
+}
+.btn-action {
+  display: inline-flex; align-items: center; gap: .35rem;
+  padding: .4rem .9rem; border-radius: 8px; font-size: .8rem; font-weight: 600;
+  border: none; cursor: pointer; text-decoration: none; transition: all .2s;
+}
+.btn-primary { background: #0F4C3A; color: white; }
+.btn-primary:hover { background: #0b3d2f; transform: translateY(-1px); }
+.btn-secondary { background: white; color: #374151; border: 1px solid #e5e7eb; }
+.btn-secondary:hover { background: #F9FAFB; border-color: #0F4C3A; color: #0F4C3A; }
+
+.error-card {
+  border: 1px solid #FECACA; background: #FEF2F2; border-radius: 10px;
+  padding: .75rem; margin-bottom: .6rem;
+}
+.error-card .error-header {
+  font-size: .8rem; font-weight: 600; color: #991B1B; margin-bottom: .4rem;
+}
+.error-card .error-data {
+  background: white; border-radius: 6px; padding: .5rem; font-size: .7rem;
+  color: #4B5563; overflow-x: auto;
+}
+.error-card pre { margin: 0; white-space: pre-wrap; font-family: monospace; }
+
+@media (max-width: 768px) {
+  .page-header { flex-direction: column; align-items: stretch; }
+  .info-grid { grid-template-columns: 1fr; }
+  .result-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+  .result-grid { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-layout">
+  {% include "userprofile/include/sidebar-dash.html" %}
+  <main class="main">
+
+    <div class="page-header">
+      <div>
+        <h1>📄 Import #{{ log.id }}</h1>
+        <div class="subtitle">
+          {{ log.get_import_type_display }} · {{ log.file_name|default:"—" }}
+          {% if log.file_size %}<span style="color:#9CA3AF;">· {{ log.file_size|filesizeformat }}</span>{% endif %}
+        </div>
+      </div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+        <a href="/user/admin/import-logs/" class="btn-back">
+          <i class="fas fa-arrow-left"></i> Retour
+        </a>
+        <a href="/user/admin/import-csv/" class="btn-action btn-primary">
+          <i class="fas fa-file-import"></i> Nouvel import
+        </a>
+      </div>
+    </div>
+
+    <!-- Informations générales -->
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-label">Utilisateur</div>
+        <div class="info-value">{{ log.performed_by.get_full_name|default:log.performed_by.username }}</div>
+        <div class="info-sub">{{ log.performed_by.email|default:"—" }}</div>
+      </div>
+      <div class="info-card">
+        <div class="info-label">Type d'import</div>
+        <div class="info-value">{{ log.get_import_type_display }}</div>
+        <div class="info-sub">{{ log.import_type|upper }}</div>
+      </div>
+      <div class="info-card">
+        <div class="info-label">Fichier</div>
+        <div class="info-value">{{ log.file_name|default:"—"|truncatechars:40 }}</div>
+        <div class="info-sub">{% if log.file_size %}{{ log.file_size|filesizeformat }}{% else %}Taille inconnue{% endif %}</div>
+      </div>
+      <div class="info-card">
+        <div class="info-label">Dates</div>
+        <div class="info-value">Du {{ log.created_at|date:"d/m/Y" }}</div>
+<div class="info-sub">
+           {% if log.completed_at %}
+             Terminé le {{ log.completed_at|date:"d/m/Y H:i" }}
+           {% else %}
+             En cours
+           {% endif %}
+         </div>
+      </div>
+    </div>
+
+    <!-- Résultat -->
+    <div class="result-grid">
+      <div class="result-card neutral">
+        <div class="result-value">{{ log.total_rows|default:0 }}</div>
+        <div class="result-label">Total lignes</div>
+      </div>
+      <div class="result-card success">
+        <div class="result-value">{{ log.imported_rows|default:0 }}</div>
+        <div class="result-label">Importées</div>
+      </div>
+      <div class="result-card error">
+        <div class="result-value">{{ log.error_rows|default:0 }}</div>
+        <div class="result-label">Erreurs</div>
+      </div>
+      <div class="result-card warning">
+        <div class="result-value">{{ log.get_status_display|default:log.status }}</div>
+        <div class="result-label">Statut</div>
+      </div>
+    </div>
+
+    <!-- Erreurs détaillées -->
+    <div class="card">
+      <div class="card-header">
+        <div class="title">
+          <i class="fas fa-exclamation-triangle" style="color:#DC2626;margin-right:.4rem;"></i>
+          Détail des erreurs
+        </div>
+        {% if errors %}
+        <div class="actions-bar" style="margin-bottom:0;">
+          <a href="/user/admin/import-logs/{{ log.id }}/?format=errors_json" class="btn-action btn-secondary" download>
+            <i class="fas fa-download"></i> Télécharger le rapport
+          </a>
+        </div>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        {% if errors %}
+          {% for err in errors %}
+          <div class="error-card">
+            <div class="error-header">
+              Ligne {{ err.row }} : {{ err.error }}
+            </div>
+            {% if err.data %}
+            <div class="error-data">
+              <pre>{{ err.data|tojson|safe }}</pre>
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <i class="fas fa-check-circle"></i>
+            <div class="empty-title">Aucune erreur détectée</div>
+            <div class="empty-subtitle">Toutes les lignes ont été traitées avec succès.</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </main>
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock footer %}

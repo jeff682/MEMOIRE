@@ -1,6 +1,9 @@
 Django==5.1.5
 django-jsonfield==1.4.1
 djangorestframework==3.17.1
+djangorestframework-simplejwt==5.3.1
+drf-spectacular==0.28.0
+django-filter==24.3
 pillow==11.1.0
 python-decouple==3.8
 asgiref==3.8.1
@@ -9,3 +12,4 @@ tzdata==2024.2
 certifi==2024.12.14
 requests==2.32.3
 django-ratelimit==4.1.0
+pyclamd==0.4.4

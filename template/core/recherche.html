@@ -49,6 +49,7 @@
     top: 0;
     left: -420px;
     width: 400px;
+    max-width: calc(100vw - 40px);
     height: 100vh;
     background: white;
     z-index: 1000;
@@ -56,6 +57,9 @@
     box-shadow: 4px 0 30px rgba(0, 0, 0, 0.1);
     overflow-y: auto;
     padding: 1.5rem;
+  }
+  @media (max-width: 480px) {
+    .filter-panel { width: 100%; max-width: 100vw; }
   }
   .filter-panel.open {
     left: 0;
@@ -218,6 +222,20 @@
   .page-content {
     flex: 1;
   }
+
+  @media (max-width: 640px) {
+    .search-header-bar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .search-header-bar .btn-filter {
+      align-self: stretch;
+      justify-content: center;
+    }
+    .search-header-bar form {
+      width: 100%;
+    }
+  }
 </style>
 {% endblock extra_head %}
 
@@ -356,25 +374,25 @@
   <!-- ============================================================ -->
   <div class="page-content">
 
-    <!-- Barre de recherche avec bouton filtre -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-      <div class="flex items-center gap-3 max-w-4xl mx-auto">
-        <!-- Bouton Filtres -->
-        <button onclick="toggleFilters()" class="btn-filter" id="filter-btn">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
-          Filtres
-          <span id="filter-count" class="badge-count hidden">0</span>
-        </button>
+        <!-- Barre de recherche avec bouton filtre -->
+        <div class="search-header-bar flex items-center gap-3 max-w-4xl mx-auto">
+          <!-- Bouton Filtres -->
+          <button onclick="toggleFilters()" class="btn-filter" id="filter-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+            Filtres
+            <span id="filter-count" class="badge-count hidden">0</span>
+          </button>
 
-        <!-- Barre de recherche (formulaire GET vers la vue Django) -->
-        <form method="get" action="{% url 'catalogue:recherche' %}" class="flex-1 flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 shadow-sm transition focus-within:border-primary focus-within:shadow-md">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input id="search-input" name="q" type="text" autocomplete="off" value="{{ query|default:'' }}" placeholder="Rechercher un mémoire, un auteur, une université..." class="w-full bg-transparent py-2 text-base text-foreground outline-none placeholder:text-muted-foreground" />
-<button type="submit" class="shrink-0 border border-academic px-5 py-2 rounded-lg text-sm font-medium transition bg-white text-academic hover:bg-academic hover:text-green-600">
-             Rechercher
-           </button>
-        </form>
-      </div>
+          <!-- Barre de recherche (formulaire GET vers la vue Django) -->
+          <form method="get" action="{% url 'catalogue:recherche' %}" class="flex-1 flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 shadow-sm transition focus-within:border-primary focus-within:shadow-md" autocomplete="off">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="search-input" name="q" type="text" autocomplete="off" value="{{ query|default:'' }}" placeholder="Rechercher un mémoire, un auteur, une université..." class="w-full bg-transparent py-2 text-base text-foreground outline-none placeholder:text-muted-foreground" />
+            <button type="submit" class="shrink-0 border border-academic px-5 py-2 rounded-lg text-sm font-medium transition bg-white text-academic hover:bg-academic hover:text-green-600">
+              Rechercher
+            </button>
+            <div id="suggestions-dropdown" class="absolute top-full left-0 right-0 mt-1 bg-white border border-border rounded-lg shadow-lg z-50 hidden max-h-64 overflow-y-auto"></div>
+          </form>
+        </div>
 
       <!-- Filtres actifs -->
       <div id="active-filters" class="flex flex-wrap items-center gap-2 mt-3 max-w-4xl mx-auto"></div>
@@ -781,6 +799,44 @@
         performSearch();
       }
     });
+  });
+
+  // ============================================================
+  // AUTOCOMPLETE SUGGESTIONS (≥3 caractères)
+  // ============================================================
+  let suggestTimer = null;
+  const searchInput = document.getElementById('search-input');
+  const suggestionsDropdown = document.getElementById('suggestions-dropdown');
+  searchInput.addEventListener('input', function() {
+    clearTimeout(suggestTimer);
+    const q = this.value.trim();
+    if (q.length < 3) { suggestionsDropdown.classList.add('hidden'); suggestionsDropdown.innerHTML = ''; return; }
+    suggestTimer = setTimeout(function() {
+      fetch('/catalogue/api/suggestions/?q=' + encodeURIComponent(q))
+        .then(r => r.json())
+        .then(data => {
+          suggestionsDropdown.innerHTML = '';
+          if (data.suggestions && data.suggestions.length) {
+            data.suggestions.forEach(function(item) {
+              const div = document.createElement('div');
+              div.className = 'px-4 py-2 hover:bg-gray-50 cursor-pointer text-sm text-foreground border-b border-gray-100 last:border-0';
+              div.innerHTML = '<span class="font-medium">' + escapeHtml(item.title) + '</span> <span class="text-xs text-muted-foreground">— ' + escapeHtml(item.author) + ' · ' + escapeHtml(item.category) + '</span>';
+              div.addEventListener('click', function() {
+                searchInput.value = item.title;
+                suggestionsDropdown.classList.add('hidden');
+                performSearch();
+              });
+              suggestionsDropdown.appendChild(div);
+            });
+            suggestionsDropdown.classList.remove('hidden');
+          } else { suggestionsDropdown.classList.add('hidden'); }
+        });
+    }, 250);
+  });
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('#suggestions-dropdown') && !e.target.closest('#search-input')) {
+      suggestionsDropdown.classList.add('hidden');
+    }
   });
 </script>
 

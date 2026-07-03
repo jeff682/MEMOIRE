@@ -36,33 +36,43 @@ urlpatterns = [
     # ============================================================
     path('admin/users/', views.admin_users_view, name='admin_users'),
     path('admin/works/', views.admin_works_management_view, name='admin_works_management'),
-    path('admin/reviews/', views.admin_reviews_moderation_view, name='admin_reviews_moderation'),
     path('admin/comments/', views.admin_comments_moderation_view, name='admin_comments_moderation'),
-    path('admin/reports/', views.admin_reports_view, name='admin_reports'),
+    path('admin/reviews/', views.admin_reviews_moderation_view, name='admin_reviews_moderation'),
     path('admin/stats/', views.admin_stats_view, name='admin_stats'),
+    path('admin/stats/export/', views.admin_stats_export, name='admin_stats_export'),
     path('admin/import-csv/', views.admin_import_csv_view, name='admin_import_csv'),
+    path('admin/import-csv/template/', views.download_import_template, name='download_import_template'),
     path('admin/external-submissions/', views.admin_external_submissions_view, name='admin_external_submissions'),
     path('admin/import-logs/', views.admin_import_logs_view, name='admin_import_logs'),
+    path('admin/import-logs/<int:log_id>/', views.admin_import_log_detail_view, name='admin_import_log_detail'),
     path('admin/send-notification/', views.admin_send_notification_view, name='admin_send_notification'),
+    path('admin/user-search/', views.admin_user_search_ajax, name='admin_user_search'),
     path('admin/traceability/', views.admin_traceability_view, name='admin_traceability'),
     path('admin/api-keys/', views.admin_api_keys_view, name='admin_api_keys'),
+    path('submit-external/', views.submit_external_work_view, name='submit_external_work'),
     
     # ============================================================
     # MOT DE PASSE
     # ============================================================
     path('password-change/', auth_views.PasswordChangeView.as_view(
-        template_name='userprofile/password_change.html'
+        template_name='userprofile/password_change.html',
+        success_url='/user/password-change/done/',
     ), name='password_change'),
+    path('password-change/done/', auth_views.PasswordChangeDoneView.as_view(
+        template_name='userprofile/password_change_done.html'
+    ), name='password_change_done'),
     path('password-reset/', auth_views.PasswordResetView.as_view(
         template_name='userprofile/password_reset.html',
         email_template_name='userprofile/password_reset_email.html',
         subject_template_name='userprofile/password_reset_subject.txt',
+        success_url='/user/password-reset/done/',
     ), name='password_reset'),
     path('password-reset/done/', auth_views.PasswordResetDoneView.as_view(
         template_name='userprofile/password_reset_done.html'
     ), name='password_reset_done'),
     path('reset/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(
-        template_name='userprofile/password_reset_confirm.html'
+        template_name='userprofile/password_reset_confirm.html',
+        success_url='/user/reset/done/',
     ), name='password_reset_confirm'),
     path('reset/done/', auth_views.PasswordResetCompleteView.as_view(
         template_name='userprofile/password_reset_complete.html'

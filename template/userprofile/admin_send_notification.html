@@ -353,21 +353,60 @@
                     </div>
                     <div class="form-group" id="recipientsContainer" style="display:none;">
                         <label>
-                            Sélectionner (Ctrl+clic pour multiples)
+                            Rechercher utilisateurs
                         </label>
-                        <select name="recipients" multiple>
-                            {% for u in users %}
-                            <option value="{{ u.id }}">
-                                {{ u.get_full_name|default:u.username }} ({{ u.email|truncatechars:30 }})
-                            </option>
-                            {% endfor %}
-                        </select>
+                        <div style="position:relative;margin-bottom:0.5rem;">
+                            <div style="display:flex;gap:0.5rem;align-items:center;background:white;border:1px solid #e5e7eb;border-radius:8px;padding:0.2rem 0.5rem;transition:all 0.2s;">
+                                <i class="fas fa-search" style="color:#6B7280;font-size:0.8rem;"></i>
+                                <input type="text" id="userSearch" 
+                                       placeholder="Rechercher un utilisateur (nom, email, username)..." 
+                                       onkeyup="searchUsers()" 
+                                       autocomplete="off"
+                                       style="flex:1;padding:0.4rem 0;border:none;outline:none;font-size:0.82rem;background:transparent;">
+                                <span id="searchLoading" style="display:none;">
+                                    <i class="fas fa-spinner fa-spin" style="color:#0F4C3A;"></i>
+                                </span>
+                                <button type="button" onclick="clearSearch()" style="background:none;border:none;color:#6B7280;cursor:pointer;padding:0.2rem;display:none;" id="clearSearchBtn">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <div id="searchResults" style="position:absolute;top:calc(100% + 4px);left:0;right:0;background:white;border:1px solid #e5e7eb;border-radius:8px;max-height:220px;overflow-y:auto;z-index:100;display:none;box-shadow:0 4px 16px rgba(0,0,0,0.08);">
+                            </div>
+                        </div>
+                        <div id="selectedUsers" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.5rem;min-height:32px;">
+                            <span style="font-size:0.78rem;color:#6B7280;padding:0.2rem 0;">
+                                <i class="fas fa-info-circle"></i> Aucun utilisateur sélectionné
+                            </span>
+                        </div>
+                        <select name="recipients" multiple id="recipientsSelect" style="display:none;"></select>
                         <div class="helper-text">
                             <i class="fas fa-info-circle"></i>
-                            Maintenez Ctrl pour sélectionner plusieurs utilisateurs
+                            Tapez pour rechercher des utilisateurs. Cliquez sur un résultat pour l'ajouter.
                         </div>
                     </div>
                 </div>
+
+                <style>
+                .search-result-item { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.75rem; cursor: pointer; transition: background 0.15s ease; border-bottom: 1px solid #f3f4f6; }
+                .search-result-item:last-child { border-bottom: none; }
+                .search-result-item:hover { background: #f8f9fa; }
+                .search-result-item .user-info { display: flex; flex-direction: column; }
+                .search-result-item .user-name { font-weight: 500; color: #1F2937; font-size: 0.82rem; }
+                .search-result-item .user-detail { font-size: 0.7rem; color: #6B7280; }
+                .search-result-item .user-badge { font-size: 0.6rem; padding: 0.1rem 0.5rem; border-radius: 12px; font-weight: 600; }
+                .search-result-item .user-badge.admin { background: #FEE2E2; color: #991B1B; }
+                .search-result-item .user-badge.contributor { background: #DBEAFE; color: #1E40AF; }
+                .search-result-item .user-badge.user { background: #D1FAE5; color: #065F46; }
+                .search-result-item .add-btn { padding: 0.2rem 0.6rem; border-radius: 6px; background: #0F4C3A; color: white; border: none; font-size: 0.7rem; cursor: pointer; transition: all 0.2s; }
+                .search-result-item .add-btn:hover { background: #0b3d2f; transform: scale(1.05); }
+                .search-result-item .add-btn.added { background: #D1FAE5; color: #065F46; cursor: default; }
+                .selected-user-tag { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.6rem; border-radius: 20px; background: #E8F0ED; color: #0F4C3A; font-size: 0.75rem; font-weight: 500; border: 1px solid #0F4C3A20; animation: fadeIn 0.2s ease; }
+                .selected-user-tag .remove-btn { background: none; border: none; color: #6B7280; cursor: pointer; font-size: 0.7rem; padding: 0 0.1rem; transition: color 0.2s; }
+                .selected-user-tag .remove-btn:hover { color: #DC2626; }
+                @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+                .search-empty { padding: 1.5rem 1rem; text-align: center; color: #6B7280; font-size: 0.8rem; }
+                .search-empty i { font-size: 1.2rem; color: #D1D5DB; display: block; margin-bottom: 0.3rem; }
+                </style>
 
                 <!-- Sujet -->
                 <div class="form-group">
@@ -444,11 +483,120 @@ JAVASCRIPT
         'selected': 'Utilisateurs sélectionnés'
     };
 
+    let selectedUsers = [];
+    let searchTimeout = null;
     function toggleRecipientSelect() {
         var type = document.getElementById('recipientType').value;
         var container = document.getElementById('recipientsContainer');
         container.style.display = (type === 'selected') ? 'block' : 'none';
         updatePreview();
+    }
+
+    function searchUsers() {
+        var input = document.getElementById('userSearch');
+        var query = input.value.trim();
+        var results = document.getElementById('searchResults');
+        var loading = document.getElementById('searchLoading');
+        var clearBtn = document.getElementById('clearSearchBtn');
+        
+        clearBtn.style.display = query.length > 0 ? 'block' : 'none';
+        
+        if (query.length < 2) {
+            results.style.display = 'none';
+            return;
+        }
+        
+        loading.style.display = 'inline';
+        
+        if (searchTimeout) {
+            clearTimeout(searchTimeout);
+        }
+        
+        searchTimeout = setTimeout(function() {
+            fetch('/user/admin/user-search/?q=' + encodeURIComponent(query))
+                .then(response => response.json())
+                .then(data => {
+                    loading.style.display = 'none';
+                    displayResults(data.users, query);
+                })
+                .catch(() => {
+                    loading.style.display = 'none';
+                    results.innerHTML = '<div class="search-empty"><i class="fas fa-exclamation-circle"></i>Erreur lors de la recherche</div>';
+                    results.style.display = 'block';
+                });
+        }, 300);
+    }
+
+    function displayResults(users, query) {
+        var results = document.getElementById('searchResults');
+        
+        if (!users || users.length === 0) {
+            results.innerHTML = '<div class="search-empty"><i class="fas fa-user-slash"></i>Aucun utilisateur trouvé pour "<strong>' + query + '</strong>"</div>';
+            results.style.display = 'block';
+            return;
+        }
+        
+        var html = '';
+        users.forEach(user => {
+            var isSelected = selectedUsers.some(u => u.id === user.id);
+            var roleBadge = getRoleBadge(user.role);
+            
+            html += '<div class="search-result-item" onclick="' + (isSelected ? '' : 'addUser(' + user.id + ', \'' + user.name.replace(/'/g, "\\'") + '\')') + '"><div class="user-info"><span class="user-name">' + (user.full_name || user.username) + '</span><span class="user-detail">' + user.email + '</span></div><span class="user-badge ' + roleBadge.class + '">' + roleBadge.label + '</span></div>';
+        });
+        
+        results.innerHTML = html;
+        results.style.display = 'block';
+    }
+
+    function getRoleBadge(role) {
+        var badges = {'admin': {class: 'admin', label: 'Admin'}, 'contributor': {class: 'contributor', label: 'Contrib'}, 'user': {class: 'user', label: 'User'}};
+        return badges[role] || badges['user'];
+    }
+
+    function addUser(id, name) {
+        if (selectedUsers.some(u => u.id === id)) return;
+        selectedUsers.push({id: id, name: name});
+        updateSelectedTags();
+        updateHiddenSelect();
+        document.getElementById('userSearch').value = '';
+        document.getElementById('searchResults').style.display = 'none';
+        document.getElementById('clearSearchBtn').style.display = 'none';
+    }
+
+    function updateSelectedTags() {
+        var container = document.getElementById('selectedUsers');
+        if (selectedUsers.length === 0) {
+            container.innerHTML = '<span style="font-size:0.78rem;color:#6B7280;padding:0.2rem 0;"><i class="fas fa-info-circle"></i> Aucun utilisateur sélectionné</span>';
+            return;
+        }
+        var html = '';
+        selectedUsers.forEach(user => {
+            html += '<span class="selected-user-tag"><i class="fas fa-user" style="font-size:0.6rem;"></i>' + user.name + '<button type="button" class="remove-btn" onclick="removeUser(' + user.id + ')"><i class="fas fa-times"></i></button></span>';
+        });
+        container.innerHTML = html;
+    }
+
+    function updateHiddenSelect() {
+        var select = document.getElementById('recipientsSelect');
+        select.innerHTML = '';
+        selectedUsers.forEach(user => {
+            var opt = document.createElement('option');
+            opt.value = user.id;
+            opt.selected = true;
+            select.appendChild(opt);
+        });
+    }
+
+    function removeUser(id) {
+        selectedUsers = selectedUsers.filter(u => u.id !== id);
+        updateSelectedTags();
+        updateHiddenSelect();
+    }
+
+    function clearSearch() {
+        document.getElementById('userSearch').value = '';
+        document.getElementById('searchResults').style.display = 'none';
+        document.getElementById('clearSearchBtn').style.display = 'none';
     }
 
     function updatePreview() {

@@ -1,5 +1,8 @@
 {% extends "core/base.html" %}
+{% load static %}
+
 {% block title %}Gestion des articles · Mémoire Écrite{% endblock %}
+
 {% block extra_head %}
 <style>
     /* ============================================================
@@ -302,6 +305,15 @@
     .btn-action.view:hover {
         background: #C7D2FE;
     }
+    .btn-action.delete {
+        background: #FEE2E2;
+        border-color: #EF4444;
+        color: #991B1B;
+    }
+    .btn-action.delete:hover {
+        background: #FECACA;
+        border-color: #DC2626;
+    }
     .btn-action i {
         font-size: 0.65rem;
     }
@@ -347,6 +359,74 @@
         padding: 0.4rem 0.9rem;
     }
 
+    /* --- Breadcrumb --- */
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.78rem;
+        color: #6B7280;
+        margin-bottom: 0.75rem;
+        flex-wrap: wrap;
+    }
+    .breadcrumb a {
+        color: #0F4C3A;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    .breadcrumb a:hover {
+        text-decoration: underline;
+    }
+    .breadcrumb .separator {
+        color: #D1D5DB;
+    }
+    .breadcrumb .current {
+        color: #1F2937;
+        font-weight: 500;
+    }
+
+    /* --- Navigation rapide --- */
+    .quick-nav {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+        padding: 0.5rem 0.75rem;
+        background: white;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+    }
+    .quick-nav a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.3rem 0.8rem;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        color: #6B7280;
+        text-decoration: none;
+        transition: all 0.2s;
+        border: 1px solid transparent;
+    }
+    .quick-nav a:hover {
+        background: #f3f4f6;
+        color: #1F2937;
+        border-color: #e5e7eb;
+    }
+    .quick-nav a i {
+        font-size: 0.75rem;
+    }
+    .quick-nav a.active {
+        background: #0F4C3A;
+        color: white;
+        border-color: #0F4C3A;
+    }
+    .quick-nav .separator {
+        color: #e5e7eb;
+        display: flex;
+        align-items: center;
+    }
+
     /* --- Responsive --- */
     @media (max-width: 768px) {
         .page-header {
@@ -379,10 +459,36 @@
             font-size: 0.65rem;
         }
     }
+
+    @media (max-width: 480px) {
+        .filter-bar select {
+            min-width: 80px;
+            font-size: 0.7rem;
+            padding: 0.25rem 0.5rem;
+        }
+        .article-title {
+            font-size: 0.78rem;
+        }
+        .article-meta {
+            font-size: 0.6rem;
+        }
+        .badge-status {
+            font-size: 0.6rem;
+            padding: 0.1rem 0.4rem;
+        }
+        .page-header h1 {
+            font-size: 1.1rem;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
+
+
+<!-- ============================================================
+   CONTENU PRINCIPAL
+   ============================================================ -->
 <div class="dash-layout">
     {% include "userprofile/include/sidebar-dash.html" %}
     <main class="main">
@@ -445,7 +551,7 @@
                 </div>
             </div>
             <div class="banner-actions">
-                <a href="{% url 'userprofile:admin_works_management' %}" class="btn-outline-gold">
+                <a href="/user/admin/works/" class="btn-outline-gold">
                     <i class="fas fa-list"></i> Voir tout
                 </a>
             </div>
@@ -574,6 +680,15 @@
                                                 <i class="fas fa-check"></i> Republier
                                             </button>
                                         </form>
+                                        <!-- Supprimer -->
+                                        <form method="post" style="display:inline;" onsubmit="return confirm('Supprimer définitivement cette œuvre rejetée ?');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="work_id" value="{{ work.id }}">
+                                            <input type="hidden" name="action" value="delete">
+                                            <button type="submit" class="btn-action delete" title="Supprimer">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
                                     {% endif %}
                                 </div>
                             </td>
@@ -591,32 +706,42 @@
             </div>
         </div>
 
-        <!-- ============================================================
-        PAGINATION
-        ============================================================ -->
-        {% if works.has_other_pages %}
-        <div class="pagination-wrap">
-            {% if works.has_previous %}
-            <a href="?page={{ works.previous_page_number }}&status={{ current_status }}&type={{ current_type }}" class="page-link">
-                <i class="fas fa-chevron-left"></i> Précédent
-            </a>
-            {% else %}
-            <span class="page-link disabled"><i class="fas fa-chevron-left"></i> Précédent</span>
-            {% endif %}
+<!-- ============================================================
+         PAGINATION
+         ============================================================ -->
+         {% if works.has_other_pages %}
+         <div class="pagination-wrap">
+             {% if works.has_previous %}
+             <a href="?page={{ works.previous_page_number }}&status={{ current_status }}&type={{ current_type }}" class="page-link">
+                 <i class="fas fa-chevron-left"></i> Précédent
+             </a>
+             {% else %}
+             <span class="page-link disabled"><i class="fas fa-chevron-left"></i> Précédent</span>
+             {% endif %}
 
-            <span class="page-info">{{ works.number }} / {{ works.paginator.num_pages }}</span>
+             <div class="flex items-center gap-1">
+                 {% for num in works.paginator.page_range %}
+                     {% if works.number == num %}
+                     <span class="w-9 h-9 rounded-lg text-sm font-medium bg-primary text-white shadow-sm border border-primary flex items-center justify-center">{{ num }}</span>
+                     {% else %}
+                     <a href="?page={{ num }}&status={{ current_status }}&type={{ current_type }}" class="w-9 h-9 rounded-lg text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground border border-border flex items-center justify-center">{{ num }}</a>
+                     {% endif %}
+                 {% endfor %}
+             </div>
 
-            {% if works.has_next %}
-            <a href="?page={{ works.next_page_number }}&status={{ current_status }}&type={{ current_type }}" class="page-link">
-                Suivant <i class="fas fa-chevron-right"></i>
-            </a>
-            {% else %}
-            <span class="page-link disabled">Suivant <i class="fas fa-chevron-right"></i></span>
-            {% endif %}
-        </div>
-        {% endif %}
+             {% if works.has_next %}
+             <a href="?page={{ works.next_page_number }}&status={{ current_status }}&type={{ current_type }}" class="page-link">
+                 Suivant <i class="fas fa-chevron-right"></i>
+             </a>
+             {% else %}
+             <span class="page-link disabled">Suivant <i class="fas fa-chevron-right"></i></span>
+             {% endif %}
+         </div>
+         {% endif %}
 
     </main>
 </div>
-{% endblock %}
-{% block footer %}{% endblock footer %}
+{% endblock content %}
+
+{# Le footer est maintenant géré par base.html, donc plus besoin de le bloquer #}
+{# On ne bloque plus footer pour qu'il s'affiche #}

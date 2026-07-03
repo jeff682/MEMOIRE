@@ -16,6 +16,12 @@
   display: grid; grid-template-columns: repeat(4, 1fr);
   gap: 1rem; margin-bottom: 1.5rem;
 }
+@media (max-width: 1024px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .stats-row { grid-template-columns: 1fr; }
+}
 .stat-card {
   background: var(--surface); border-radius: 14px;
   border: 1px solid var(--border); padding: 1.1rem 1.25rem;
@@ -39,11 +45,15 @@
   border-radius: 14px; padding: 1.1rem 1.25rem;
   margin-bottom: .75rem; transition: all .2s;
   display: flex; gap: 1rem; align-items: flex-start;
+  overflow: hidden;
 }
 .notif-item:hover {
   border-color: #C79A5B40;
   box-shadow: 0 4px 14px rgba(15,76,58,.04);
-  transform: translateX(3px);
+}
+@media (max-width: 640px) {
+  .notif-item { flex-wrap: wrap; padding: .85rem 1rem; gap: .65rem; }
+  .notif-action { margin-left: 0; width: 100%; }
 }
 .notif-item.unread {
   border-left: 3px solid var(--accent);
@@ -107,8 +117,8 @@
         <div class="stat-num">{{ notifications|length }}</div><div class="stat-lbl">Total</div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon gold"><i class="fas fa-clock"></i></div>
-        <div class="stat-num">{{ stats.pending_works|default:0 }}</div><div class="stat-lbl">En attente</div>
+        <div class="stat-icon gold"><i class="fas fa-envelope"></i></div>
+        <div class="stat-num">{{ stats.unread_count|default:0 }}</div><div class="stat-lbl">Non lues</div>
       </div>
       <div class="stat-card">
         <div class="stat-icon red"><i class="fas fa-times-circle"></i></div>
@@ -130,7 +140,7 @@
           <div class="notif-title">{{ notif.title|default:notif.message|truncatechars:80 }}</div>
           <div class="notif-message">{{ notif.message|truncatechars:120 }}</div>
           <span class="notif-time">
-            <i class="fas fa-clock"></i> {{ notif.time|timesince }} ago
+            <i class="fas fa-clock"></i> {{ notif.time|timesince }} il y a
           </span>
         </div>
         {% if notif.link %}

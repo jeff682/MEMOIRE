@@ -2,97 +2,1053 @@
 {% block title %}Historique des imports · Mémoire Écrite{% endblock %}
 {% block extra_head %}
 <style>
-.log-stat { display:flex;align-items:center;gap:.6rem;padding:.6rem .9rem;border-radius:10px;background:var(--bg);font-size:.82rem; }
-.log-stat .num { font-family:'Poppins';font-size:1.3rem;font-weight:700;color:var(--accent); }
-.type-badge { padding:.15rem .5rem;border-radius:12px;font-size:.68rem;font-weight:700;display:inline-flex;align-items:center;gap:.3rem; }
-.type-badge.csv { background:rgba(59,130,246,0.1);color:#2563EB; }
-.type-badge.api { background:rgba(16,185,129,0.1);color:#059669; }
+/* ============================================================
+   STYLES GÉNÉRAUX
+   ============================================================ */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.page-header h1 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #1F2937;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.page-header h1 i {
+  color: #0F4C3A;
+}
+.page-header .subtitle {
+  font-size: 0.78rem;
+  color: #6B7280;
+  margin-top: 0.15rem;
+}
+
+.btn-import {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 1rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: #0F4C3A;
+  color: white;
+  border: none;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+.btn-import:hover {
+  background: #0b3d2f;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(15, 76, 58, 0.2);
+}
+.btn-import i {
+  font-size: 0.8rem;
+}
+
+/* ============================================================
+   DIAGNOSTIC KPI
+   ============================================================ */
+.diag-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.diag-card {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #E5E7EB;
+  padding: 0.9rem 1rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+}
+.diag-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: transparent;
+  transition: background 0.3s ease;
+}
+.diag-card:hover {
+  border-color: #C79A5B;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  transform: translateY(-2px);
+}
+.diag-card:hover::after {
+  background: #C79A5B;
+}
+.diag-card .diag-val {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #1F2937;
+  line-height: 1.1;
+}
+.diag-card .diag-lbl {
+  font-size: 0.65rem;
+  color: #6B7280;
+  margin-top: 0.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+.diag-card .diag-icon {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.75rem;
+  font-size: 1.2rem;
+  opacity: 0.06;
+}
+
+/* Couleurs des cartes */
+.diag-card.total .diag-val { color: #1F2937; }
+.diag-card.success .diag-val { color: #059669; }
+.diag-card.imported .diag-val { color: #2563EB; }
+.diag-card.failed .diag-val { color: #DC2626; }
+.diag-card.csv .diag-val { color: #0F4C3A; }
+.diag-card.api .diag-val { color: #7C3AED; }
+.diag-card.d7 .diag-val { color: #C79A5B; }
+.diag-card.d30 .diag-val { color: #D97706; }
+
+/* ============================================================
+   ALERTES MODERNES
+   ============================================================ */
+.alert-modern {
+  padding: 0.8rem 1.2rem;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+.alert-modern .alert-icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+}
+.alert-modern .alert-content {
+  flex: 1;
+  min-width: 0;
+}
+.alert-modern .alert-title {
+  font-weight: 600;
+  margin-bottom: 0.15rem;
+}
+.alert-modern .alert-desc {
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+.alert-modern .alert-meta {
+  font-size: 0.7rem;
+  opacity: 0.7;
+  margin-top: 0.3rem;
+  font-style: italic;
+}
+.alert-modern .alert-action {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+/* Alertes - couleurs */
+.alert-error {
+  background: #FEF2F2;
+  border-color: #FECACA;
+  color: #991B1B;
+}
+.alert-error .alert-icon {
+  background: #FEE2E2;
+  color: #DC2626;
+}
+
+.alert-warning {
+  background: #FFFBEB;
+  border-color: #FDE68A;
+  color: #92400E;
+}
+.alert-warning .alert-icon {
+  background: #FEF3C7;
+  color: #D97706;
+}
+
+.alert-success {
+  background: #F0FDF4;
+  border-color: #BBF7D0;
+  color: #065F46;
+}
+.alert-success .alert-icon {
+  background: #D1FAE5;
+  color: #059669;
+}
+
+.alert-info {
+  background: #EFF6FF;
+  border-color: #BFDBFE;
+  color: #1E40AF;
+}
+.alert-info .alert-icon {
+  background: #DBEAFE;
+  color: #2563EB;
+}
+
+/* ============================================================
+   TABLEAU
+   ============================================================ */
+.table-card {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #E5E7EB;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  overflow: hidden;
+}
+.table-card-header {
+  padding: 0.9rem 1.2rem;
+  border-bottom: 1px solid #F3F4F6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  background: #FAFBFC;
+}
+.table-card-header .title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1F2937;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.table-card-header .title i {
+  color: #0F4C3A;
+}
+.table-card-header .filters {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 0.25rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  border: 1px solid #E5E7EB;
+  background: white;
+  color: #6B7280;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+.filter-btn:hover {
+  border-color: #0F4C3A;
+  color: #0F4C3A;
+  background: #F8FAF9;
+}
+.filter-btn.active {
+  background: #0F4C3A;
+  color: white;
+  border-color: #0F4C3A;
+}
+.filter-btn.api { border-color: #7C3AED40; color: #7C3AED; }
+.filter-btn.api:hover { background: #F5F3FF; border-color: #7C3AED; }
+.filter-btn.csv { border-color: #0F4C3A40; color: #0F4C3A; }
+.filter-btn.csv:hover { background: #F0F7F4; border-color: #0F4C3A; }
+
+.table-wrap {
+  overflow-x: auto;
+  padding: 0 0.1rem;
+}
+.table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+.table-wrap thead {
+  background: #F9FAFB;
+  border-bottom: 2px solid #F3F4F6;
+}
+.table-wrap thead th {
+  text-align: left;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6B7280;
+  white-space: nowrap;
+}
+.table-wrap tbody tr {
+  border-bottom: 1px solid #F3F4F6;
+  transition: background 0.2s ease;
+}
+.table-wrap tbody tr:hover {
+  background: #FAFBFC;
+}
+.table-wrap tbody td {
+  padding: 0.6rem 0.8rem;
+  vertical-align: middle;
+  color: #374151;
+}
+
+/* Badges de type */
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+.type-badge.csv {
+  background: #E8F0ED;
+  color: #0F4C3A;
+}
+.type-badge.api {
+  background: #EDE9FE;
+  color: #7C3AED;
+}
+
+/* Badges de statut */
+.badge-status-import {
+  padding: 0.15rem 0.7rem;
+  border-radius: 12px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.badge-status-import .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.badge-status-import.success {
+  background: #D1FAE5;
+  color: #065F46;
+}
+.badge-status-import.success .dot { background: #10B981; }
+.badge-status-import.error {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+.badge-status-import.error .dot { background: #EF4444; }
+.badge-status-import.partial {
+  background: #FEF3C7;
+  color: #92400E;
+}
+.badge-status-import.partial .dot { background: #F59E0B; }
+.badge-status-import.processing {
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+.badge-status-import.processing .dot {
+  background: #3B82F6;
+  animation: pulse-dot 1s infinite;
+}
+.badge-status-import.pending {
+  background: #F3F4F6;
+  color: #4B5563;
+}
+.badge-status-import.pending .dot { background: #6B7280; }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(0.6); }
+}
+
+/* Nom du fichier */
+.file-name {
+  font-weight: 500;
+  color: #1F2937;
+  max-width: 180px;
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-name i {
+  color: #6B7280;
+  margin-right: 0.3rem;
+}
+
+/* Lien détail */
+.detail-link {
+  color: #0F4C3A;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+.detail-link:hover {
+  color: #C79A5B;
+  text-decoration: underline;
+}
+
+/* Bouton détails erreurs */
+.btn-errors {
+  font-size: 0.65rem;
+  color: #2563EB;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.1rem 0.4rem;
+  text-decoration: underline;
+  transition: color 0.2s;
+}
+.btn-errors:hover {
+  color: #1D4ED8;
+}
+
+/* Ligne d'erreur dans le tableau */
+.error-row td {
+  padding: 0.3rem 0.8rem 0.3rem 2.5rem;
+  background: #FEF2F2;
+  border-bottom: 1px solid #FECACA;
+}
+.error-row .error-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  color: #991B1B;
+}
+.error-row .error-cell i {
+  margin-top: 0.15rem;
+  color: #DC2626;
+}
+
+/* Pagination */
+.pagination-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-top: 1px solid #F3F4F6;
+}
+.page-link {
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid #E5E7EB;
+  background: white;
+  color: #6B7280;
+  font-size: 0.75rem;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.page-link:hover {
+  border-color: #0F4C3A;
+  color: #0F4C3A;
+  background: #F8FAF9;
+}
+.page-link.active {
+  background: #0F4C3A;
+  color: white;
+  border-color: #0F4C3A;
+}
+.page-link.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.page-info {
+  font-size: 0.75rem;
+  color: #6B7280;
+  padding: 0 0.25rem;
+}
+
+/* État vide */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: #6B7280;
+}
+.empty-state i {
+  font-size: 2.5rem;
+  color: #C79A5B;
+  display: block;
+  margin-bottom: 0.75rem;
+  opacity: 0.4;
+}
+.empty-state .empty-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #374151;
+}
+.empty-state .empty-subtitle {
+  font-size: 0.8rem;
+  color: #6B7280;
+  margin-top: 0.15rem;
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: fadeIn 0.25s ease;
+}
+.modal-overlay.active {
+  display: flex;
+}
+.modal-box {
+  background: white;
+  border-radius: 16px;
+  max-width: 700px;
+  width: 100%;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  animation: slideUp 0.3s ease;
+}
+.modal-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #E5E7EB;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-header .modal-title {
+  font-weight: 600;
+  color: #1F2937;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.modal-header .modal-title i {
+  color: #DC2626;
+}
+.modal-close {
+  background: none;
+  border: none;
+  color: #6B7280;
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 0.2rem 0.4rem;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+.modal-close:hover {
+  background: #F3F4F6;
+  color: #1F2937;
+}
+.modal-body {
+  flex: 1;
+  overflow: auto;
+  padding: 1rem 1.25rem;
+}
+.modal-body .error-item {
+  border: 1px solid #FECACA;
+  background: #FEF2F2;
+  border-radius: 10px;
+  padding: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+.modal-body .error-item:last-child {
+  margin-bottom: 0;
+}
+.modal-body .error-item .error-msg {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #991B1B;
+  margin-bottom: 0.3rem;
+}
+.modal-body .error-item .error-data {
+  background: white;
+  border-radius: 6px;
+  padding: 0.5rem;
+  font-size: 0.7rem;
+  color: #4B5563;
+  overflow-x: auto;
+  font-family: monospace;
+  white-space: pre-wrap;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1024px) {
+  .diag-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .table-card-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .table-card-header .filters {
+    justify-content: flex-start;
+  }
+  .diag-grid {
+    gap: 0.5rem;
+  }
+  .diag-card {
+    padding: 0.7rem 0.8rem;
+  }
+  .diag-card .diag-val {
+    font-size: 1.2rem;
+  }
+  .table-wrap table {
+    font-size: 0.72rem;
+  }
+  .table-wrap thead th,
+  .table-wrap tbody td {
+    padding: 0.4rem 0.5rem;
+  }
+  .file-name {
+    max-width: 100px;
+  }
+}
+@media (max-width: 480px) {
+  .diag-grid {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+  .diag-card {
+    padding: 0.6rem 0.7rem;
+  }
+  .diag-card .diag-val {
+    font-size: 1rem;
+  }
+  .modal-box {
+    margin: 0.5rem;
+  }
+  .table-wrap table {
+    font-size: 0.65rem;
+  }
+  .file-name {
+    max-width: 60px;
+  }
+}
 </style>
 {% endblock %}
+
 {% block content %}
 <div class="dash-layout">
   {% include "userprofile/include/sidebar-dash.html" %}
   <main class="main">
+
+    <!-- ============================================================
+    EN-TÊTE
+    ============================================================ -->
     <div class="page-header">
       <div>
-        <h1>📋 Historique des imports</h1>
-        <p style="color:var(--muted);font-size:.82rem;">Journal de tous les imports CSV et API</p>
+        <h1>
+          <i class="fas fa-history"></i> Historique des imports
+        </h1>
+        <div class="subtitle">Diagnostic complet des imports CSV et API</div>
       </div>
-      <div style="display:flex;gap:.75rem;">
-        <a href="{% url 'userprofile:admin_import_csv' %}" class="btn btn-accept" style="display:inline-flex;align-items:center;gap:.4rem;font-size:.8rem;">
-          <i class="fas fa-file-import"></i> Nouvel import CSV
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <a href="{% url 'userprofile:admin_import_logs' %}" class="filter-btn active" title="Afficher tous les imports">
+          <i class="fas fa-list"></i> Tous
+        </a>
+        <a href="{% url 'userprofile:admin_import_csv' %}" class="btn-import">
+          <i class="fas fa-file-import"></i> Nouvel import
         </a>
       </div>
     </div>
 
-    <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 1.25rem;">
-      <div class="kpi-card">
-        <div class="kpi-icon green"><i class="fas fa-check-double"></i></div>
-        <div><div class="kpi-value">{{ logs.paginator.count }}</div><div class="kpi-label">Total imports</div></div>
+    <!-- ============================================================
+    DIAGNOSTIC KPI
+    ============================================================ -->
+    {% if diag %}
+    <div class="diag-grid">
+      <div class="diag-card total">
+        <span class="diag-icon"><i class="fas fa-database"></i></span>
+        <div class="diag-val">{{ diag.total }}</div>
+        <div class="diag-lbl">Total imports</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-icon blue"><i class="fas fa-file-csv"></i></div>
-        <div><div class="kpi-value">{{ logs.paginator.count }}</div><div class="kpi-label">Fichiers traités</div></div>
+      <div class="diag-card success">
+        <span class="diag-icon"><i class="fas fa-check-circle"></i></span>
+        <div class="diag-val">{{ diag.success_rate }}%</div>
+        <div class="diag-lbl">Taux de succès</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-icon gold"><i class="fas fa-clock"></i></div>
-        <div><div class="kpi-value">{{ logs.paginator.num_pages }}</div><div class="kpi-label">Pages</div></div>
+      <div class="diag-card imported">
+        <span class="diag-icon"><i class="fas fa-arrow-down"></i></span>
+        <div class="diag-val">{{ diag.total_records_imported }}</div>
+        <div class="diag-lbl">Enregistrements importés</div>
+      </div>
+      <div class="diag-card failed">
+        <span class="diag-icon"><i class="fas fa-times-circle"></i></span>
+        <div class="diag-val">{{ diag.total_records_failed }}</div>
+        <div class="diag-lbl">Enregistrements échoués</div>
+      </div>
+      <div class="diag-card csv">
+        <span class="diag-icon"><i class="fas fa-file-csv"></i></span>
+        <div class="diag-val">{{ diag.csv_count }}</div>
+        <div class="diag-lbl">Imports CSV</div>
+      </div>
+      <div class="diag-card api">
+        <span class="diag-icon"><i class="fas fa-plug"></i></span>
+        <div class="diag-val">{{ diag.api_count }}</div>
+        <div class="diag-lbl">Imports API</div>
+      </div>
+      <div class="diag-card d7">
+        <span class="diag-icon"><i class="fas fa-calendar-week"></i></span>
+        <div class="diag-val">{{ diag.last_7d_count }}</div>
+        <div class="diag-lbl">Derniers 7 jours</div>
+      </div>
+      <div class="diag-card d30">
+        <span class="diag-icon"><i class="fas fa-calendar-alt"></i></span>
+        <div class="diag-val">{{ diag.last_30d_count }}</div>
+        <div class="diag-lbl">Derniers 30 jours</div>
       </div>
     </div>
 
-    <div class="card">
+    <!-- ============================================================
+    ALERTES MODERNES
+    ============================================================ -->
+    {% if diag.last_error %}
+    <div class="alert-modern alert-error">
+      <div class="alert-icon"><i class="fas fa-exclamation-triangle"></i></div>
+      <div class="alert-content">
+        <div class="alert-title">❌ Dernière erreur</div>
+        <div class="alert-desc">{{ diag.last_error.short_msg }}</div>
+        {% if diag.last_error.file_name %}
+        <div class="alert-meta">
+          Fichier : {{ diag.last_error.file_name }} —
+          Par {{ diag.last_error.performed_by.username }} —
+          {{ diag.last_error.created_at|date:"d/m/Y H:i" }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if diag.last_partial %}
+    <div class="alert-modern alert-warning">
+      <div class="alert-icon"><i class="fas fa-exclamation-triangle"></i></div>
+      <div class="alert-content">
+        <div class="alert-title">⚠️ Dernier import partiel</div>
+        <div class="alert-desc">
+          {{ diag.last_partial.records_imported }} importés /
+          {{ diag.last_partial.records_failed }} échecs
+        </div>
+        <div class="alert-meta">
+          Par {{ diag.last_partial.performed_by.username }} —
+          {{ diag.last_partial.created_at|date:"d/m/Y H:i" }}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if diag.error_count == 0 and diag.partial_count == 0 and diag.total > 0 %}
+    <div class="alert-modern alert-success">
+      <div class="alert-icon"><i class="fas fa-check-circle"></i></div>
+      <div class="alert-content">
+        <div class="alert-title">✅ Aucun problème détecté</div>
+        <div class="alert-desc">Tous les imports ont réussi.</div>
+      </div>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    <!-- ============================================================
+    TABLEAU
+    ============================================================ -->
+    <div class="table-card">
+      <div class="table-card-header">
+        <div class="title">
+          <i class="fas fa-table"></i> Journal des imports
+          <span style="font-size:0.7rem;font-weight:400;color:#6B7280;margin-left:0.3rem;">
+            ({{ logs.paginator.count|default:0 }})
+          </span>
+        </div>
+        <div class="filters">
+          <a href="?type=api" class="filter-btn api">
+            <i class="fas fa-plug"></i> API ({{ diag.api_count }})
+          </a>
+          <a href="?type=csv" class="filter-btn csv">
+            <i class="fas fa-file-csv"></i> CSV ({{ diag.csv_count }})
+          </a>
+          <a href="{% url 'userprofile:admin_import_logs' %}" class="filter-btn active">
+            <i class="fas fa-list"></i> Tous
+          </a>
+        </div>
+      </div>
+
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Type</th>
-              <th>Effectué par</th>
-              <th>Fichier</th>
-              <th>Importés</th>
-              <th>Erreurs</th>
-              <th>Statut</th>
-              <th>Date</th>
+              <th style="width:6%;">#</th>
+              <th style="width:10%;">Type</th>
+              <th style="width:14%;">Utilisateur</th>
+              <th style="width:22%;">Fichier</th>
+              <th style="width:8%;">Taille</th>
+              <th style="width:12%;">Lignes</th>
+              <th style="width:10%;">Erreurs</th>
+              <th style="width:10%;">Statut</th>
+              <th style="width:8%;">Date</th>
             </tr>
           </thead>
           <tbody>
-            {% for log in logs %}
-            <tr>
-              <td>
-                {% if log.import_type == 'csv' %}
-                <span class="type-badge csv"><i class="fas fa-file-csv"></i> CSV</span>
-                {% else %}
-                <span class="type-badge api"><i class="fas fa-plug"></i> API</span>
-                {% endif %}
-              </td>
-              <td style="font-size:.82rem;">{{ log.performed_by.get_full_name|default:log.performed_by.username }}</td>
-              <td style="font-size:.78rem;color:var(--muted);">{{ log.file_name|truncatechars:25|default:"—" }}</td>
-              <td><strong style="color:#059669;">{{ log.records_imported }}</strong></td>
-              <td><strong style="color:{% if log.records_failed > 0 %}var(--danger){% else %}var(--muted){% endif %};">{{ log.records_failed }}</strong></td>
-              <td>
-                {% if log.status == 'success' %}
-                <span class="badge-soft published">Succès</span>
-                {% elif log.status == 'error' %}
-                <span class="badge-soft rejected">Erreur</span>
-                {% else %}
-                <span class="badge-soft draft" style="background:#FEF3C7;color:#92400E;">Partiel</span>
-                {% endif %}
-              </td>
-              <td style="font-size:.78rem;color:var(--muted);">{{ log.created_at|date:"d/m/Y H:i" }}</td>
-            </tr>
-            {% if log.error_message %}
-            <tr><td colspan="7" style="padding:.35rem .75rem .35rem 2.5rem;font-size:.72rem;color:var(--danger);background:#FEF2F2;">{{ log.error_message|truncatechars:100 }}</td></tr>
+            {% if logs %}
+              {% for log in logs %}
+              <tr>
+                <td>
+                  <a href="{% url 'userprofile:admin_import_log_detail' log.id %}" class="detail-link">
+                    #{{ log.id }}
+                  </a>
+                </td>
+                <td>
+                  {% if log.import_type == 'csv' %}
+                  <span class="type-badge csv"><i class="fas fa-file-csv"></i> CSV</span>
+                  {% else %}
+                  <span class="type-badge api"><i class="fas fa-plug"></i> API</span>
+                  {% endif %}
+                </td>
+                <td style="font-weight:500;color:#374151;">
+                  {{ log.performed_by.get_full_name|default:log.performed_by.username }}
+                </td>
+                <td>
+                  <span class="file-name" title="{{ log.file_name|default:'—' }}">
+                    <i class="fas fa-file"></i>
+                    {{ log.file_name|truncatechars:30|default:"—" }}
+                  </span>
+                </td>
+                <td style="color:#6B7280;font-size:0.75rem;">
+                  {% if log.file_size %}{{ log.file_size|filesizeformat }}{% else %}—{% endif %}
+                </td>
+                <td style="text-align:center;">
+                  <span style="color:#6B7280;font-size:0.75rem;">{{ log.total_rows }}</span>
+                  <span style="color:#9CA3AF;margin:0 0.2rem;">/</span>
+                  <strong style="color:#059669;">{{ log.imported_rows }}</strong>
+                </td>
+                <td style="text-align:center;">
+                  <strong style="color:{% if log.error_rows > 0 %}#DC2626{% else %}#6B7280{% endif %};">
+                    {{ log.error_rows }}
+                  </strong>
+                  {% if log.error_rows > 0 %}
+                  <button onclick="viewErrors({{ log.id }})" class="btn-errors">
+                    Détails
+                  </button>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if log.status == 'success' %}
+                  <span class="badge-status-import success">
+                    <span class="dot"></span> Succès
+                  </span>
+                  {% elif log.status == 'error' %}
+                  <span class="badge-status-import error">
+                    <span class="dot"></span> Échec
+                  </span>
+                  {% elif log.status == 'partial' %}
+                  <span class="badge-status-import partial">
+                    <span class="dot"></span> Partiel
+                  </span>
+                  {% elif log.status == 'processing' %}
+                  <span class="badge-status-import processing">
+                    <span class="dot"></span> En cours
+                  </span>
+                  {% else %}
+                  <span class="badge-status-import pending">
+                    <span class="dot"></span> En attente
+                  </span>
+                  {% endif %}
+                </td>
+                <td style="font-size:0.72rem;color:#6B7280;">
+                  {{ log.created_at|date:"d/m/Y H:i" }}
+                </td>
+              </tr>
+              {% if log.error_message %}
+              <tr class="error-row">
+                <td colspan="9">
+                  <div class="error-cell">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                      <div style="font-weight:600;margin-bottom:0.15rem;">Erreur lors de l'import</div>
+                      <div style="color:#6B7280;line-height:1.5;">{{ log.error_message|truncatechars:220 }}</div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              {% endif %}
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="9">
+                  <div class="empty-state">
+                    <i class="fas fa-clipboard-list"></i>
+                    <div class="empty-title">Aucun import enregistré</div>
+                    <div class="empty-subtitle">Les imports apparaîtront ici une fois effectués.</div>
+                  </div>
+                </td>
+              </tr>
             {% endif %}
-            {% empty %}
-            <tr><td colspan="7" style="text-align:center;padding:2.5rem;color:var(--muted);">
-              <i class="fas fa-clipboard-list" style="font-size:2rem;color:var(--gold);display:block;margin-bottom:.5rem;"></i>
-              Aucun import enregistré.
-            </td></tr>
-            {% endfor %}
           </tbody>
         </table>
       </div>
+
+      <!-- Pagination -->
+      {% if logs.has_other_pages %}
+      <div class="pagination-wrap">
+        {% if logs.has_previous %}
+        <a href="?page={{ logs.previous_page_number }}&type={{ current_type }}" class="page-link">
+          <i class="fas fa-chevron-left"></i>
+        </a>
+        {% else %}
+        <span class="page-link disabled"><i class="fas fa-chevron-left"></i></span>
+        {% endif %}
+
+        <span class="page-info">{{ logs.number }} / {{ logs.paginator.num_pages }}</span>
+
+        {% if logs.has_next %}
+        <a href="?page={{ logs.next_page_number }}&type={{ current_type }}" class="page-link">
+          <i class="fas fa-chevron-right"></i>
+        </a>
+        {% else %}
+        <span class="page-link disabled"><i class="fas fa-chevron-right"></i></span>
+        {% endif %}
+      </div>
+      {% endif %}
     </div>
+
   </main>
 </div>
+
+<!-- ============================================================
+MODAL ERREURS
+============================================================ -->
+<div id="errorModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">
+        <i class="fas fa-exclamation-triangle"></i>
+        Détails des erreurs
+      </div>
+      <button onclick="closeModal()" class="modal-close">✕</button>
+    </div>
+    <div class="modal-body" id="errorModalContent">
+      <div style="text-align:center;padding:2rem;color:#6B7280;">
+        <i class="fas fa-spinner fa-spin" style="font-size:1.5rem;color:#C79A5B;"></i>
+        <p style="margin-top:0.5rem;font-size:0.85rem;">Chargement...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+JAVASCRIPT
+============================================================ -->
+<script>
+function viewErrors(logId) {
+  var modal = document.getElementById('errorModal');
+  var content = document.getElementById('errorModalContent');
+
+  content.innerHTML = `
+    <div style="text-align:center;padding:2rem;color:#6B7280;">
+      <i class="fas fa-spinner fa-spin" style="font-size:1.5rem;color:#C79A5B;"></i>
+      <p style="margin-top:0.5rem;font-size:0.85rem;">Chargement des erreurs...</p>
+    </div>
+  `;
+  modal.classList.add('active');
+
+  fetch('{% url "userprofile:admin_import_logs" %}?log_id=' + logId + '&format=errors')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (!data.errors || data.errors.length === 0) {
+        content.innerHTML = `
+          <div style="text-align:center;padding:2rem;color:#6B7280;">
+            <i class="fas fa-check-circle" style="font-size:2rem;color:#10B981;"></i>
+            <p style="margin-top:0.5rem;">Aucune erreur détaillée disponible.</p>
+          </div>
+        `;
+        return;
+      }
+
+      var html = '<div style="display:flex;flex-direction:column;gap:0.6rem;">';
+      data.errors.forEach(function(err) {
+        html += `
+          <div class="error-item">
+            <div class="error-msg">Ligne ${err.row} : ${err.error}</div>
+        `;
+        if (err.data) {
+          html += `
+            <div class="error-data">${JSON.stringify(err.data, null, 2)}</div>
+          `;
+        }
+        html += '</div>';
+      });
+      html += '</div>';
+      content.innerHTML = html;
+    })
+    .catch(function() {
+      content.innerHTML = `
+        <div style="text-align:center;padding:2rem;color:#DC2626;">
+          <i class="fas fa-exclamation-circle"></i>
+          <p>Erreur lors du chargement des détails.</p>
+        </div>
+      `;
+    });
+}
+
+function closeModal() {
+  document.getElementById('errorModal').classList.remove('active');
+}
+
+// Fermer la modal en cliquant en dehors
+document.getElementById('errorModal').addEventListener('click', function(e) {
+  if (e.target === this) {
+    closeModal();
+  }
+});
+
+// Fermer la modal avec la touche Échap
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    closeModal();
+  }
+});
+</script>
+
 {% endblock %}
-{% block footer %}{% endblock footer %}

@@ -1,0 +1,43 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}API Documentation{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-12">
+  <h1 class="text-3xl font-bold text-gray-900 mb-4">API REST — Documentation</h1>
+  <p class="text-gray-600 mb-8">Endpoints JWT disponibles pour intégration externe.</p>
+
+  <div class="bg-white rounded-lg shadow border border-gray-200 p-6 mb-6">
+    <h2 class="text-xl font-semibold mb-4">Authentification JWT</h2>
+    <ul class="list-disc list-inside space-y-2 text-sm">
+      <li><code>POST /api/token/</code> — Obtenir un access + refresh token (username / password)</li>
+      <li><code>POST /api/token/refresh/</code> — Rafraîchir l'access token</li>
+      <li><code>POST /api/token/verify/</code> — Vérifier un token</li>
+    </ul>
+  </div>
+
+  <div class="bg-white rounded-lg shadow border border-gray-200 p-6 mb-6">
+    <h2 class="text-xl font-semibold mb-4">Articles (CRUD + filtres)</h2>
+    <ul class="list-disc list-inside space-y-2 text-sm">
+      <li><code>GET /catalogue/api/articles/</code> — Liste paginée</li>
+      <li><code>GET /catalogue/api/articles/{slug}/</code> — Détail</li>
+      <li><code>POST /catalogue/api/articles/</code> — Créer (contributeur+)</li>
+      <li><code>PUT/PATCH /catalogue/api/articles/{slug}/</code> — Modifier</li>
+      <li><code>DELETE /catalogue/api/articles/{slug}/</code> — Supprimer</li>
+      <li><code>GET /catalogue/api/articles/pending/</code> — Articles en attente</li>
+      <li><code>POST /catalogue/api/articles/{slug}/follow/</code> — Suivre/dé suivre</li>
+      <li><code>GET /catalogue/api/suggestions/?q=###</code> — Suggestions (≥3 caractères)</li>
+    </ul>
+    <p class="text-gray-500 text-xs mt-3">Filtres : <code>discipline</code>, <code>year</code>, <code>year_from</code>, <code>year_to</code>, <code>author</code>, <code>status</code>, <code>work_type</code>, <code>search</code>, <code>institution</code>, <code>ordering</code></p>
+  </div>
+
+  <div class="bg-white rounded-lg shadow border border-gray-200 p-6">
+    <h2 class="text-xl font-semibold mb-4">Catégories</h2>
+    <ul class="list-disc list-inside space-y-2 text-sm">
+      <li><code>GET /catalogue/api/categories/</code> — Liste des domaines</li>
+      <li><code>GET /catalogue/api/categories/{slug}/</code> — Détail</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

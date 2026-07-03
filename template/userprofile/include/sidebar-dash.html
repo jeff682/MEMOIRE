@@ -41,15 +41,8 @@ SIDEBAR DASHBOARD (pour admin et contributeur)
             <a href="{% url 'userprofile:admin_works_management' %}" class="nav-card">
                 <i class="fas fa-book-open"></i> Œuvres
             </a>
-            <a href="{% url 'userprofile:admin_reviews_moderation' %}" class="nav-card">
-                <i class="fas fa-star"></i> Critiques
-            </a>
             <a href="{% url 'userprofile:admin_comments_moderation' %}" class="nav-card">
                 <i class="fas fa-comment"></i> Commentaires
-            </a>
-            <a href="{% url 'userprofile:admin_reports' %}" class="nav-card">
-                <i class="fas fa-flag"></i> Signalements
-                {% if stats.pending_reports|default:0 > 0 %}<span class="badge-dot"></span>{% endif %}
             </a>
             <a href="{% url 'userprofile:admin_external_submissions' %}" class="nav-card">
                 <i class="fas fa-inbox"></i> Soumissions externes
@@ -65,9 +58,13 @@ SIDEBAR DASHBOARD (pour admin et contributeur)
             <a href="{% url 'userprofile:admin_import_logs' %}" class="nav-card">
                 <i class="fas fa-history"></i> Logs d'import
             </a>
+
+            <!--
             <a href="{% url 'userprofile:admin_api_keys' %}" class="nav-card">
                 <i class="fas fa-key"></i> Clés API
             </a>
+            -->
+            
             <a href="{% url 'userprofile:admin_send_notification' %}" class="nav-card">
                 <i class="fas fa-paper-plane"></i> Envoyer notification
             </a>
@@ -104,9 +101,7 @@ SIDEBAR DASHBOARD (pour admin et contributeur)
         <div class="nav-divider"></div>
         <div class="nav-section-title">Mes contenus</div>
         <div class="nav-grid">
-            <a href="{% url 'userprofile:my_reviews' %}" class="nav-card">
-                <i class="fas fa-star"></i> Mes critiques
-            </a>
+            
             <a href="{% url 'userprofile:my_comments' %}" class="nav-card">
                 <i class="fas fa-comment"></i> Mes commentaires
             </a>
@@ -120,6 +115,9 @@ SIDEBAR DASHBOARD (pour admin et contributeur)
         <div class="nav-grid">
             <a href="{% url 'catalogue:submit' %}" class="nav-card">
                 <i class="fas fa-upload"></i> Soumettre un article
+            </a>
+            <a href="{% url 'userprofile:submit_external_work' %}" class="nav-card">
+                <i class="fas fa-inbox"></i> Proposition externe
             </a>
             <a href="{% url 'userprofile:notifications' %}" class="nav-card">
                 <i class="fas fa-bell"></i> Notifications

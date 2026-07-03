@@ -5,10 +5,6 @@
 
 {% block extra_head %}
 <style>
-    /* ============================================================
-       STYLES SPÉCIFIQUES À LA MODÉRATION DES COMMENTAIRES
-       ============================================================ */
-
     .page-header {
         display: flex;
         align-items: center;
@@ -26,25 +22,21 @@
         align-items: center;
         gap: 0.5rem;
     }
-    .page-header h1 i {
-        color: #2563EB;
-    }
+    .page-header h1 i { color: #2563EB; }
     .page-header .subtitle {
         color: #6B7280;
         font-size: 0.82rem;
         margin-top: 0.1rem;
     }
-    .page-header .subtitle strong {
-        color: #1F2937;
-    }
+    .page-header .subtitle strong { color: #1F2937; }
 
-    /* --- Carte --- */
     .card-moderation {
         background: white;
         border-radius: 14px;
         border: 1px solid #e5e7eb;
         overflow: hidden;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        margin-bottom: 1.5rem;
     }
     .card-moderation .card-header {
         padding: 0.8rem 1.2rem;
@@ -60,9 +52,7 @@
         font-size: 0.8rem;
         color: #6B7280;
     }
-    .card-moderation .card-header .count strong {
-        color: #1F2937;
-    }
+    .card-moderation .card-header .count strong { color: #1F2937; }
     .card-moderation .card-header .badge-pending {
         font-size: 0.65rem;
         font-weight: 700;
@@ -82,13 +72,11 @@
         display: inline-block;
         animation: pulse-dot 1.5s ease-in-out infinite;
     }
-
     @keyframes pulse-dot {
         0%, 100% { opacity: 1; transform: scale(1); }
         50% { opacity: 0.5; transform: scale(0.8); }
     }
 
-    /* --- Tableau --- */
     .table-wrap {
         overflow-x: auto;
         padding: 0 0.2rem;
@@ -116,15 +104,12 @@
         border-bottom: 1px solid #f3f4f6;
         transition: background 0.15s;
     }
-    .table-wrap tbody tr:hover {
-        background: #fafafa;
-    }
+    .table-wrap tbody tr:hover { background: #fafafa; }
     .table-wrap tbody td {
         padding: 0.7rem 0.8rem;
         vertical-align: middle;
     }
 
-    /* --- Avatar --- */
     .avatar-sm {
         width: 32px;
         height: 32px;
@@ -157,14 +142,11 @@
         text-transform: uppercase;
         letter-spacing: 0.04em;
     }
-
-    /* --- Article --- */
     .article-link {
         font-size: 0.82rem;
         font-weight: 500;
         color: #0F4C3A;
         text-decoration: none;
-        transition: color 0.2s;
     }
     .article-link:hover {
         color: #C79A5B;
@@ -176,8 +158,6 @@
         display: block;
         margin-top: 0.1rem;
     }
-
-    /* --- Commentaire --- */
     .comment-content {
         max-width: 320px;
         font-size: 0.82rem;
@@ -193,8 +173,6 @@
         font-size: 0.7rem;
         margin-right: 0.2rem;
     }
-
-    /* --- Date --- */
     .date-info {
         font-size: 0.75rem;
         color: #6B7280;
@@ -205,8 +183,35 @@
         color: #9CA3AF;
         display: block;
     }
-
-    /* --- Actions --- */
+    .rating-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.2rem 0.7rem;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        background: #FEF3C7;
+        color: #92400E;
+    }
+    .rating-badge .stars { color: #F59E0B; }
+    .type-badge {
+        font-size: 0.65rem;
+        font-weight: 700;
+        padding: 0.15rem 0.6rem;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+    .type-badge.comment {
+        background: rgba(37, 99, 235, 0.1);
+        color: #2563EB;
+    }
+    .type-badge.review {
+        background: rgba(199, 154, 91, 0.1);
+        color: #C79A5B;
+    }
     .actions-group {
         display: flex;
         gap: 0.3rem;
@@ -225,9 +230,7 @@
         transition: all 0.2s;
         text-decoration: none;
     }
-    .btn-action i {
-        font-size: 0.65rem;
-    }
+    .btn-action i { font-size: 0.65rem; }
     .btn-action.approve {
         background: #D1FAE5;
         color: #065F46;
@@ -254,8 +257,6 @@
         background: #C7D2FE;
         transform: translateY(-1px);
     }
-
-    /* --- État vide --- */
     .empty-state {
         text-align: center;
         padding: 3rem 1rem;
@@ -265,9 +266,7 @@
         color: #D1D5DB;
         margin-bottom: 1rem;
     }
-    .empty-state .icon .check {
-        color: #10B981;
-    }
+    .empty-state .icon .check { color: #10B981; }
     .empty-state h3 {
         font-size: 1.1rem;
         font-weight: 600;
@@ -278,8 +277,6 @@
         color: #6B7280;
         font-size: 0.85rem;
     }
-
-    /* --- Filtres rapides --- */
     .filter-pills {
         display: flex;
         gap: 0.3rem;
@@ -305,8 +302,6 @@
         color: white;
         border-color: #0F4C3A;
     }
-
-    /* --- Pied de tableau --- */
     .table-footer {
         padding: 0.6rem 1.2rem;
         border-top: 1px solid #e5e7eb;
@@ -321,21 +316,6 @@
         font-size: 0.75rem;
         color: #6B7280;
     }
-    .table-footer .legend {
-        display: flex;
-        gap: 1rem;
-        font-size: 0.7rem;
-        color: #6B7280;
-    }
-    .table-footer .legend span {
-        display: flex;
-        align-items: center;
-        gap: 0.3rem;
-    }
-    .table-footer .legend i.check { color: #10B981; }
-    .table-footer .legend i.times { color: #EF4444; }
-
-    /* --- Stats rapides --- */
     .stats-quick {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
@@ -371,89 +351,45 @@
         letter-spacing: 0.04em;
         margin-top: 0.15rem;
     }
-
-    /* --- Responsive --- */
     @media (max-width: 768px) {
-        .table-wrap table {
-            font-size: 0.75rem;
-        }
-        .table-wrap thead th,
-        .table-wrap tbody td {
-            padding: 0.4rem 0.5rem;
-        }
-        .comment-content {
-            max-width: 120px;
-        }
-        .page-header {
-            flex-direction: column;
-            align-items: stretch;
-        }
-        .actions-group {
-            flex-direction: column;
-            gap: 0.2rem;
-        }
-        .btn-action {
-            justify-content: center;
-            padding: 0.2rem 0.5rem;
-            font-size: 0.65rem;
-        }
-        .author-info .role-badge {
-            display: none;
-        }
-        .filter-pills {
-            flex-wrap: wrap;
-        }
-        .stats-quick {
-            grid-template-columns: repeat(2, 1fr);
-        }
-        .table-footer {
-            flex-direction: column;
-            text-align: center;
-        }
-        .table-footer .legend {
-            flex-wrap: wrap;
-            justify-content: center;
-        }
+        .table-wrap table { font-size: 0.75rem; }
+        .table-wrap thead th, .table-wrap tbody td { padding: 0.4rem 0.5rem; }
+        .comment-content { max-width: 120px; }
+        .page-header { flex-direction: column; align-items: stretch; }
+        .actions-group { flex-direction: column; gap: 0.2rem; }
+        .btn-action { justify-content: center; padding: 0.2rem 0.5rem; font-size: 0.65rem; }
+        .author-info .role-badge { display: none; }
+        .filter-pills { flex-wrap: wrap; }
+        .stats-quick { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 480px) {
-        .stats-quick {
-            grid-template-columns: 1fr 1fr;
-        }
+        .stats-quick { grid-template-columns: 1fr 1fr; }
     }
 </style>
-{% endblock extra_head %}
+{% endblock %}
 
 {% block content %}
 
 <div class="dash-layout">
     {% include "userprofile/include/sidebar-dash.html" %}
-    
     <main class="main">
-        
-        <!-- ============================================================
-        EN-TÊTE
-        ============================================================ -->
+
         <div class="page-header">
             <div>
-                <h1>
-                    <i class="fas fa-comment-dots"></i>
-                    Modération des commentaires
-                </h1>
+                <h1><i class="fas fa-comment-dots"></i> Modération des commentaires</h1>
                 <div class="subtitle">
-                    <strong>{{ pending_comments|length }}</strong> commentaire{% if pending_comments|length > 1 %}s{% endif %} en attente de modération
+                    <strong>{{ comment_stats.pending_comments }}</strong> commentaire{% if comment_stats.pending_comments|length != 1 %}s{% endif %} et <strong>{{ comment_stats.pending_reviews }}</strong> critique{% if comment_stats.pending_reviews|length != 1 %}s{% endif %} en attente
                 </div>
             </div>
             <div class="filter-pills">
-                <button class="pill active" onclick="filterComments('all', this)">Tous</button>
-                <button class="pill" onclick="filterComments('pending', this)">En attente</button>
-                <button class="pill" onclick="filterComments('approved', this)">Approuvés</button>
-                <button class="pill" onclick="filterComments('rejected', this)">Rejetés</button>
+                <button class="pill active" onclick="filterTable('all', this)">Tous</button>
+                <button class="pill" onclick="filterTable('pending', this)">En attente</button>
+                <button class="pill" onclick="filterTable('approved', this)">Approuvés</button>
+                <button class="pill" onclick="filterTable('rejected', this)">Rejetés</button>
             </div>
         </div>
 
-        <!-- ============================================================
-        TABLEAU
-        ============================================================ -->
+        <!-- ==================== COMMENTAIRES EN ATTENTE ==================== -->
         <div class="card-moderation">
             <div class="card-header">
                 <span class="count">
@@ -465,10 +401,9 @@
                 </span>
                 <span style="font-size:0.75rem;color:#6B7280;">
                     <i class="fas fa-clock" style="color:#F59E0B;"></i>
-                    En attente de modération
+                    Commentaires simples
                 </span>
             </div>
-
             <div class="table-wrap">
                 <table>
                     <thead>
@@ -476,14 +411,14 @@
                             <th style="width:15%;">Auteur</th>
                             <th style="width:22%;">Article</th>
                             <th style="width:30%;">Commentaire</th>
-                            <th style="width:12%;">Date</th>
+                            <th style="width:10%;">Type</th>
+                            <th style="width:10%;">Date</th>
                             <th style="width:13%;">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for comment in pending_comments %}
-                        <tr>
-                            <!-- Auteur -->
+                        <tr data-status="{{ comment.status }}">
                             <td>
                                 <div class="author-info">
                                     <div class="avatar-sm" style="background: 
@@ -502,69 +437,51 @@
                                     </div>
                                 </div>
                             </td>
-
-                            <!-- Article -->
                             <td>
                                 <a href="{% url 'catalogue:detail' comment.work.slug %}" class="article-link">
                                     {{ comment.work.title|truncatechars:35 }}
                                 </a>
-                                <span class="article-meta">
-                                    {{ comment.work.category.name }}
-                                </span>
+                                <span class="article-meta">{{ comment.work.category.name }}</span>
                             </td>
-
-                            <!-- Commentaire -->
                             <td>
                                 <div class="comment-content">
-                                    <span class="quote">"</span>
-                                    {{ comment.content }}
-                                    <span class="quote">"</span>
+                                    <span class="quote">"</span>{{ comment.content }}<span class="quote">"</span>
                                 </div>
                             </td>
-
-                            <!-- Date -->
+                            <td>
+                                <span class="type-badge comment">💬 Commentaire</span>
+                            </td>
                             <td>
                                 <div class="date-info">
                                     {{ comment.created_at|date:"d/m/Y" }}
                                     <span class="time">{{ comment.created_at|date:"H:i" }}</span>
                                 </div>
                             </td>
-
-                            <!-- Actions -->
                             <td>
                                 <div class="actions-group">
                                     <form method="post" style="display:inline;">
                                         {% csrf_token %}
                                         <input type="hidden" name="comment_id" value="{{ comment.id }}">
                                         <input type="hidden" name="action" value="approve">
-                                        <button type="submit" class="btn-action approve" title="Approuver">
-                                            <i class="fas fa-check"></i> Approuver
-                                        </button>
+                                        <button type="submit" class="btn-action approve"><i class="fas fa-check"></i> Approuver</button>
                                     </form>
                                     <form method="post" style="display:inline;">
                                         {% csrf_token %}
                                         <input type="hidden" name="comment_id" value="{{ comment.id }}">
                                         <input type="hidden" name="action" value="reject">
-                                        <button type="submit" class="btn-action reject" title="Rejeter">
-                                            <i class="fas fa-times"></i> Rejeter
-                                        </button>
+                                        <button type="submit" class="btn-action reject"><i class="fas fa-times"></i> Rejeter</button>
                                     </form>
-                                    <a href="{% url 'catalogue:detail' comment.work.slug %}" 
-                                       class="btn-action view" title="Voir l'article">
-                                        <i class="fas fa-eye"></i>
-                                    </a>
+                                    <a href="{% url 'catalogue:detail' comment.work.slug %}" class="btn-action view"><i class="fas fa-eye"></i></a>
                                 </div>
                             </td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="5">
+                            <td colspan="6">
                                 <div class="empty-state">
-                                    <div class="icon">
-                                        <i class="fas fa-check-circle check"></i>
-                                    </div>
+                                    <div class="icon"><i class="fas fa-check-circle check"></i></div>
                                     <h3>Tous les commentaires sont modérés !</h3>
-                                    <p>Aucun commentaire en attente d'approbation pour le moment.</p>
+                                    <p>Aucun commentaire en attente pour le moment.</p>
                                 </div>
                             </td>
                         </tr>
@@ -572,69 +489,327 @@
                     </tbody>
                 </table>
             </div>
-
-            <!-- ============================================================
-            PIED DU TABLEAU
-            ============================================================ -->
-            {% if pending_comments %}
-            <div class="table-footer">
-                <span class="info">
-                    Affichage de <strong>{{ pending_comments|length }}</strong> commentaire{% if pending_comments|length > 1 %}s{% endif %}
-                </span>
-                <div class="legend">
-                    <span>
-                        <i class="fas fa-check-circle check"></i>
-                        Approuver : visible publiquement
-                    </span>
-                    <span>
-                        <i class="fas fa-times-circle times"></i>
-                        Rejeter : retiré de la plateforme
-                    </span>
-                </div>
-            </div>
-            {% endif %}
         </div>
 
-        <!-- ============================================================
-        STATISTIQUES RAPIDES
-        ============================================================ -->
-        <div class="stats-quick">
-            <div class="stat-item">
-                <div class="number pending">{{ pending_comments|length }}</div>
-                <div class="label">En attente</div>
+        <!-- ==================== CRITIQUES EN ATTENTE ==================== -->
+        <div class="card-moderation">
+            <div class="card-header">
+                <span class="count">
+                    <strong>{{ pending_reviews|length }}</strong> critique{% if pending_reviews|length > 1 %}s{% endif %}
+                    <span class="badge-pending">
+                        <span class="dot"></span>
+                        {{ pending_reviews|length }} en attente
+                    </span>
+                </span>
+                <span style="font-size:0.75rem;color:#6B7280;">
+                    <i class="fas fa-star" style="color:#F59E0B;"></i>
+                    Critiques avec note
+                </span>
             </div>
-            <div class="stat-item">
-                <div class="number approved">{{ stats.approved|default:0 }}</div>
-                <div class="label">Approuvés</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:15%;">Auteur</th>
+                            <th style="width:20%;">Article</th>
+                            <th style="width:8%;">Note</th>
+                            <th style="width:25%;">Contenu</th>
+                            <th style="width:8%;">Type</th>
+                            <th style="width:10%;">Date</th>
+                            <th style="width:14%;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for review in pending_reviews %}
+                        <tr data-status="{{ review.status }}">
+                            <td>
+                                <div class="author-info">
+                                    <div class="avatar-sm" style="background: 
+                                        {% if forloop.counter|divisibleby:5 %}#7C3AED
+                                        {% elif forloop.counter|divisibleby:4 %}#0F4C3A
+                                        {% elif forloop.counter|divisibleby:3 %}#C79A5B
+                                        {% elif forloop.counter|divisibleby:2 %}#2563EB
+                                        {% else %}#DC2626{% endif %};">
+                                        {{ review.author.username|first|upper }}
+                                    </div>
+                                    <div>
+                                        <div class="name">{{ review.author.get_full_name|default:review.author.username }}</div>
+                                        <span class="role-badge">
+                                            {% if review.author.role == 'contributor' %}Contributeur{% else %}Utilisateur{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <a href="{% url 'catalogue:detail' review.work.slug %}" class="article-link">
+                                    {{ review.work.title|truncatechars:30 }}
+                                </a>
+                                <span class="article-meta">{{ review.work.category.name }}</span>
+                            </td>
+                            <td>
+                                <span class="rating-badge">
+                                    <span class="stars">
+                                        {% for i in "12345"|make_list %}
+                                            {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                                        {% endfor %}
+                                    </span>
+                                    {{ review.rating }}/5
+                                </span>
+                            </td>
+                            <td>
+                                <div class="comment-content">
+                                    <span class="quote">"</span>{{ review.content }}<span class="quote">"</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="type-badge review">⭐ Critique</span>
+                            </td>
+                            <td>
+                                <div class="date-info">
+                                    {{ review.created_at|date:"d/m/Y" }}
+                                    <span class="time">{{ review.created_at|date:"H:i" }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="actions-group">
+                                    <form method="post" style="display:inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="comment_id" value="{{ review.id }}">
+                                        <input type="hidden" name="action" value="approve">
+                                        <button type="submit" class="btn-action approve"><i class="fas fa-check"></i> Approuver</button>
+                                    </form>
+                                    <form method="post" style="display:inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="comment_id" value="{{ review.id }}">
+                                        <input type="hidden" name="action" value="reject">
+                                        <button type="submit" class="btn-action reject"><i class="fas fa-times"></i> Rejeter</button>
+                                    </form>
+                                    <a href="{% url 'catalogue:detail' review.work.slug %}" class="btn-action view"><i class="fas fa-eye"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <div class="icon"><i class="fas fa-check-circle check"></i></div>
+                                    <h3>Toutes les critiques sont modérées !</h3>
+                                    <p>Aucune critique en attente d'approbation pour le moment.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
-            <div class="stat-item">
-                <div class="number rejected">{{ stats.rejected|default:0 }}</div>
-                <div class="label">Rejetés</div>
+        </div>
+
+        <!-- ==================== SIGNALEMENTS ==================== -->
+        {% if reports %}
+        <div class="card-moderation">
+            <div class="card-header">
+                <span class="count">
+                    <strong>{{ pending_reports_count }}</strong> signalement{% if pending_reports_count != 1 %}s{% endif %} en attente
+                </span>
+                <span style="font-size:0.75rem;color:#6B7280;">
+                    <i class="fas fa-flag" style="color:#DC2626;"></i>
+                    Signalements récents
+                </span>
             </div>
-            <div class="stat-item">
-                <div class="number total">{{ stats.total|default:0 }}</div>
-                <div class="label">Total commentaires</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:15%;">Signalé par</th>
+                            <th style="width:25%;">Commentaire</th>
+                            <th style="width:10%;">Raison</th>
+                            <th style="width:10%;">Statut</th>
+                            <th style="width:10%;">Date</th>
+                            <th style="width:20%;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in reports %}
+                        <tr data-status="{{ report.status }}">
+                            <td>
+                                <div class="author-info">
+                                    <div class="avatar-sm" style="background:#DC2626;">
+                                        {{ report.reporter.username|first|upper }}
+                                    </div>
+                                    <div class="name">{{ report.reporter.get_full_name|default:report.reporter.username }}</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="comment-content">
+                                    {{ report.comment.content|truncatechars:60 }}
+                                </div>
+                                <a href="{% url 'catalogue:detail' report.comment.work.slug %}" class="article-meta">
+                                    {{ report.comment.work.title|truncatechars:30 }}
+                                </a>
+                            </td>
+                            <td>
+                                <span style="font-size:0.7rem;font-weight:600;padding:.15rem .5rem;border-radius:12px;text-transform:uppercase;
+                                    {% if report.reason == 'spam' %}background:rgba(239,68,68,0.1);color:#DC2626;
+                                    {% elif report.reason == 'harassment' %}background:rgba(239,68,68,0.15);color:#DC2626;
+                                    {% elif report.reason == 'spoiler' %}background:rgba(245,158,11,0.1);color:#D97706;
+                                    {% elif report.reason == 'plagiarism' %}background:rgba(124,58,237,0.1);color:#7C3AED;
+                                    {% else %}background:#F3F4F6;color:#4B5563;{% endif %}">
+                                    {{ report.get_reason_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <span style="font-size:0.7rem;font-weight:600;padding:.15rem .6rem;border-radius:20px;text-transform:uppercase;
+                                    {% if report.status == 'pending' %}background:#FEF3C7;color:#92400E;
+                                    {% elif report.status == 'resolved' %}background:#D1FAE5;color:#065F46;
+                                    {% else %}background:#F3F4F6;color:#4B5563;{% endif %}">
+                                    {% if report.status == 'pending' %}En attente{% elif report.status == 'resolved' %}Résolu{% else %}Rejeté{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="date-info">{{ report.created_at|date:"d/m/Y" }}</div>
+                            </td>
+                            <td>
+                                {% if report.status == 'pending' %}
+                                <div class="actions-group">
+                                    <form method="post" style="display:inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="report_id" value="{{ report.id }}">
+                                        <button type="submit" name="action" value="resolve" class="btn-action approve">
+                                            <i class="fas fa-check"></i> Masquer
+                                        </button>
+                                    </form>
+                                    <form method="post" style="display:inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="report_id" value="{{ report.id }}">
+                                        <button type="submit" name="action" value="dismiss" class="btn-action reject">
+                                            <i class="fas fa-times"></i> Rejeter
+                                        </button>
+                                    </form>
+                                </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ==================== TOUS LES COMMENTAIRES ET CRITIQUES ==================== -->
+        <div class="card-moderation" style="margin-top: 1.5rem;">
+            <div class="card-header">
+                <span class="count">
+                    <strong>Tous les commentaires et critiques</strong>
+                </span>
+                <span style="font-size:0.75rem;color:#6B7280;">
+                    <i class="fas fa-list" style="color:#0F4C3A;"></i>
+                    Liste complète
+                </span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:15%;">Utilisateur</th>
+                            <th style="width:20%;">Œuvre</th>
+                            <th style="width:25%;">Contenu</th>
+                            <th style="width:8%;">Type</th>
+                            <th style="width:8%;">Note</th>
+                            <th style="width:8%;">Statut</th>
+                            <th style="width:10%;">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in all_comments %}
+                        <tr data-status="{{ c.status }}">
+                            <td>
+                                <div class="author-info">
+                                    <div class="avatar-sm" style="background: 
+                                        {% if forloop.counter|divisibleby:5 %}#7C3AED
+                                        {% elif forloop.counter|divisibleby:4 %}#0F4C3A
+                                        {% elif forloop.counter|divisibleby:3 %}#C79A5B
+                                        {% elif forloop.counter|divisibleby:2 %}#2563EB
+                                        {% else %}#DC2626{% endif %};">
+                                        {{ c.author.username|first|upper }}
+                                    </div>
+                                    <div>
+                                        <div class="name">{{ c.author.get_full_name|default:c.author.username }}</div>
+                                        <span class="role-badge">
+                                            {% if c.author.role == 'contributor' %}Contributeur{% else %}Utilisateur{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <a href="{% url 'catalogue:detail' c.work.slug %}" class="article-link">
+                                    {{ c.work.title|truncatechars:30 }}
+                                </a>
+                                <span class="article-meta">{{ c.work.category.name }}</span>
+                            </td>
+                            <td>
+                                <div class="comment-content">{{ c.content|truncatechars:80 }}</div>
+                            </td>
+                            <td>
+                                {% if c.rating %}
+                                    <span class="type-badge review">⭐ Critique</span>
+                                {% else %}
+                                    <span class="type-badge comment">💬 Commentaire</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if c.rating %}
+                                    <span class="rating-badge">{{ c.rating }}/5</span>
+                                {% else %}
+                                    <span style="color:#9CA3AF;font-size:0.75rem;">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span style="font-size:0.7rem;font-weight:600;padding:.15rem .6rem;border-radius:20px;text-transform:uppercase;
+                                    {% if c.status == 'pending' %}background:#FEF3C7;color:#92400E;
+                                    {% elif c.status == 'approved' %}background:#D1FAE5;color:#065F46;
+                                    {% else %}background:#FEE2E2;color:#991B1B;{% endif %}">
+                                    {{ c.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="date-info">{{ c.created_at|date:"d/m/Y" }}</div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <div class="icon"><i class="fas fa-inbox"></i></div>
+                                    <h3>Aucun commentaire ou critique</h3>
+                                    <p>Aucun contenu pour le moment.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
 
     </main>
 </div>
 
-<!-- ============================================================
-JAVASCRIPT : FILTRES
-============================================================ -->
 <script>
-    function filterComments(filter, button) {
-        // Retirer la classe active de tous les pills
-        document.querySelectorAll('.filter-pills .pill').forEach(p => {
-            p.classList.remove('active');
-        });
-        // Ajouter la classe active au bouton cliqué
+    function filterTable(filter, button) {
+        document.querySelectorAll('.filter-pills .pill').forEach(p => p.classList.remove('active'));
         button.classList.add('active');
-        
-        console.log('Filtre sélectionné :', filter);
-        // Logique de filtrage AJAX à implémenter
+        const rows = document.querySelectorAll('.table-wrap tbody tr');
+        rows.forEach(row => {
+            if (filter === 'all') {
+                row.style.display = '';
+            } else {
+                const status = row.dataset.status;
+                row.style.display = (status === filter) ? '' : 'none';
+            }
+        });
     }
 </script>
 
 {% endblock content %}
+{% block footer %}{% endblock footer %}

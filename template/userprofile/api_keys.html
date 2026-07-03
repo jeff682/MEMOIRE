@@ -321,6 +321,161 @@
         color: #6B7280;
     }
 
+    /* --- Permission badges --- */
+    .perm-badge {
+        font-size: .68rem;
+        font-weight: 600;
+        padding: .2rem .6rem;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: .25rem;
+        border: 1px solid #e5e7eb;
+        background: #f9fafb;
+    }
+    .perm-badge.read { border-left: 3px solid #10B981; }
+    .perm-badge.write { border-left: 3px solid #3B82F6; }
+    .perm-badge.delete { border-left: 3px solid #EF4444; }
+    .perm-badge.users { border-left: 3px solid #8B5CF6; }
+    .perm-badge.works { border-left: 3px solid #F59E0B; }
+    .perm-badge.reviews { border-left: 3px solid #EC4899; }
+
+    .btn-action.edit {
+        background: #EFF6FF;
+        color: #1D4ED8;
+    }
+    .btn-action.edit:hover {
+        background: #DBEAFE;
+        transform: translateY(-1px);
+    }
+    .api-actions form {
+        display: inline;
+    }
+
+    /* --- Formulaire --- */
+    .form-panel {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        padding: 1.5rem;
+        margin-top: 1.5rem;
+    }
+    .form-panel h3 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1F2937;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+    .form-panel h3 i {
+        color: #C79A5B;
+    }
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    @media (max-width: 640px) {
+        .form-row { grid-template-columns: 1fr; }
+    }
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: .3rem;
+    }
+    .form-group.full {
+        grid-column: 1 / -1;
+    }
+    .form-group label {
+        font-size: .78rem;
+        font-weight: 600;
+        color: #374151;
+    }
+    .form-group input[type="text"],
+    .form-group input[type="number"],
+    .form-group input[type="datetime-local"] {
+        padding: .5rem .75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: .82rem;
+        color: #1F2937;
+        background: #f9fafb;
+        width: 100%;
+    }
+    .checkbox-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: .6rem;
+        margin-bottom: .75rem;
+    }
+    @media (max-width: 640px) {
+        .checkbox-group { grid-template-columns: 1fr; }
+    }
+    .check-item {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        padding: .4rem .6rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        background: #f9fafb;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .check-item:hover {
+        border-color: #C79A5B60;
+        background: #fefce8;
+    }
+    .check-item input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: #0F4C3A;
+        cursor: pointer;
+    }
+    .check-item label {
+        font-size: .78rem;
+        font-weight: 500;
+        color: #374151;
+        cursor: pointer;
+    }
+    .form-actions {
+        display: flex;
+        gap: .75rem;
+        margin-top: 1rem;
+    }
+    .btn-submit {
+        padding: .5rem 1.5rem;
+        background: #0F4C3A;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: .82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .btn-submit:hover {
+        background: #0b3d2f;
+    }
+    .btn-cancel {
+        padding: .5rem 1.5rem;
+        background: #f3f4f6;
+        color: #4B5563;
+        border: none;
+        border-radius: 8px;
+        font-size: .82rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    .btn-cancel:hover {
+        background: #e5e7eb;
+    }
+
     /* --- Responsive --- */
     @media (max-width: 768px) {
         .stats-row {
@@ -456,13 +611,38 @@
                     {% endif %}
                 </div>
 
+                <div style="margin-top:.6rem; display:flex; flex-wrap:wrap; gap:.35rem;">
+                    <span class="perm-badge read"> Lecture {% if key.can_read %}✅{% else %}❌{% endif %}</span>
+                    <span class="perm-badge write"> Écriture {% if key.can_write %}✅{% else %}❌{% endif %}</span>
+                    <span class="perm-badge delete"> Suppr. {% if key.can_delete %}✅{% else %}❌{% endif %}</span>
+                    <span class="perm-badge users"> Users {% if key.can_manage_users %}✅{% else %}❌{% endif %}</span>
+                    <span class="perm-badge works"> Œuvres {% if key.can_manage_works %}✅{% else %}❌{% endif %}</span>
+                    <span class="perm-badge reviews"> Critiques {% if key.can_manage_reviews %}✅{% else %}❌{% endif %}</span>
+                </div>
+
+                <div class="api-meta" style="margin-top:.35rem;">
+                    <i class="fas fa-gauge-high"></i>
+                    {{ key.requests_count }}/{{ key.rate_limit }} requêtes
+                    <span class="sep">·</span>
+                    <i class="fas fa-hourglass-half"></i>
+                    {{ key.rate_limit_remaining }} restantes
+                    {% if key.expires_at %}
+                    <span class="sep">·</span>
+                    <i class="fas fa-calendar-check"></i>
+                    Expire le {{ key.expires_at|date:"d/m/Y" }}
+                    {% endif %}
+                </div>
+
                 {% if key.is_active %}
                 <div class="api-actions">
+                    <a href="?edit={{ key.id }}" class="btn-action edit">
+                        <i class="fas fa-pen"></i> Modifier
+                    </a>
                     <form method="post" style="display:inline;">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="revoke">
                         <input type="hidden" name="key_id" value="{{ key.id }}">
-                        <button type="submit" class="btn-action revoke">
+                        <button type="submit" class="btn-action revoke" onclick="return confirm('Révoquer cette clé ?')">
                             <i class="fas fa-ban"></i> Révoquer
                         </button>
                     </form>
@@ -470,7 +650,7 @@
                         {% csrf_token %}
                         <input type="hidden" name="action" value="regenerate">
                         <input type="hidden" name="key_id" value="{{ key.id }}">
-                        <button type="submit" class="btn-action regenerate">
+                        <button type="submit" class="btn-action regenerate" onclick="return confirm('Régénérer cette clé ? L\'ancienne ne fonctionnera plus.')">
                             <i class="fas fa-sync"></i> Régénérer
                         </button>
                     </form>
@@ -510,22 +690,120 @@
         {% endif %}
 
         <!-- ============================================================
-        GÉNÉRER UNE NOUVELLE CLÉ
+        GÉNÉRER UNE NOUVELLE CLÉ (avec permissions)
         ============================================================ -->
+        {% if not edit_key %}
         <div class="generate-section">
-            <form method="post">
+            <form method="post" class="form-panel" style="margin-top:0; border-top:3px solid #0F4C3A;">
+                <h3><i class="fas fa-plus-circle"></i> Nouvelle clé API</h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nom de la clé</label>
+                        <input type="text" name="name" placeholder="Ex: App Mobile" value="">
+                    </div>
+                    <div class="form-group">
+                        <label>Limite de requêtes / jour</label>
+                        <input type="number" name="rate_limit" value="500" min="1">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:.75rem;">
+                    <label>Date d'expiration (optionnelle)</label>
+                    <input type="datetime-local" name="expires_at">
+                </div>
+
+                <label style="font-size:.78rem;font-weight:600;color:#374151;display:block;margin-bottom:.4rem;">Permissions</label>
+                <div class="checkbox-group">
+                    <div class="check-item"><input type="checkbox" name="can_read" checked id="cr1"><label for="cr1">📖 Lecture</label></div>
+                    <div class="check-item"><input type="checkbox" name="can_write" id="cw1"><label for="cw1">✏️ Écriture</label></div>
+                    <div class="check-item"><input type="checkbox" name="can_delete" id="cd1"><label for="cd1">🗑️ Suppression</label></div>
+                    <div class="check-item"><input type="checkbox" name="can_manage_users" id="cu1"><label for="cu1">👤 Gestion users</label></div>
+                    <div class="check-item"><input type="checkbox" name="can_manage_works" id="cwo1"><label for="cwo1">📚 Gestion œuvres</label></div>
+                    <div class="check-item"><input type="checkbox" name="can_manage_reviews" id="crv1"><label for="crv1">⭐ Gestion critiques</label></div>
+                </div>
+
                 {% csrf_token %}
                 <input type="hidden" name="action" value="create">
-                <button type="submit" class="btn-generate">
-                    <i class="fas fa-plus-circle"></i>
-                    Générer une nouvelle clé
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-key"></i> Générer la clé
                 </button>
                 <span style="font-size:0.7rem;color:#6B7280;margin-left:0.75rem;">
-                    <i class="fas fa-info-circle"></i>
-                    La clé sera affichée une seule fois
+                    <i class="fas fa-info-circle"></i> La clé sera affichée une seule fois
                 </span>
             </form>
         </div>
+        {% endif %}
+
+        <!-- ============================================================
+        FORMULAIRE D'ÉDITION D'UNE CLÉ EXISTANTE
+        ============================================================ -->
+        {% if edit_key %}
+        <div class="generate-section">
+            <div class="form-panel" style="border-top:3px solid #C79A5B;">
+                <h3><i class="fas fa-pen"></i> Modifier : {{ edit_key.name }}</h3>
+
+                <div class="api-key-display" style="margin-bottom:1rem; max-width:500px;">
+                    <code style="font-family:'Courier New',monospace;font-size:.8rem;">{{ edit_key.key }}</code>
+                </div>
+
+                <form method="post" class="form-panel" style="margin-top:0; padding:0; border:none; box-shadow:none; background:transparent;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_permissions">
+                    <input type="hidden" name="key_id" value="{{ edit_key.id }}">
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Limite de requêtes / jour</label>
+                            <input type="number" name="rate_limit" value="{{ edit_key.rate_limit }}" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Date d'expiration (optionnelle)</label>
+                            <input type="datetime-local" name="expires_at"
+                                value="{% if edit_key.expires_at %}{{ edit_key.expires_at|date:'Y-m-d\TH:i' }}{% endif %}">
+                        </div>
+                    </div>
+
+                    <label style="font-size:.78rem;font-weight:600;color:#374151;display:block;margin-bottom:.4rem;">Permissions</label>
+                    <div class="checkbox-group">
+                        <div class="check-item">
+                            <input type="checkbox" name="can_read" id="cr2" {% if edit_key.can_read %}checked{% endif %}>
+                            <label for="cr2"> Lecture</label>
+                        </div>
+                        <div class="check-item">
+                            <input type="checkbox" name="can_write" id="cw2" {% if edit_key.can_write %}checked{% endif %}>
+                            <label for="cw2"> Écriture</label>
+                        </div>
+                        <div class="check-item">
+                            <input type="checkbox" name="can_delete" id="cd2" {% if edit_key.can_delete %}checked{% endif %}>
+                            <label for="cd2"> Suppression</label>
+                        </div>
+                        <div class="check-item">
+                            <input type="checkbox" name="can_manage_users" id="cu2" {% if edit_key.can_manage_users %}checked{% endif %}>
+                            <label for="cu2"> Gestion users</label>
+                        </div>
+                        <div class="check-item">
+                            <input type="checkbox" name="can_manage_works" id="cwo2" {% if edit_key.can_manage_works %}checked{% endif %}>
+                            <label for="cwo2"> Gestion œuvres</label>
+                        </div>
+                        <div class="check-item">
+                            <input type="checkbox" name="can_manage_reviews" id="crv2" {% if edit_key.can_manage_reviews %}checked{% endif %}>
+                            <label for="crv2"> Gestion critiques</label>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                        <a href="{% url 'userprofile:admin_api_keys' %}" class="btn-cancel">
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
 
     </main>
 </div>

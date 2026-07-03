@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils import timezone
@@ -92,3 +94,29 @@ class EmailVerificationToken(models.Model):
 
     def __str__(self):
         return f"Token pour {self.user.username}"
+
+
+class Notification(models.Model):
+    NOTIFICATION_TYPES = (
+        ('status_change', 'Changement de statut'),
+        ('review', 'Nouvelle critique'),
+        ('comment', 'Nouveau commentaire'),
+        ('moderation', 'Modération'),
+        ('system', 'Système'),
+        ('promotion', 'Promotion'),
+    )
+    user = models.ForeignKey('userprofile.CustomUser', on_delete=models.CASCADE, related_name='notifications')
+    notification_type = models.CharField(max_length=20, choices=NOTIFICATION_TYPES, default='system')
+    title = models.CharField(max_length=200)
+    message = models.TextField(blank=True)
+    link = models.CharField(max_length=200, blank=True)
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Notification'
+        verbose_name_plural = 'Notifications'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Notification pour {self.user.username}: {self.title}"

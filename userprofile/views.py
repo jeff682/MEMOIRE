@@ -9,14 +9,18 @@ from django.core.mail import send_mail
 from django.conf import settings
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
+from django.http import HttpResponse, JsonResponse
 from django_ratelimit.decorators import ratelimit
+import csv
+from datetime import timedelta
 
+from catalogue.forms import ExternalSubmissionForm
 from catalogue.models import Work, Category, Comment, Report, WorkSpoiler, APIKey, ExternalSubmission, APIImportLog
 from .constants import ROLE_CHOICES
 from .forms import CustomUserCreationForm, CustomAuthenticationForm, ProfileUpdateForm, ProfileForm
 from .models import Profile, CustomUser, EmailVerificationToken
-from .decorators import admin_required
-from .services import check_and_promote_to_contributor, export_user_data, request_account_deletion
+from .decorators import admin_required, contributor_required
+from .services import check_and_promote_to_contributor, export_user_data, request_account_deletion, build_sidebar_stats
 
 
 def build_author_notifications(user):
@@ -181,11 +185,19 @@ def dashboard_view(request):
             'total_downloads': Work.objects.aggregate(Sum('downloads_count'))['downloads_count__sum'] or 0,
             'notifications': pending_reviews_count + pending_comments_count,
         }
+        works_by_month = Work.objects.filter(status='published').extra(
+            select={'month': "strftime('%%Y-%%m', published_at)"}
+        ).values('month').annotate(count=Count('id')).order_by('month')[:12]
+        users_by_month = CustomUser.objects.extra(
+            select={'month': "strftime('%%Y-%%m', date_joined)"}
+        ).values('month').annotate(count=Count('id')).order_by('month')[:12]
         context = {
             'user': user,
             'stats': stats,
             'pending_works_list': Work.objects.filter(status='pending').select_related('author', 'category')[:5],
             'recent_works': Work.objects.order_by('-created_at')[:10],
+            'works_by_month': list(works_by_month),
+            'users_by_month': list(users_by_month),
         }
         return render(request, 'userprofile/dashboard.html', context)
 
@@ -193,6 +205,7 @@ def dashboard_view(request):
         notifications = build_author_notifications(user)
         stats = {
             **common_stats,
+            'total_views': my_works.aggregate(Sum('views_count'))['views_count__sum'] or 0,
             'total_downloads': my_works.aggregate(Sum('downloads_count'))['downloads_count__sum'] or 0,
             'reviews_received': Comment.objects.filter(work__author=user, rating__isnull=False).exclude(author=user).count(),
             'notifications': len(notifications),
@@ -210,6 +223,7 @@ def dashboard_view(request):
             **common_stats,
             'comments': Comment.objects.filter(author=user, status='approved').count(),
             'reviews': Comment.objects.filter(author=user, rating__isnull=False, status='approved').count(),
+            'total_views': my_works.aggregate(Sum('views_count'))['views_count__sum'] or 0,
             'total_downloads': my_works.aggregate(Sum('downloads_count'))['downloads_count__sum'] or 0,
         }
         context = {
@@ -243,14 +257,46 @@ def my_comments_view(request):
 @login_required
 def notifications_view(request):
     notifications = build_author_notifications(request.user)
-    #  CORRECTION : préfixe userprofile/
+    stats = {
+        'pending_works': Work.objects.filter(author=request.user, status='pending').count(),
+        'rejected_works': Work.objects.filter(author=request.user, status='rejected').count(),
+        'published_works': Work.objects.filter(author=request.user, status='published').count(),
+    }
     return render(request, 'userprofile/notifications.html', {
         'notifications': notifications,
-        'stats': {
-            'pending_works': Work.objects.filter(author=request.user, status='pending').count(),
-            'rejected_works': Work.objects.filter(author=request.user, status='rejected').count(),
-            'published_works': Work.objects.filter(author=request.user, status='published').count(),
-        },
+        'stats': stats,
+    })
+
+
+@login_required
+@contributor_required
+def submit_external_work_view(request):
+    if request.method == 'POST':
+        form = ExternalSubmissionForm(request.POST, request.FILES)
+        if form.is_valid():
+            work = Work.objects.create(
+                title=form.cleaned_data['title'],
+                abstract=form.cleaned_data['abstract'],
+                author=request.user,
+                category=form.cleaned_data['category'],
+                work_type=form.cleaned_data['work_type'],
+                tags=form.cleaned_data.get('tags', ''),
+                language=form.cleaned_data.get('language', 'fr'),
+                institution=form.cleaned_data.get('institution', ''),
+                status='pending',
+            )
+            ExternalSubmission.objects.create(
+                work=work,
+                submitter=request.user,
+                note=form.cleaned_data.get('note', ''),
+            )
+            messages.success(request, 'Votre proposition a été soumise avec succès. Elle sera examinée par notre équipe.')
+            return redirect('userprofile:dashboard')
+    else:
+        form = ExternalSubmissionForm()
+    return render(request, 'userprofile/submit_external_work.html', {
+        'form': form,
+        'stats': build_sidebar_stats(request.user),
     })
 
 
@@ -275,117 +321,75 @@ def profile_view(request):
 
 @login_required
 @admin_required
-def admin_reports_view(request):
-    reports = Report.objects.select_related('comment', 'comment__work', 'reporter').order_by('-created_at')
-    if request.method == 'POST':
-        report_id = request.POST.get('report_id')
-        action = request.POST.get('action')
-        report = get_object_or_404(Report, id=report_id)
-        if action == 'resolve':
-            report.status = 'resolved'
-            report.comment.is_hidden = True
-            report.comment.save()
-            messages.success(request, 'Signalement résolu. Commentaire masqué.')
-        elif action == 'dismiss':
-            report.status = 'dismissed'
-            report.save()
-            messages.info(request, 'Signalement rejeté.')
-        report.save()
-        return redirect('userprofile:admin_reports')
-    pending_reports_count = reports.filter(status='pending').count()
-    resolved_reports_count = reports.filter(status='resolved').count()
-    #  CORRECTION : préfixe userprofile/
-    return render(request, 'userprofile/admin_reports.html', {
-        'reports': reports,
-        'pending_count': pending_reports_count,
-        'resolved_count': resolved_reports_count,
-        'hide_footer': True,
-    })
-
-
-@login_required
-@admin_required
-def admin_import_csv_view(request):
-    if request.method == 'POST':
-        csv_file = request.FILES.get('csv_file')
-        if not csv_file:
-            messages.error(request, 'Veuillez sélectionner un fichier CSV.')
-            return redirect('userprofile:admin_import_csv')
-        if not csv_file.name.endswith('.csv'):
-            messages.error(request, 'Format invalide. Seuls les fichiers CSV sont acceptés.')
-            return redirect('userprofile:admin_import_csv')
-        try:
-            import csv, io
-            decoded = csv_file.read().decode('utf-8')
-            reader = csv.DictReader(io.StringIO(decoded))
-            imported = 0
-            errors = 0
-            for row in reader:
-                try:
-                    category_slug = row.get('categorie', '').strip()
-                    category = Category.objects.filter(slug=category_slug).first()
-                    if not category:
-                        category = Category.objects.create(name=row.get('categorie', 'Non classé'))
-                    Work.objects.create(
-                        title=row.get('titre', 'Sans titre'),
-                        author=CustomUser.objects.filter(username=row.get('auteur', '')).first() or request.user,
-                        category=category,
-                        abstract=row.get('resume', ''),
-                        tags=row.get('mots_cles', ''),
-                        language=row.get('langue', 'fr'),
-                        pages=int(row.get('pages', 0) or 0) or None,
-                        institution=row.get('institution', ''),
-                        status='published',
-                    )
-                    imported += 1
-                except Exception:
-                    errors += 1
-            status = 'success' if errors == 0 else ('partial' if imported > 0 else 'error')
-            APIImportLog.objects.create(
-                import_type='csv',
-                performed_by=request.user,
-                records_imported=imported,
-                records_failed=errors,
-                status=status,
-                file_name=csv_file.name,
-            )
-            messages.success(request, f'Import terminé : {imported} œuvres importées, {errors} erreurs.')
-        except Exception as e:
-            APIImportLog.objects.create(
-                import_type='csv',
-                performed_by=request.user,
-                records_imported=0,
-                records_failed=0,
-                status='error',
-                error_message=str(e),
-                file_name=csv_file.name if csv_file else '',
-            )
-        return redirect('userprofile:admin_import_csv')
-    #  CORRECTION : préfixe userprofile/
-    return render(request, 'userprofile/admin_import_csv.html', {'hide_footer': True})
-
-
-@login_required
-@admin_required
 def admin_api_keys_view(request):
     keys = APIKey.objects.filter(user=request.user).order_by('-created_at')
+    edit_key = None
     if request.method == 'POST':
         action = request.POST.get('action')
         if action == 'create':
             import secrets
-            APIKey.objects.create(
+            new_key = APIKey.objects.create(
                 user=request.user,
                 name=request.POST.get('name', f'API Key {APIKey.objects.count()+1}'),
                 key=secrets.token_urlsafe(32),
+                can_read=request.POST.get('can_read') == 'on',
+                can_write=request.POST.get('can_write') == 'on',
+                can_delete=request.POST.get('can_delete') == 'on',
+                can_manage_users=request.POST.get('can_manage_users') == 'on',
+                can_manage_works=request.POST.get('can_manage_works') == 'on',
+                can_manage_reviews=request.POST.get('can_manage_reviews') == 'on',
+                rate_limit=int(request.POST.get('rate_limit', 500)),
+                expires_at=request.POST.get('expires_at') or None,
             )
-            messages.success(request, 'Nouvelle clé générée.')
+            messages.success(request, f'Nouvelle clé générée : {new_key.name}')
         elif action == 'revoke':
             key_id = request.POST.get('key_id')
             APIKey.objects.filter(id=key_id, user=request.user).update(is_active=False)
             messages.success(request, 'Clé révoquée.')
+        elif action == 'regenerate':
+            import secrets
+            key_id = request.POST.get('key_id')
+            APIKey.objects.filter(id=key_id, user=request.user).update(
+                key=secrets.token_urlsafe(32),
+                last_used_at=None
+            )
+            messages.success(request, 'Clé régénérée.')
+        elif action == 'update_permissions':
+            key_id = request.POST.get('key_id')
+            APIKey.objects.filter(id=key_id, user=request.user).update(
+                can_read=request.POST.get('can_read') == 'on',
+                can_write=request.POST.get('can_write') == 'on',
+                can_delete=request.POST.get('can_delete') == 'on',
+                can_manage_users=request.POST.get('can_manage_users') == 'on',
+                can_manage_works=request.POST.get('can_manage_works') == 'on',
+                can_manage_reviews=request.POST.get('can_manage_reviews') == 'on',
+                rate_limit=int(request.POST.get('rate_limit', 500)),
+                expires_at=request.POST.get('expires_at') or None,
+            )
+            messages.success(request, 'Permissions mises à jour.')
         return redirect('userprofile:admin_api_keys')
-    #  CORRECTION : préfixe userprofile/
-    return render(request, 'userprofile/api_keys.html', {'api_keys': keys})
+
+    key_id = request.GET.get('edit')
+    if key_id:
+        try:
+            edit_key = APIKey.objects.get(id=key_id, user=request.user)
+        except APIKey.DoesNotExist:
+            edit_key = None
+
+    active_count = keys.filter(is_active=True).count()
+    revoked_count = keys.filter(is_active=False).count()
+    sidebar_stats = build_sidebar_stats(request.user)
+    stats = {
+        **sidebar_stats,
+        'total_works': 0,
+    }
+    return render(request, 'userprofile/api_keys.html', {
+        'api_keys': keys,
+        'active_count': active_count,
+        'revoked_count': revoked_count,
+        'stats': stats,
+        'edit_key': edit_key,
+    })
 
 
 @login_required
@@ -408,14 +412,120 @@ def admin_external_submissions_view(request):
             sub.work.save()
             messages.info(request, 'Soumission rejetée.')
         return redirect('userprofile:admin_external_submissions')
+    stats = build_sidebar_stats(request.user)
     #  CORRECTION : préfixe userprofile/
     return render(request, 'userprofile/admin_external_submissions.html', {
         'submissions': submissions,
         'pending_count': pending_count,
         'accepted_count': accepted_count,
         'rejected_count': rejected_count,
+        'stats': stats,
         'hide_footer': True,
     })
+
+
+@login_required
+@admin_required
+def admin_import_csv_view(request):
+    if request.method == 'POST':
+        csv_file = request.FILES.get('csv_file')
+        if not csv_file:
+            messages.error(request, 'Veuillez sélectionner un fichier CSV.')
+            return redirect('userprofile:admin_import_csv')
+        if not csv_file.name.endswith('.csv'):
+            messages.error(request, 'Format invalide. Seuls les fichiers CSV sont acceptés.')
+            return redirect('userprofile:admin_import_csv')
+
+        import csv, io, json
+        log = APIImportLog.objects.create(
+            import_type='csv',
+            performed_by=request.user,
+            file_name=csv_file.name,
+            file_size=csv_file.size,
+            status='processing',
+        )
+
+        try:
+            decoded = csv_file.read().decode('utf-8')
+            reader = csv.DictReader(io.StringIO(decoded))
+            rows = list(reader)
+            total_rows = len(rows)
+            imported_rows = 0
+            error_rows = 0
+            error_details = []
+
+            for idx, row in enumerate(rows, start=2):
+                try:
+                    category_slug = row.get('categorie', '').strip()
+                    category = Category.objects.filter(slug=category_slug).first()
+                    if not category:
+                        category = Category.objects.create(name=row.get('categorie', 'Non classé'))
+                    Work.objects.create(
+                        title=row.get('titre', 'Sans titre'),
+                        author=CustomUser.objects.filter(username=row.get('auteur', '')).first() or request.user,
+                        category=category,
+                        abstract=row.get('resume', ''),
+                        tags=row.get('mots_cles', ''),
+                        language=row.get('langue', 'fr'),
+                        pages=int(row.get('pages', 0) or 0) or None,
+                        institution=row.get('institution', ''),
+                        status='published',
+                    )
+                    imported_rows += 1
+                except Exception as e:
+                    error_rows += 1
+                    error_details.append({
+                        'row': idx,
+                        'error': str(e),
+                        'data': dict(row),
+                    })
+
+            log.total_rows = total_rows
+            log.imported_rows = imported_rows
+            log.error_rows = error_rows
+            log.set_error_details_list(error_details)
+            log.status = 'success' if error_rows == 0 else ('partial' if imported_rows > 0 else 'error')
+            log.completed_at = timezone.now()
+            log.error_message = f'{imported_rows} importées, {error_rows} erreurs'
+            log.save()
+
+            if log.status == 'success':
+                messages.success(request, f'Import terminé : {imported_rows} œuvres importées avec succès.')
+            elif log.status == 'partial':
+                messages.warning(request, f'Import partiel : {imported_rows} œuvres importées, {error_rows} erreurs.')
+            else:
+                messages.error(request, f'Import échoué : {error_rows} erreur(s).')
+        except Exception as e:
+            log.status = 'error'
+            log.error_message = str(e)
+            log.completed_at = timezone.now()
+            log.save()
+            messages.error(request, f'Erreur lors de l\'import : {str(e)}')
+        return redirect('userprofile:admin_import_logs')
+    return render(request, 'userprofile/admin_import_csv.html', {
+        'hide_footer': True,
+        'stats': build_sidebar_stats(request.user),
+    })
+
+
+@login_required
+@admin_required
+def download_import_template(request):
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="modele_import_oeuvres.csv"'
+    writer = csv.writer(response, delimiter=',', quotechar='"', quoting=csv.QUOTE_ALL)
+    writer.writerow(['titre', 'auteur', 'resume', 'categorie', 'langue', 'pages', 'institution', 'mots_cles'])
+    writer.writerow([
+        'L\'impact de l\'IA sur le web',
+        'jeffjunior',
+        'Analyse de l\'impact de l\'IA...',
+        'Informatique',
+        'fr',
+        '120',
+        'Université de Paris',
+        'IA,web,impact',
+    ])
+    return response
 
 
 @login_required
@@ -451,6 +561,8 @@ def admin_users_view(request):
         if action == 'toggle_active':
             target.is_active = not target.is_active
             target.save()
+            from catalogue.utils import log_audit
+            log_audit(request.user, 'role_change', target_type='User', target_id=target.id, description=f"{'Activé' if target.is_active else 'Désactivé'}: {target.username}", request=request)
             status = 'activé' if target.is_active else 'désactivé'
             messages.success(request, f'Utilisateur {target.username} {status}.')
         elif action == 'change_role':
@@ -460,8 +572,11 @@ def admin_users_view(request):
                 target.save()
                 from userprofile.services import check_and_promote_to_contributor
                 check_and_promote_to_contributor(target)
+                from catalogue.utils import log_audit
+                log_audit(request.user, 'role_change', target_type='User', target_id=target.id, description=f"Rôle changé vers {new_role}: {target.username}", request=request)
                 messages.success(request, f'Rôle de {target.username} mis à jour.')
         return redirect('userprofile:admin_users')
+    stats = build_sidebar_stats(request.user)
     #  CORRECTION : préfixe userprofile/
     return render(request, 'userprofile/admin_users.html', {
         'users': users_page,
@@ -469,6 +584,7 @@ def admin_users_view(request):
         'current_role': role_filter,
         'current_status': status_filter,
         'search_query': search,
+        'stats': stats,
         'hide_footer': True,
     })
 
@@ -476,6 +592,9 @@ def admin_users_view(request):
 @login_required
 @admin_required
 def admin_stats_view(request):
+    now = timezone.now()
+    first_of_month = now.replace(day=1)
+    
     total_works = Work.objects.count()
     published = Work.objects.filter(status='published').count()
     pending = Work.objects.filter(status='pending').count()
@@ -496,13 +615,30 @@ def admin_stats_view(request):
     total_views = Work.objects.aggregate(total=Sum('views_count'))['total'] or 0
     total_downloads = Work.objects.aggregate(total=Sum('downloads_count'))['total'] or 0
 
-    works_by_month = Work.objects.filter(status='published').extra(
-        select={'month': "strftime('%%Y-%%m', published_at)"}
-    ).values('month').annotate(count=Count('id')).order_by('month')[:12]
+    # Tendances (sur 30 jours)
+    published_this_month = Work.objects.filter(status='published', created_at__gte=first_of_month).count()
+    published_last_month = Work.objects.filter(status='published', created_at__lt=first_of_month, created_at__gte=(first_of_month - timedelta(days=30))).count()
+    published_trend = {'value': abs(round(((published_this_month or 1) - (published_last_month or 1)) / (published_last_month or 1) * 100)), 'direction': 'up'} if published_last_month else {'value': 0, 'direction': 'neutral'}
 
-    users_by_month = CustomUser.objects.extra(
+    users_this_month = CustomUser.objects.filter(date_joined__gte=first_of_month).count()
+    users_last_month = CustomUser.objects.filter(date_joined__lt=first_of_month, date_joined__gte=(first_of_month - timedelta(days=30))).count()
+    users_trend = {'value': abs(round(((users_this_month or 1) - (users_last_month or 1)) / (users_last_month or 1) * 100)), 'direction': 'up'} if users_last_month else {'value': 0, 'direction': 'neutral'}
+
+    works_by_month = list(Work.objects.filter(status='published').extra(
+        select={'month': "strftime('%%Y-%%m', published_at)"}
+    ).values('month').annotate(count=Count('id')).order_by('month')[:12])
+    
+    max_works = max((w['count'] for w in works_by_month), default=1) if works_by_month else 1
+    for w in works_by_month:
+        w['height_pct'] = max(round((w['count'] / max_works) * 100), 4) if w['count'] else 0
+
+    users_by_month = list(CustomUser.objects.extra(
         select={'month': "strftime('%%Y-%%m', date_joined)"}
-    ).values('month').annotate(count=Count('id')).order_by('month')[:12]
+    ).values('month').annotate(count=Count('id')).order_by('month')[:12])
+    
+    max_users = max((u['count'] for u in users_by_month), default=1) if users_by_month else 1
+    for u in users_by_month:
+        u['height_pct'] = max(round((u['count'] / max_users) * 100), 4) if u['count'] else 0
 
     top_categories = Category.objects.filter(is_active=True).annotate(
         works_count=Count('works', filter=Q(works__status='published'))
@@ -512,6 +648,10 @@ def admin_stats_view(request):
         pub_count=Count('works', filter=Q(works__status='published'))
     ).filter(pub_count__gt=0).order_by('-pub_count')[:10]
 
+    recent_comments = Comment.objects.select_related(
+        'author', 'work', 'work__category'
+    ).order_by('-created_at')[:20]
+
     context = {
         'total_works': total_works,
         'published': published,
@@ -520,12 +660,10 @@ def admin_stats_view(request):
         'draft': draft,
         'total_users': total_users,
         'total_comments': total_comments,
-        'pending_comments': pending_comments,
+        'published_trend': published_trend,
+        'users_trend': users_trend,
         'total_reviews': total_reviews,
-        'pending_reviews': pending_reviews,
         'total_reports': total_reports,
-        'pending_reports': pending_reports,
-        'resolved_reports': resolved_reports,
         'total_api_keys': total_api_keys,
         'total_submissions': total_submissions,
         'total_categories': total_categories,
@@ -536,9 +674,51 @@ def admin_stats_view(request):
         'users_by_month': users_by_month,
         'top_categories': top_categories,
         'top_authors': top_authors,
+        'recent_comments': recent_comments,
     }
-    #  CORRECTION : préfixe userprofile/
-    return render(request, 'userprofile/admin_stats.html', {**context, 'hide_footer': True})
+    return render(request, 'userprofile/admin_stats.html', context)
+
+
+@login_required
+@admin_required
+def admin_stats_export(request):
+    total_works = Work.objects.count()
+    published = Work.objects.filter(status='published').count()
+    pending = Work.objects.filter(status='pending').count()
+    rejected = Work.objects.filter(status='rejected').count()
+    draft = Work.objects.filter(status='draft').count()
+    total_users = CustomUser.objects.count()
+    total_comments = Comment.objects.count()
+    pending_comments = Comment.objects.filter(status='pending').count()
+    total_reviews = Comment.objects.filter(rating__isnull=False).count()
+    pending_reviews = Comment.objects.filter(status='pending', rating__isnull=False).count()
+    total_reports = Report.objects.count()
+    pending_reports = Report.objects.filter(status='pending').count()
+    resolved_reports = Report.objects.filter(status='resolved').count()
+    total_downloads = Work.objects.aggregate(total=Sum('downloads_count'))['total'] or 0
+    total_views = Work.objects.aggregate(total=Sum('views_count'))['total'] or 0
+
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="stats_export.csv"'
+    writer = csv.writer(response)
+    writer.writerow(['Indicateur', 'Valeur'])
+    writer.writerow(['Total œuvres', total_works])
+    writer.writerow(['Publiées', published])
+    writer.writerow(['En attente', pending])
+    writer.writerow(['Rejetées', rejected])
+    writer.writerow(['Brouillons', draft])
+    writer.writerow(['Total utilisateurs', total_users])
+    writer.writerow(['Total commentaires', total_comments])
+    writer.writerow(['Commentaires en attente', pending_comments])
+    writer.writerow(['Total critiques', total_reviews])
+    writer.writerow(['Critiques en attente', pending_reviews])
+    writer.writerow(['Total signalements', total_reports])
+    writer.writerow(['Signalements en attente', pending_reports])
+    writer.writerow(['Signalements résolus', resolved_reports])
+    writer.writerow(['Vues totales', total_views])
+    writer.writerow(['Téléchargements totaux', total_downloads])
+    return response
+
 
 
 @login_required
@@ -585,12 +765,99 @@ def admin_send_notification_view(request):
         ('contributor', 'Contributeurs'),
         ('admin', 'Administrateurs'),
     ]
-    #  CORRECTION : préfixe userprofile/
+    stats = build_sidebar_stats(request.user)
     return render(request, 'userprofile/admin_send_notification.html', {
         'users': users,
         'role_choices': role_choices,
         'staff_count': CustomUser.objects.filter(is_staff=True, is_active=True).count(),
         'total_active': CustomUser.objects.filter(is_active=True).count(),
+        'contributors_count': CustomUser.objects.filter(is_active=True, role='contributor').count(),
+        'stats': stats,
+        'hide_footer': True,
+    })
+
+
+@login_required
+@admin_required
+def admin_user_search_ajax(request):
+    query = request.GET.get('q', '').strip()
+    if len(query) < 2:
+        return JsonResponse({'users': []})
+    users = CustomUser.objects.filter(is_active=True).filter(
+        Q(username__icontains=query) |
+        Q(first_name__icontains=query) |
+        Q(last_name__icontains=query) |
+        Q(email__icontains=query)
+    )[:20]
+    data = [{
+        'id': u.id,
+        'name': u.get_full_name() or u.username,
+        'email': u.email,
+    } for u in users]
+    return JsonResponse({'users': data})
+
+
+@login_required
+@admin_required
+def admin_comments_moderation_view(request):
+    pending_comments = Comment.objects.filter(
+        status='pending', rating__isnull=True
+    ).select_related('work', 'author', 'work__category').order_by('-created_at')
+    pending_reviews = Comment.objects.filter(
+        status='pending', rating__isnull=False
+    ).select_related('work', 'author', 'work__category').order_by('-created_at')
+    if request.method == 'POST':
+        comment_id = request.POST.get('comment_id')
+        action = request.POST.get('action')
+        comment = get_object_or_404(Comment, id=comment_id)
+        if action == 'approve':
+            comment.status = 'approved'
+            comment.save()
+            if comment.author:
+                if comment.rating:
+                    comment.author.approved_reviews_count += 1
+                else:
+                    comment.author.approved_comments_count += 1
+                comment.author.save()
+                from userprofile.services import check_and_promote_to_contributor
+                check_and_promote_to_contributor(comment.author)
+            from catalogue.utils import log_audit
+            log_audit(request.user, 'comment_approve', target_type='Comment', target_id=comment.id, request=request)
+            messages.success(request, 'Approuvé.')
+        elif action == 'reject':
+            comment.status = 'rejected'
+            comment.save()
+            from catalogue.utils import log_audit
+            log_audit(request.user, 'comment_reject', target_type='Comment', target_id=comment.id, request=request)
+            messages.info(request, 'Rejeté.')
+        return redirect('userprofile:admin_comments_moderation')
+
+    comment_stats = {
+        'pending_comments': pending_comments.count(),
+        'pending_reviews': pending_reviews.count(),
+        'total_comments': Comment.objects.filter(rating__isnull=True).count(),
+        'total_reviews': Comment.objects.filter(rating__isnull=False).count(),
+    }
+    flagged_reviews = Comment.objects.filter(
+        status='approved', rating__isnull=False
+    ).filter(reports__isnull=False).select_related('work', 'author', 'work__category').prefetch_related('reports').distinct()
+    all_comments = Comment.objects.select_related(
+        'work', 'author', 'work__category'
+    ).order_by('-created_at')[:100]
+
+    reports = Report.objects.select_related('comment', 'comment__work', 'reporter').order_by('-created_at')
+    pending_reports_count = reports.filter(status='pending').count()
+
+    stats = build_sidebar_stats(request.user)
+    return render(request, 'userprofile/admin_comments_moderation.html', {
+        'pending_comments': pending_comments,
+        'pending_reviews': pending_reviews,
+        'flagged_reviews': flagged_reviews,
+        'all_comments': all_comments,
+        'reports': reports,
+        'pending_reports_count': pending_reports_count,
+        'stats': stats,
+        'comment_stats': comment_stats,
         'hide_footer': True,
     })
 
@@ -608,60 +875,25 @@ def admin_reviews_moderation_view(request):
         if action == 'approve':
             comment.status = 'approved'
             comment.save()
-            if comment.author and comment.rating:
+            if comment.author:
                 comment.author.approved_reviews_count += 1
                 comment.author.save()
+                from userprofile.services import check_and_promote_to_contributor
+                check_and_promote_to_contributor(comment.author)
+            from catalogue.utils import log_audit
+            log_audit(request.user, 'comment_approve', target_type='Comment', target_id=comment.id, request=request)
             messages.success(request, 'Critique approuvée.')
         elif action == 'reject':
             comment.status = 'rejected'
             comment.save()
+            from catalogue.utils import log_audit
+            log_audit(request.user, 'comment_reject', target_type='Comment', target_id=comment.id, request=request)
             messages.info(request, 'Critique rejetée.')
         return redirect('userprofile:admin_reviews_moderation')
-    stats = {
-        'total': Comment.objects.filter(rating__isnull=False).count(),
-        'approved': Comment.objects.filter(status='approved', rating__isnull=False).count(),
-        'rejected': Comment.objects.filter(status='rejected', rating__isnull=False).count(),
-    }
-    flagged_reviews = Comment.objects.filter(
-        status='approved', rating__isnull=False
-    ).filter(reports__isnull=False).select_related('work', 'author', 'work__category').prefetch_related('reports').distinct()
-    all_reviews = Comment.objects.filter(
-        rating__isnull=False
-    ).select_related('work', 'author', 'work__category').prefetch_related('reports').order_by('-created_at')[:100]
+    stats = build_sidebar_stats(request.user)
     return render(request, 'userprofile/admin_reviews_moderation.html', {
         'pending_reviews': pending_reviews,
-        'flagged_reviews': flagged_reviews,
-        'all_reviews': all_reviews,
         'stats': stats,
-        'hide_footer': True,
-    })
-
-
-@login_required
-@admin_required
-def admin_comments_moderation_view(request):
-    pending_comments = Comment.objects.filter(
-        status='pending', rating__isnull=True
-    ).select_related('work', 'author', 'work__category').order_by('-created_at')
-    if request.method == 'POST':
-        comment_id = request.POST.get('comment_id')
-        action = request.POST.get('action')
-        comment = get_object_or_404(Comment, id=comment_id)
-        if action == 'approve':
-            comment.status = 'approved'
-            comment.save()
-            if comment.author:
-                comment.author.approved_comments_count += 1
-                comment.author.save()
-            messages.success(request, 'Commentaire approuvé.')
-        elif action == 'reject':
-            comment.status = 'rejected'
-            comment.save()
-            messages.info(request, 'Commentaire rejeté.')
-        return redirect('userprofile:admin_comments_moderation')
-    #  CORRECTION : préfixe userprofile/
-    return render(request, 'userprofile/admin_comments_moderation.html', {
-        'pending_comments': pending_comments,
         'hide_footer': True,
     })
 
@@ -691,17 +923,33 @@ def admin_works_management_view(request):
             work.status = 'published'
             work.published_at = timezone.now()
             work.save()
+            from catalogue.utils import log_audit
+            log_audit(request.user, 'work_status', target_type='Work', target_id=work.id, description=f"Publié: {work.title}", request=request)
             messages.success(request, f'Article "{work.title}" publié.')
         elif action == 'reject':
             work.status = 'rejected'
             work.save()
+            from catalogue.utils import log_audit
+            log_audit(request.user, 'work_status', target_type='Work', target_id=work.id, description=f"Rejeté: {work.title}", request=request)
             messages.info(request, f'Article "{work.title}" rejeté.')
+        elif action == 'delete':
+            title = work.title
+            work.delete()
+            from catalogue.utils import log_audit
+            log_audit(request.user, 'work_delete', target_type='Work', target_id=work.id, description=f"Supprimé: {title}", request=request)
+            messages.success(request, f'Article "{title}" supprimé définitivement.')
         elif action == 'draft':
             work.status = 'draft'
             work.save()
+            from catalogue.utils import log_audit
+            log_audit(request.user, 'work_status', target_type='Work', target_id=work.id, description=f"Brouillon: {work.title}", request=request)
             messages.info(request, f'Article "{work.title}" remis en brouillon.')
         return redirect('userprofile:admin_works_management')
-    #  CORRECTION : préfixe userprofile/
+    sidebar_stats = build_sidebar_stats(request.user)
+    stats = {
+        **sidebar_stats,
+        'total_works': works.count(),
+    }
     return render(request, 'userprofile/admin_works_management.html', {
         'works': works_page,
         'status_choices': Work.STATUS_CHOICES,
@@ -709,6 +957,7 @@ def admin_works_management_view(request):
         'current_status': status_filter,
         'current_type': type_filter,
         'hide_footer': True,
+        'stats': stats,
     })
 
 
@@ -719,16 +968,104 @@ def admin_import_logs_view(request):
     import_type = request.GET.get('type', '')
     if import_type:
         logs = logs.filter(import_type=import_type)
+
+    if request.GET.get('format') == 'errors':
+        log_id = request.GET.get('log_id')
+        if not log_id:
+            return JsonResponse({'errors': []})
+        try:
+            log = APIImportLog.objects.get(id=log_id)
+            return JsonResponse({'errors': log.get_error_details_list()})
+        except APIImportLog.DoesNotExist:
+            return JsonResponse({'errors': []})
+
     paginator = Paginator(logs, 20)
     page = request.GET.get('page', 1)
     try:
         logs_page = paginator.page(page)
     except EmptyPage:
         logs_page = paginator.page(paginator.num_pages)
+
+    from django.db.models import Sum, Count, Q
+    from django.utils import timezone
+    from datetime import timedelta
+
+    all_logs = APIImportLog.objects.all()
+    total = all_logs.count()
+    success_logs = all_logs.filter(status='success')
+    error_logs = all_logs.filter(status='error')
+    partial_logs = all_logs.filter(status='partial')
+    csv_logs = all_logs.filter(import_type='csv')
+    api_logs = all_logs.filter(import_type='api')
+
+    recent_30d = all_logs.filter(created_at__gte=timezone.now() - timedelta(days=30))
+    recent_7d = all_logs.filter(created_at__gte=timezone.now() - timedelta(days=7))
+
+    diag = {
+        'total': total,
+        'success_count': success_logs.count(),
+        'error_count': error_logs.count(),
+        'partial_count': partial_logs.count(),
+        'csv_count': csv_logs.count(),
+        'api_count': api_logs.count(),
+        'total_records_imported': all_logs.aggregate(s=Sum('imported_rows'))['s'] or 0,
+        'total_records_failed': all_logs.aggregate(s=Sum('error_rows'))['s'] or 0,
+        'last_30d_count': recent_30d.count(),
+        'last_7d_count': recent_7d.count(),
+        'last_30d_imported': recent_30d.aggregate(s=Sum('imported_rows'))['s'] or 0,
+        'last_7d_imported': recent_7d.aggregate(s=Sum('imported_rows'))['s'] or 0,
+        'last_error': error_logs.order_by('-created_at').first(),
+        'last_partial': partial_logs.order_by('-created_at').first(),
+    }
+
+    if diag['last_error'] and diag['last_error'].error_message:
+        diag['last_error'].short_msg = diag['last_error'].error_message[:120]
+    else:
+        diag['last_error'] = None
+
+    if diag['last_partial'] and diag['last_partial'].error_message:
+        diag['last_partial'].short_msg = diag['last_partial'].error_message[:120]
+    else:
+        diag['last_partial'] = None
+
+    if total > 0:
+        diag['success_rate'] = round((success_logs.count() / total) * 100, 1)
+    else:
+        diag['success_rate'] = 0
+
     #  CORRECTION : préfixe userprofile/
     return render(request, 'userprofile/admin_import_logs.html', {
         'logs': logs_page,
         'current_type': import_type,
+        'diag': diag,
+        'stats': build_sidebar_stats(request.user),
+        'hide_footer': True,
+    })
+
+
+@login_required
+@admin_required
+def admin_import_log_detail_view(request, log_id):
+    log = get_object_or_404(APIImportLog, id=log_id)
+    errors = log.get_error_details_list()
+    if request.GET.get('format') == 'errors_json':
+        data = {
+            'log_id': log.id,
+            'import_type': log.import_type,
+            'file_name': log.file_name,
+            'status': log.status,
+            'total_rows': log.total_rows,
+            'imported_rows': log.imported_rows,
+            'error_rows': log.error_rows,
+            'errors': errors,
+        }
+        response = JsonResponse(data, json_dumps_kwargs={'ensure_ascii': False, 'indent': 2})
+        response['Content-Disposition'] = f'attachment; filename="import_{log.id}_errors.json"'
+        return response
+    return render(request, 'userprofile/admin_import_log_detail.html', {
+        'log': log,
+        'errors': errors,
+        'stats': build_sidebar_stats(request.user),
         'hide_footer': True,
     })
 
@@ -791,5 +1128,6 @@ def admin_traceability_view(request):
         'q_work': q_work,
         'q_from': q_from,
         'q_to': q_to,
+        'stats': build_sidebar_stats(request.user),
         'hide_footer': True,
     })

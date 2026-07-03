@@ -5,518 +5,932 @@
 
 {% block extra_head %}
 <style>
-.page-header {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 1.75rem; flex-wrap: wrap; gap: .75rem;
-}
-.page-header h1 { font-size: 1.35rem; font-weight: 700; color: var(--text); }
-.page-header p { font-size: .82rem; color: var(--muted); margin-top: .15rem; }
+    .breadcrumb-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    .breadcrumb-nav a {
+        color: rgba(255,255,255,0.65);
+        text-decoration: none;
+        font-size: 0.8rem;
+        transition: color 0.2s;
+    }
+    .breadcrumb-nav a:hover {
+        color: #C79A5B;
+    }
+    .breadcrumb-nav .sep {
+        color: rgba(255,255,255,0.3);
+        font-size: 0.75rem;
+    }
+    .breadcrumb-nav .current {
+        color: #C79A5B;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
 
-.meta-row {
-  display: flex; gap: .75rem; flex-wrap: wrap; align-items: center;
-  margin-bottom: .75rem;
-}
-.meta-tag {
-  font-size: .72rem; font-weight: 600; padding: .2rem .65rem;
-  border-radius: 20px; display: inline-block;
-}
-.meta-tag.published { background: rgba(16,185,129,0.1); color: #059669; }
-.meta-tag.pending { background: rgba(245,158,11,0.1); color: #D97706; }
-.meta-tag.rejected { background: rgba(239,68,68,0.1); color: #DC2626; }
+    .work-hero {
+        background: #0F4C3A;
+        position: relative;
+        overflow: hidden;
+    }
+    .work-hero::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+        background-size: 60px 60px;
+        pointer-events: none;
+    }
 
-.work-card {
-  background: var(--surface); border-radius: 14px;
-  border: 1px solid var(--border); padding: 1.75rem; margin-bottom: 1.5rem;
-}
-.work-title {
-  font-family: 'Poppins'; font-size: 1.5rem; font-weight: 700;
-  color: var(--text); margin-bottom: .25rem;
-}
-.work-author { font-size: .85rem; color: var(--muted); }
-.work-author strong { color: var(--accent); }
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .kpi-card {
+        background: var(--surface);
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        padding: 1.25rem 1rem;
+        text-align: center;
+        transition: all 0.2s;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi-card:hover {
+        border-color: rgba(199,154,91,0.3);
+        box-shadow: 0 4px 14px rgba(15,76,58,0.05);
+        transform: translateY(-1px);
+    }
+    .kpi-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+    }
+    .kpi-icon.green { background: rgba(16,185,129,0.1); color: #10B981; }
+    .kpi-icon.blue  { background: rgba(59,130,246,0.1); color: #2563EB; }
+    .kpi-icon.gold  { background: rgba(199,154,91,0.1); color: #C79A5B; }
+    .kpi-icon.academic { background: rgba(15,76,58,0.1); color: #0F4C3A; }
+    .kpi-value {
+        font-family: 'Poppins';
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.1;
+    }
+    .kpi-label {
+        font-size: 0.68rem;
+        color: var(--muted);
+        margin-top: 0.3rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-weight: 600;
+    }
 
-.info-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr);
-  gap: 1rem; margin-bottom: 1.5rem;
-}
-.info-card {
-  background: var(--surface); border-radius: 14px;
-  border: 1px solid var(--border); padding: 1.25rem;
-  text-align: center;
-}
-.info-value {
-  font-family: 'Poppins'; font-size: 1.5rem; font-weight: 700;
-  color: var(--text); line-height: 1.2;
-}
-.info-label { font-size: .72rem; color: var(--muted); margin-top: .25rem; }
+    .content-card {
+        background: var(--surface);
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .content-card:last-child {
+        margin-bottom: 0;
+    }
+    .card-title {
+        font-family: 'Poppins';
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .card-title i {
+        color: var(--accent);
+        font-size: 0.9rem;
+    }
 
-.comment-form-card {
-  background: var(--surface); border-radius: 14px;
-  border: 1px solid var(--border); padding: 1.5rem; margin-bottom: 1.5rem;
-}
-.comment-form-card h3 {
-  font-family: 'Poppins'; font-size: .95rem; font-weight: 600;
-  color: var(--text); margin-bottom: 1rem;
-}
-.star-rating { display: flex; gap: .25rem; margin-bottom: .75rem; }
-.star-btn {
-  font-size: 1.5rem; color: #D1D5DB; background: none; border: none; cursor: pointer; transition: color .15s;
-}
-.star-btn.active { color: var(--gold); }
-.star-btn:hover { color: var(--gold); }
-.rating-label { font-size: .75rem; color: var(--muted); margin-left: .5rem; }
-.form-input {
-  width: 100%; padding: .55rem .85rem;
-  border: 1px solid var(--border); border-radius: 10px;
-  font-size: .85rem; background: var(--surface); color: var(--text);
-  transition: border .2s; outline: none; resize: vertical; min-height: 80px;
-  font-family: 'Inter', sans-serif;
-}
-.form-input:focus { border-color: var(--accent); }
-textarea.form-input { min-height: 80px; }
+    .comment-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .comment-item {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.1rem 1.25rem;
+        transition: all 0.2s;
+        margin-bottom: 0.75rem;
+    }
+    .comment-item:hover {
+        border-color: rgba(199,154,91,0.3);
+        box-shadow: 0 4px 14px rgba(15,76,58,0.04);
+    }
+    .comment-item.is-review { border-left: 3px solid var(--gold); }
+    .comment-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        flex-wrap: wrap;
+    }
+    .comment-author { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+    .comment-date { font-size: 0.68rem; color: var(--muted); }
+    .comment-stars { color: var(--gold); font-size: 0.85rem; }
+    .comment-badge {
+        font-size: 0.6rem;
+        font-weight: 700;
+        padding: 0.1rem 0.5rem;
+        border-radius: 12px;
+        text-transform: uppercase;
+    }
+    .comment-badge.review { background: rgba(199,154,91,0.15); color: var(--gold); }
+    .comment-badge.comment { background: rgba(59,130,246,0.1); color: #3B82F6; }
+    .comment-body {
+        font-size: 0.84rem;
+        color: #4B5563;
+        line-height: 1.6;
+        margin-bottom: 0.5rem;
+    }
+    .comment-actions {
+        display: flex;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .comment-actions button {
+        font-size: 0.7rem;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0.2rem 0.4rem;
+        transition: color 0.15s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    .btn-reply { color: var(--accent); }
+    .btn-edit { color: #3B82F6; }
+    .btn-delete { color: #EF4444; }
+    .btn-report { color: #D97706; }
+    .comment-actions button:hover { opacity: 0.7; }
+    .comment-replies {
+        margin-top: 0.5rem;
+        padding-left: 1.25rem;
+        border-left: 2px solid var(--border);
+    }
+    .comment-reply {
+        padding: 0.5rem 0;
+        font-size: 0.8rem;
+        color: var(--muted);
+    }
+    .comment-reply strong { color: var(--text); }
 
-.comment-list { display: flex; flex-direction: column; gap: .75rem; }
-.comment-item {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 14px; padding: 1.1rem 1.25rem; transition: all .2s;
-}
-.comment-item:hover { border-color: #C79A5B40; box-shadow: 0 4px 14px rgba(15,76,58,.04); }
-.comment-item.is-review { border-left: 3px solid var(--gold); }
-.comment-header {
-  display: flex; align-items: center; gap: .5rem;
-  margin-bottom: .5rem; flex-wrap: wrap;
-}
-.comment-author { font-size: .85rem; font-weight: 600; color: var(--text); }
-.comment-date { font-size: .68rem; color: var(--muted); }
-.comment-stars { color: var(--gold); font-size: .85rem; }
-.comment-badge {
-  font-size: .6rem; font-weight: 700; padding: .1rem .5rem;
-  border-radius: 12px; text-transform: uppercase;
-}
-.comment-badge.review { background: rgba(199,154,91,0.15); color: var(--gold); }
-.comment-badge.comment { background: rgba(59,130,246,0.1); color: var(--info); }
-.comment-body { font-size: .84rem; color: #4B5563; line-height: 1.6; margin-bottom: .5rem; }
-.comment-actions { display: flex; gap: .35rem; }
-.comment-replies {
-  margin-top: .5rem; padding-left: 1.25rem;
-  border-left: 2px solid #E5E7EB;
-}
-.comment-reply {
-  padding: .5rem 0; font-size: .8rem; color: var(--muted);
-}
-.comment-reply strong { color: var(--text); }
+    .comment-tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    #form-comment, #form-review {
+        margin-top: 0.5rem;
+    }
+    .comment-tab {
+        padding: 0.55rem 1.25rem;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+        transition: all 0.15s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    .comment-tab.active {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+    }
+    .comment-tab:hover:not(.active) {
+        background: var(--bg);
+        color: var(--text);
+    }
 
-.sidebar {
-  display: flex; flex-direction: column; gap: 1rem;
-}
-.side-card {
-  background: var(--surface); border-radius: 14px;
-  border: 1px solid var(--border); padding: 1.25rem;
-}
-.side-card h3 {
-  font-family: 'Poppins'; font-size: .9rem; font-weight: 600;
-  color: var(--text); margin-bottom: .75rem;
-}
-.btn-block {
-  display: flex; align-items: center; justify-content: center; gap: .5rem;
-  width: 100%; padding: .6rem; border-radius: 10px;
-  font-size: .8rem; font-weight: 600; text-decoration: none;
-  transition: all .15s; margin-bottom: .5rem;
-}
-.btn-primary { background: var(--accent); color: #fff; border: none; }
-.btn-primary:hover { opacity: .88; }
-.btn-outline { background: var(--surface); color: var(--accent); border: 1px solid var(--accent); }
-.btn-outline:hover { background: rgba(15,76,58,0.04); }
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    .form-label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 0.4rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 0.75rem;
+    }
+    #form-comment, #form-review {
+        animation: fadeIn 0.2s ease-out;
+    }
 
-@media (max-width: 768px) {
-  .info-grid { grid-template-columns: 1fr 1fr; }
-}
+    .login-prompt {
+        text-align: center;
+        padding: 2rem 1.5rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+        background: var(--bg);
+        border-radius: 12px;
+        border: 1px dashed var(--border);
+    }
+    .login-prompt p {
+        margin: 0;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.55rem 0.85rem;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-size: 0.85rem;
+        background: var(--surface);
+        color: var(--text);
+        transition: border 0.2s;
+        outline: none;
+        resize: vertical;
+        min-height: 80px;
+        font-family: 'Inter', sans-serif;
+    }
+    .form-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.08);
+    }
+    textarea.form-input { min-height: 80px; }
+
+    .star-rating { display: flex; gap: 0.25rem; margin-bottom: 0.75rem; align-items: center; }
+    .star-btn {
+        font-size: 1.5rem;
+        color: #D1D5DB;
+        background: none;
+        border: none;
+        cursor: pointer;
+        transition: color 0.15s;
+        padding: 0;
+    }
+    .star-btn.active { color: var(--gold); }
+    .star-btn:hover { color: var(--gold); }
+    .rating-label {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-left: 0.5rem;
+    }
+
+    .sidebar-section {
+        background: var(--surface);
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        padding: 1.25rem 1.25rem 1.25rem 0.75rem;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .sidebar-section:last-child {
+        margin-bottom: 0;
+    }
+    .sidebar-section h3 {
+        font-family: 'Poppins';
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .sidebar-section h3 i {
+        font-size: 0.85rem;
+    }
+
+    .action-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+        padding: 0.65rem;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.15s;
+        border: none;
+        cursor: pointer;
+        margin-bottom: 0.5rem;
+    }
+    .action-btn:last-child {
+        margin-bottom: 0;
+    }
+    .action-btn.primary {
+        background: var(--accent);
+        color: #fff;
+    }
+    .action-btn.primary:hover {
+        opacity: 0.88;
+    }
+    .action-btn.outline {
+        background: var(--surface);
+        color: var(--accent);
+        border: 1px solid var(--accent);
+    }
+    .action-btn.outline:hover {
+        background: rgba(15,76,58,0.04);
+    }
+    .action-btn.warning {
+        background: transparent;
+        color: #D97706;
+        border: 1px solid #D97706;
+    }
+    .action-btn.warning:hover {
+        background: rgba(217,119,6,0.04);
+    }
+    .action-btn.info {
+        background: var(--surface);
+        color: #2563EB;
+        border: 1px solid #2563EB;
+    }
+    .action-btn.info:hover {
+        background: rgba(37,99,235,0.04);
+    }
+
+    .review-form-divider {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 1rem 0;
+        color: var(--muted);
+        font-size: 0.75rem;
+    }
+    .review-form-divider::before,
+    .review-form-divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+    }
+
+    .star-hint {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-left: 0.5rem;
+        font-weight: 400;
+    }
 </style>
 {% endblock extra_head %}
 
 {% block content %}
-<div class="dash-layout">
-  {% include "userprofile/include/sidebar-dash.html" %}
-  <main class="main">
+{% include "include/nav.html" %}
 
-    <!-- Breadcrumb / Header -->
-    <div class="page-header">
-      <div class="max-w-3xl">
-        <h1 class="work-title">{{ work.title }}</h1>
-        <p class="work-author">Par <strong>{{ work.author.get_full_name|default:work.author.username }}</strong> · <span style="color:{{ work.category.color }};">{{ work.category.name }}</span></p>
-      </div>
-      <div class="flex items-center gap-2">
-        {% if user.is_authenticated and user == work.author %}
-        <a href="{% url 'catalogue:edit_work' work.slug %}" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-accent/10 text-accent hover:bg-accent/20 transition-colors">
-          <i class="fas fa-pen"></i> Modifier
-        </a>
-        {% endif %}
-      </div>
-    </div>
+<!-- ─── WORK HEADER ─── -->
+    <div class="work-hero">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8 py-6 sm:py-8">
+            <nav class="breadcrumb-nav" style="margin-bottom: 1.5rem;">
+            <a href="/">Accueil</a>
+            <span class="sep">/</span>
+            <a href="{% url 'catalogue:list' %}">Catalogue</a>
+            <span class="sep">/</span>
+            <span class="current">Oeuvre</span>
+        </nav>
 
-    <div class="meta-row">
-      <span class="meta-tag {{ work.status }}">{{ work.get_status_display }}</span>
-      <span style="font-size:.75rem;color:var(--muted);">{{ work.published_at|date:"d/m/Y"|default:"—" }}</span>
-      <span style="font-size:.75rem;color:var(--muted);">📖 {{ work.work_type|capfirst }}</span>
-      <span style="font-size:.75rem;color:var(--muted);">👁 {{ work.views_count }} vues</span>
-    </div>
-
-    <!-- Stats rapides -->
-    <div class="info-grid">
-      <div class="info-card">
-        <div class="flex items-center justify-center mb-2">
-          <i class="fas fa-eye text-accent text-lg"></i>
-        </div>
-        <div class="info-value">{{ work.views_count }}</div>
-        <div class="info-label">Vues</div>
-      </div>
-      <div class="info-card">
-        <div class="flex items-center justify-center mb-2">
-          <i class="fas fa-download text-primary text-lg"></i>
-        </div>
-        <div class="info-value">{{ work.downloads_count }}</div>
-        <div class="info-label">Téléchargements</div>
-      </div>
-      <div class="info-card">
-        <div class="flex items-center justify-center mb-2">
-          <i class="fas fa-comments text-accent text-lg"></i>
-        </div>
-        <div class="info-value">{{ comments|length }}</div>
-        <div class="info-label">Commentaires</div>
-      </div>
-    </div>
-
-<div style="display:grid;grid-template-columns:1fr 300px;gap:1.5rem;align-items:start;">
-       <!-- Colonne principale -->
-       <div>
-         <!-- Résumé -->
-         <div class="work-card">
-           <h2 class="font-poppins text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-             <i class="fas fa-align-left text-accent"></i>
-             Résumé
-           </h2>
-           <p style="font-size:.85rem;color:#4B5563;line-height:1.7;">{{ work.abstract }}</p>
-           {% if tags_list %}
-           <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem;">
-             {% for tag in tags_list %}
-             <span style="font-size:.7rem;padding:.2rem .6rem;border-radius:15px;background:#F3F4F6;color:#6B7280;">{{ tag }}</span>
-             {% endfor %}
-           </div>
-           {% endif %}
-         </div>
-
-        <!-- Formulaire de commentaire / critique -->
-        <div class="comment-form-card">
-          {% if user.is_authenticated %}
-          <div style="display:flex;gap:.5rem;margin-bottom:1rem;">
-            <button type="button" id="tab-comment" onclick="switchTab('comment')" style="padding:.5rem 1.1rem;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:#fff;transition:all .15s;">
-              💬 Commentaire
-            </button>
-            <button type="button" id="tab-review" onclick="switchTab('review')" style="padding:.5rem 1.1rem;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--muted);transition:all .15s;">
-              ⭐ Critique
-            </button>
-          </div>
-
-          <!-- Formulaire Commentaire -->
-          <form id="form-comment" method="post" action="{% url 'catalogue:add_comment' %}">
-            {% csrf_token %}
-            <input type="hidden" name="work_id" value="{{ work.id }}">
-            <textarea name="content" class="form-input" placeholder="Votre commentaire (minimum 10 caractères)..." required minlength="10" style="width:100%;padding:.55rem .85rem;border:1px solid var(--border);border-radius:10px;font-size:.85rem;font-family:inherit;resize:vertical;min-height:80px;"></textarea>
-            <div style="display:flex;justify-content:flex-end;margin-top:.75rem;">
-              <button type="submit" class="btn-primary" style="padding:.5rem 1.25rem;font-size:.8rem;">
-                <i class="fas fa-paper-plane"></i> Commenter
-              </button>
+        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5" style="padding-bottom: 0.5rem;">
+            <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span class="meta-tag {{ work.status }}">{{ work.get_status_display }}</span>
+                    {% if work.category %}
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="color:{{ work.category.color }}; background-color:{{ work.category.color }}20;">
+                        {{ work.category.name }}
+                    </span>
+                    {% endif %}
+                    <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-white/10 text-white/80">
+                        {{ work.get_work_type_display }}
+                    </span>
+                </div>
+                <h1 class="text-white font-poppins font-bold text-2xl sm:text-3xl leading-tight mb-3" style="font-family:'Poppins',sans-serif;">
+                    {{ work.title }}
+                </h1>
+                <p class="text-white/70 text-sm">
+                    Par <span class="text-white font-medium">{{ work.author.get_full_name|default:work.author.username }}</span>
+                    {% if work.institution %}
+                    · <i class="fas fa-university text-white/50"></i> {{ work.institution }}
+                    {% endif %}
+                </p>
+                <div class="flex flex-wrap items-center gap-3 mt-5 pt-4 border-t border-white/10">
+                    <span class="meta-pill">
+                        <i class="fas fa-calendar-alt"></i> {{ work.published_at|date:"d/m/Y"|default:"—" }}
+                    </span>
+                    <span class="meta-pill">
+                        <i class="fas fa-eye"></i> {{ work.views_count }} vues
+                    </span>
+                    <span class="meta-pill">
+                        <i class="fas fa-download"></i> {{ work.downloads_count|default:0 }} téléchargements
+                    </span>
+                    {% if work.pages %}
+                    <span class="meta-pill">
+                        <i class="fas fa-file-alt"></i> {{ work.pages }} pages
+                    </span>
+                    {% endif %}
+                </div>
             </div>
-          </form>
-
-          <!-- Formulaire Critique -->
-          <form id="form-review" method="post" action="{% url 'catalogue:add_review' work.slug %}" style="display:none;">
-            {% csrf_token %}
-            <div class="star-rating" id="star-rating">
-              {% for i in "12345"|make_list %}
-              <button type="button" class="star-btn" data-value="{{ forloop.counter }}">★</button>
-              {% endfor %}
-              <input type="hidden" name="rating" id="rating-input" value="0">
-              <span class="rating-label" id="rating-label" style="font-size:.75rem;color:var(--muted);margin-left:.5rem;">Optionnel — cliquez pour noter</span>
+            <div class="flex items-center gap-2">
+                {% if user.is_authenticated and user == work.author %}
+                <a href="{% url 'catalogue:edit_work' work.slug %}" class="action-btn info" style="width:auto;padding:0.55rem 1.25rem;">
+                    <i class="fas fa-pen"></i> Modifier
+                </a>
+                {% endif %}
             </div>
-            <textarea name="content" class="form-input" placeholder="Votre critique (minimum 10 caractères)..." required minlength="10" style="width:100%;padding:.55rem .85rem;border:1px solid var(--border);border-radius:10px;font-size:.85rem;font-family:inherit;resize:vertical;margin-top:.6rem;min-height:80px;"></textarea>
-            <div style="display:flex;justify-content:flex-end;margin-top:.75rem;">
-              <button type="submit" class="btn-primary" style="padding:.5rem 1.25rem;font-size:.8rem;">
-                <i class="fas fa-paper-plane"></i> Publier la critique
-              </button>
-            </div>
-          </form>
-          {% else %}
-          <p style="font-size:.82rem;color:var(--muted);text-align:center;padding:1.5rem 0;">
-            <a href="{% url 'userprofile:login' %}?next={{ request.path }}" style="color:var(--accent);font-weight:600;">Connectez-vous</a> pour commenter ou critiquer cet article.
-          </p>
-          {% endif %}
         </div>
+    </div>
+</div>
 
-        <!-- Liste des commentaires + critiques -->
-<div class="comment-list">
-           {% for comment in comments %}
-           <div class="comment-item {% if comment.is_review %}is-review{% endif %}">
-             <div class="comment-header">
-               <span class="comment-author">{{ comment.author.get_full_name|default:comment.author.username }}</span>
-               {% if comment.is_review %}
-               <span class="comment-stars">
-                 {% for i in "12345"|make_list %}
-                   {% if forloop.counter <= comment.rating %}★{% else %}☆{% endif %}
-                 {% endfor %}
-               </span>
-               <span class="comment-badge review">Critique</span>
-               {% else %}
-               <span class="comment-badge comment">Commentaire</span>
-               {% endif %}
-               <span class="comment-date">{{ comment.created_at|date:"d/m/Y" }}</span>
-             </div>
-             <p class="comment-body">{{ comment.content }}</p>
-             <div class="comment-actions" style="display:flex;gap:.3rem;flex-wrap:wrap;align-items:center;">
+<!-- ─── MAIN CONTENT ─── -->
+<main class="max-w-7xl mx-auto px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+        <!-- ─── COLONNE PRINCIPALE ─── -->
+        <div class="lg:col-span-2 space-y-6">
+
+            <!-- Stats KPI -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon green"><i class="fas fa-eye"></i></div>
+                    <div class="kpi-value">{{ work.views_count }}</div>
+                    <div class="kpi-label">Vues</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon blue"><i class="fas fa-download"></i></div>
+                    <div class="kpi-value">{{ work.downloads_count|default:0 }}</div>
+                    <div class="kpi-label">Téléchargements</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon gold"><i class="fas fa-comment-dots"></i></div>
+                    <div class="kpi-value">{{ comments|length }}</div>
+                    <div class="kpi-label">Commentaires</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon academic"><i class="fas fa-star"></i></div>
+                    <div class="kpi-value">{{ reviews_count|default:0 }}</div>
+                    <div class="kpi-label">Appréciations</div>
+                </div>
+            </div>
+
+            <!-- Résumé -->
+            <div class="content-card">
+                <h2 class="card-title">
+                    <i class="fas fa-align-left"></i> Résumé
+                </h2>
+                <div style="font-size:0.9rem;color:#4B5563;line-height:1.8;">
+                    {{ work.abstract|linebreaks|default:"Aucun résumé disponible." }}
+                </div>
+                {% if tags_list %}
+                <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);">
+                    {% for tag in tags_list %}
+                    <span style="font-size:0.7rem;padding:0.2rem 0.7rem;border-radius:15px;background:var(--bg);color:var(--muted);">{{ tag }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Contenu -->
+            {% if work.content %}
+            <div class="content-card">
+                <h2 class="card-title">
+                    <i class="fas fa-file-alt"></i> Contenu
+                </h2>
+                <div style="font-size:0.9rem;color:#4B5563;line-height:1.8;">
+                    {{ work.content|linebreaks }}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Formulaire de commentaire / appréciation -->
+            <div class="content-card">
                 {% if user.is_authenticated %}
-                <button onclick="toggleReplyForm({{ comment.id }})" style="font-size:.7rem;color:var(--accent);background:none;border:none;cursor:pointer;padding:.2rem .4rem;">
-                  <i class="fas fa-reply"></i> Répondre
-                </button>
-                {% endif %}
-                {% if user == comment.author %}
-                <button onclick="editComment({{ comment.id }})" style="font-size:.7rem;color:var(--info);background:none;border:none;cursor:pointer;padding:.2rem .4rem;">
-                  <i class="fas fa-pen"></i> Modifier
-                </button>
-                <form method="post" action="{% url 'catalogue:delete_comment' comment.id %}" style="display:inline;" onsubmit="return confirm('Supprimer ce commentaire ?')">
-                  {% csrf_token %}
-                  <button type="submit" style="font-size:.7rem;color:var(--danger);background:none;border:none;cursor:pointer;padding:.2rem .4rem;">
-                    <i class="fas fa-trash"></i> Supprimer
-                  </button>
+                <div class="comment-tabs">
+                    <button type="button" class="comment-tab active" onclick="switchTab('comment', this)">
+                        <i class="fas fa-comment"></i> Commentaire
+                    </button>
+                    <button type="button" class="comment-tab" onclick="switchTab('review', this)">
+                        <i class="fas fa-star"></i> Appréciation
+                    </button>
+                </div>
+
+                <form id="form-comment" method="post" action="{% url 'catalogue:add_comment' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="work_id" value="{{ work.id }}">
+                    <div class="form-group">
+                        <textarea name="content" class="form-input" placeholder="Votre commentaire (minimum 10 caractères)..." required minlength="10"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="action-btn primary" style="width:auto;padding:0.55rem 1.25rem;">
+                            <i class="fas fa-paper-plane"></i> Commenter
+                        </button>
+                    </div>
                 </form>
+
+                <form id="form-review" method="post" action="{% url 'catalogue:add_review' work.slug %}" style="display:none;">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="form-label">Note attribuée</label>
+                        <div class="star-rating" id="star-rating">
+                            {% for i in "12345"|make_list %}
+                            <button type="button" class="star-btn" data-value="{{ forloop.counter }}">★</button>
+                            {% endfor %}
+                            <input type="hidden" name="rating" id="rating-input" value="0">
+                            <span class="rating-label" id="rating-label">Optionnel</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <textarea name="content" class="form-input" placeholder="Votre appréciation (minimum 10 caractères)..." required minlength="10"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="action-btn primary" style="width:auto;padding:0.55rem 1.25rem;">
+                            <i class="fas fa-paper-plane"></i> Publier l'appréciation
+                        </button>
+                    </div>
+                </form>
+                {% else %}
+                <div class="login-prompt">
+                    <p>
+                        <a href="{% url 'userprofile:login' %}?next={{ request.path }}" style="color:var(--accent);font-weight:600;">Connectez-vous</a>
+                        pour commenter ou apprécier cette œuvre.
+                    </p>
+                </div>
                 {% endif %}
-                {% if user.is_authenticated and user != comment.author %}
-                <button onclick="reportComment({{ comment.id }})" style="font-size:.7rem;color:#D97706;background:none;border:none;cursor:pointer;padding:.2rem .4rem;">
-                  <i class="fas fa-flag"></i> Signaler
+            </div>
+
+            <!-- Liste des commentaires / appréciations -->
+            <div class="content-card">
+                <h3 class="card-title">
+                    <i class="fas fa-comments"></i> Commentaires &amp; appréciations
+                    <span style="font-size:0.75rem;font-weight:500;color:var(--muted);margin-left:auto;">{{ comments|length }}</span>
+                </h3>
+                <div class="comment-list">
+                    {% for comment in comments %}
+                    <div class="comment-item {% if comment.is_review %}is-review{% endif %}">
+                        <div class="comment-header">
+                            <span class="comment-author">{{ comment.author.get_full_name|default:comment.author.username }}</span>
+                            {% if comment.is_review %}
+                            <span class="comment-stars">
+                                {% for i in "12345"|make_list %}
+                                {% if forloop.counter <= comment.rating %}★{% else %}☆{% endif %}
+                                {% endfor %}
+                            </span>
+                            <span class="comment-badge review">Appréciation</span>
+                            {% else %}
+                            <span class="comment-badge comment">Commentaire</span>
+                            {% endif %}
+                            <span class="comment-date">{{ comment.created_at|date:"d/m/Y" }}</span>
+                        </div>
+                        <p class="comment-body">{{ comment.content }}</p>
+                        <div class="comment-actions">
+                            {% if user.is_authenticated %}
+                            <button onclick="toggleReplyForm({{ comment.id }})" class="btn-reply">
+                                <i class="fas fa-reply"></i> Répondre
+                            </button>
+                            {% endif %}
+                            {% if user == comment.author %}
+                            <button onclick="editComment({{ comment.id }})" class="btn-edit">
+                                <i class="fas fa-pen"></i> Modifier
+                            </button>
+                            <form method="post" action="{% url 'catalogue:delete_comment' comment.id %}" style="display:inline;" onsubmit="return confirm('Supprimer ce commentaire ?')">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-delete">
+                                    <i class="fas fa-trash"></i> Supprimer
+                                </button>
+                            </form>
+                            {% endif %}
+                            {% if user.is_authenticated and user != comment.author %}
+                            <button onclick="reportComment({{ comment.id }})" class="btn-report">
+                                <i class="fas fa-flag"></i> Signaler
+                            </button>
+                            {% endif %}
+                        </div>
+                        {% if user.is_authenticated %}
+                        <div id="reply-form-{{ comment.id }}" style="display:none;margin-top:0.75rem;">
+                            <form method="post" action="{% url 'catalogue:add_comment' %}" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                                {% csrf_token %}
+                                <input type="hidden" name="work_id" value="{{ work.id }}">
+                                <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                                <input type="text" name="content" placeholder="Votre réponse..." style="flex:1;padding:0.4rem 0.7rem;border-radius:8px;border:1px solid var(--border);font-size:0.78rem;min-width:200px;" required minlength="10">
+                                <button type="submit" style="padding:0.4rem 0.7rem;border-radius:8px;background:var(--accent);color:#fff;border:none;font-size:0.72rem;cursor:pointer;">Répondre</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                        {% if user == comment.author %}
+                        <div id="edit-form-{{ comment.id }}" style="display:none;margin-top:0.75rem;">
+                            <form method="post" action="{% url 'catalogue:edit_comment' comment.id %}" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                                {% csrf_token %}
+                                <input type="hidden" name="work_id" value="{{ work.id }}">
+                                {% if comment.is_review %}
+                                <input type="number" name="rating" value="{{ comment.rating }}" min="0" max="5" style="width:60px;padding:0.4rem 0.5rem;border-radius:8px;border:1px solid var(--border);font-size:0.78rem;" title="Note sur 5">
+                                {% endif %}
+                                <input type="text" name="content" value="{{ comment.content }}" style="flex:1;padding:0.4rem 0.7rem;border-radius:8px;border:1px solid var(--border);font-size:0.78rem;min-width:200px;" required>
+                                <button type="submit" style="padding:0.4rem 0.7rem;border-radius:8px;background:var(--accent);color:#fff;border:none;font-size:0.72rem;cursor:pointer;">Enregistrer</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                        {% for reply in comment.replies.all %}
+                        <div class="comment-reply">
+                            <strong>{{ reply.author.get_full_name|default:reply.author.username }}</strong>
+                            · {{ reply.created_at|date:"d/m/Y" }}
+                            <p style="margin-top:0.2rem;">{{ reply.content }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% empty %}
+                    <div style="text-align:center;padding:2.5rem 1.5rem;color:var(--muted);font-size:0.85rem;background:var(--surface);border-radius:14px;border:1px solid var(--border);">
+                        <i class="fas fa-comments" style="font-size:2rem;color:var(--gold);margin-bottom:0.75rem;display:block;"></i>
+                        Aucun commentaire pour le moment. Soyez le premier !
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── SIDEBAR ─── -->
+        <aside class="space-y-6" style="margin-top: 9.5rem;">
+            <!-- Note moyenne -->
+            <div class="sidebar-section">
+                <h3><i class="fas fa-star" style="color:var(--gold);"></i> Note moyenne</h3>
+                {% if average_rating %}
+                <div style="display:flex;align-items:center;gap:0.6rem;">
+                    <span style="font-size:1.4rem;color:var(--gold);">
+                        {% for i in "12345"|make_list %}
+                        {% if forloop.counter <= average_rating|floatformat:0|add:"0" %}★{% else %}☆{% endif %}
+                        {% endfor %}
+                    </span>
+                    <span style="font-size:1.05rem;font-weight:700;color:var(--text);">{{ average_rating|floatformat:1 }}/5</span>
+                </div>
+                <p style="font-size:0.72rem;color:var(--muted);margin-top:0.4rem;">Basé sur {{ reviews_count }} appréciation{{ reviews_count|pluralize }}</p>
+                {% else %}
+                <p style="font-size:0.85rem;color:var(--muted);">Aucune note pour le moment.</p>
+                {% endif %}
+            </div>
+
+            <!-- Institution -->
+            {% if work.institution %}
+            <div class="sidebar-section">
+                <h3><i class="fas fa-university" style="color:var(--accent);"></i> Institution</h3>
+                <p style="font-size:0.85rem;color:var(--text);">{{ work.institution }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Pages -->
+            {% if work.pages %}
+            <div class="sidebar-section">
+                <h3><i class="fas fa-file-alt" style="color:var(--accent);"></i> Pages</h3>
+                    <p style="font-size:0.85rem;color:var(--text);">{{ work.pages }} pages</p>
+            </div>
+            {% endif %}
+
+            <!-- Actions -->
+            <div class="sidebar-section">
+                <h3><i class="fas fa-bolt" style="color:var(--accent);"></i> Actions</h3>
+                {% if work.file %}
+                <button onclick="openPdfPreview('{{ work.file.url }}')" class="action-btn primary">
+                    <i class="fas fa-eye"></i> Aperçu PDF
+                </button>
+                <a href="{{ work.file.url }}" class="action-btn outline" download>
+                    <i class="fas fa-download"></i> Télécharger
+                </a>
+                {% endif %}
+                {% if user.is_authenticated %}
+                <button onclick="flagSpoiler('{{ work.slug }}')" class="action-btn warning">
+                    <i class="fas fa-exclamation-triangle"></i> Signaler un spoiler
                 </button>
                 {% endif %}
-              </div>
-              {% if user.is_authenticated %}
-              <div id="reply-form-{{ comment.id }}" style="display:none;margin-top:.5rem;">
-                <form method="post" action="{% url 'catalogue:add_comment' %}" style="display:flex;gap:.5rem;flex-wrap:wrap;">
-                  {% csrf_token %}
-                  <input type="hidden" name="work_id" value="{{ work.id }}">
-                  <input type="hidden" name="parent_id" value="{{ comment.id }}">
-                  <input type="text" name="content" placeholder="Votre réponse..." style="flex:1;padding:.4rem .7rem;border-radius:8px;border:1px solid var(--border);font-size:.78rem;min-width:200px;" required minlength="10">
-                  <button type="submit" style="padding:.4rem .7rem;border-radius:8px;background:var(--accent);color:#fff;border:none;font-size:.72rem;cursor:pointer;">Répondre</button>
-                </form>
-              </div>
-              {% endif %}
-              {% if user == comment.author %}
-              <div id="edit-form-{{ comment.id }}" style="display:none;margin-top:.5rem;">
-               <form method="post" action="{% url 'catalogue:edit_comment' comment.id %}" style="display:flex;gap:.5rem;flex-wrap:wrap;">
-                 {% csrf_token %}
-                 <input type="hidden" name="work_id" value="{{ work.id }}">
-                 {% if comment.is_review %}
-                 <input type="number" name="rating" value="{{ comment.rating }}" min="0" max="5" style="width:50px;padding:.4rem .5rem;border-radius:8px;border:1px solid var(--border);font-size:.78rem;" title="Note sur 5">
-                 {% endif %}
-                 <input type="text" name="content" value="{{ comment.content }}" style="flex:1;padding:.4rem .7rem;border-radius:8px;border:1px solid var(--border);font-size:.78rem;min-width:200px;" required>
-                 <button type="submit" style="padding:.4rem .7rem;border-radius:8px;background:var(--accent);color:#fff;border:none;font-size:.72rem;cursor:pointer;">Enregistrer</button>
-               </form>
-             </div>
-             {% endif %}
-             {% for reply in comment.replies.all %}
-             <div class="comment-reply">
-               <strong>{{ reply.author.get_full_name|default:reply.author.username }}</strong> · {{ reply.created_at|date:"d/m/Y" }}
-               <p style="margin-top:.2rem;">{{ reply.content }}</p>
-             </div>
-             {% endfor %}
-           </div>
-           {% empty %}
-           <div style="text-align:center;padding:2rem;color:var(--muted);font-size:.85rem;">
-             Aucun commentaire pour le moment. Soyez le premier !
-           </div>
-           {% endfor %}
-         </div>
-       </div>
-
-       <!-- Sidebar actions -->
-       <aside class="sidebar">
-         <div class="side-card">
-           <h3>Actions</h3>
-           {% if work.file %}
-           <button onclick="openPdfPreview('{{ work.file.url }}')" class="btn-block btn-primary">
-             <i class="fas fa-eye"></i> Aperçu PDF
-           </button>
-           <a href="{{ work.file.url }}" class="btn-block btn-outline" download>
-             <i class="fas fa-download"></i> Télécharger ({{ work.file.size|filesizeformat }})
-           </a>
-           {% endif %}
-           {% if user.is_authenticated %}
-           <button onclick="flagSpoiler('{{ work.slug }}')" class="btn-block btn-outline" style="color:#D97706;border-color:#D97706;">
-             <i class="fas fa-exclamation-triangle"></i> Signaler un spoiler
-           </button>
-           {% endif %}
-           <a href="{% url 'catalogue:list' %}" class="btn-block btn-outline">
-             <i class="fas fa-arrow-left"></i> Catalogue
-           </a>
-           <a href="{% url 'catalogue:work_versions' work.slug %}" class="btn-block btn-outline">
-             <i class="fas fa-history"></i> Historique versions
-           </a>
-         </div>
-
-         <div class="side-card">
-           <h3>Note moyenne</h3>
-           {% if average_rating %}
-           <div style="display:flex;align-items:center;gap:.5rem;">
-             <span style="font-size:1.25rem;color:var(--gold);">
-               {% for i in "12345"|make_list %}
-                 {% if forloop.counter <= average_rating|floatformat:0|add:"0" %}★{% else %}☆{% endif %}
-               {% endfor %}
-             </span>
-             <span style="font-size:1rem;font-weight:700;color:var(--text);">{{ average_rating|floatformat:1 }}/5</span>
-           </div>
-           <p style="font-size:.7rem;color:var(--muted);margin-top:.35rem;">Basé sur {{ reviews_count }} critique{{ reviews_count|pluralize }}</p>
-           {% else %}
-           <p style="font-size:.8rem;color:var(--muted);">Aucune note pour le moment.</p>
-           {% endif %}
-         </div>
-
-         {% if work.institution %}
-         <div class="side-card">
-           <h3>Institution</h3>
-           <p style="font-size:.85rem;color:var(--text);">{{ work.institution }}</p>
-         </div>
-         {% endif %}
-         {% if work.pages %}
-         <div class="side-card">
-           <h3>Pages</h3>
-           <p style="font-size:.85rem;color:var(--text);">{{ work.pages }}</p>
-         </div>
-         {% endif %}
-       </aside>
-     </div>
-   </main>
- </div>
+                <a href="{% url 'catalogue:list' %}" class="action-btn outline">
+                    <i class="fas fa-arrow-left"></i> Catalogue
+                </a>
+                <a href="{% url 'catalogue:work_versions' work.slug %}" class="action-btn outline">
+                    <i class="fas fa-history"></i> Historique versions
+                </a>
+                {% if user.is_authenticated and user == work.author %}
+                <a href="{% url 'catalogue:edit_work' work.slug %}" class="action-btn info">
+                    <i class="fas fa-pen"></i> Modifier l'œuvre
+                </a>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+</main>
 
 <script>
-function switchTab(tab) {
-  var formComment = document.getElementById('form-comment');
-  var formReview = document.getElementById('form-review');
-  var tabComment = document.getElementById('tab-comment');
-  var tabReview = document.getElementById('tab-review');
-  if (tab === 'comment') {
-    formComment.style.display = 'block';
-    formReview.style.display = 'none';
-    tabComment.style.background = 'var(--accent)';
-    tabComment.style.color = '#fff';
-    tabComment.style.borderColor = 'var(--accent)';
-    tabReview.style.background = 'var(--surface)';
-    tabReview.style.color = 'var(--muted)';
-    tabReview.style.borderColor = 'var(--border)';
-  } else {
-    formComment.style.display = 'none';
-    formReview.style.display = 'block';
-    tabReview.style.background = 'var(--accent)';
-    tabReview.style.color = '#fff';
-    tabReview.style.borderColor = 'var(--accent)';
-    tabComment.style.background = 'var(--surface)';
-    tabComment.style.color = 'var(--muted)';
-    tabComment.style.borderColor = 'var(--border)';
-  }
+function switchTab(tab, btn) {
+    const tabs = document.querySelectorAll('.comment-tab');
+    const formComment = document.getElementById('form-comment');
+    const formReview = document.getElementById('form-review');
+
+    tabs.forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+
+    if (tab === 'comment') {
+        formComment.style.display = 'block';
+        formReview.style.display = 'none';
+    } else {
+        formComment.style.display = 'none';
+        formReview.style.display = 'block';
+    }
 }
 
 const starButtons = document.querySelectorAll('.star-btn');
 if (starButtons.length) {
-  starButtons.forEach(btn => {
-    btn.addEventListener('click', function() {
-      const val = parseInt(this.dataset.value);
-      document.getElementById('rating-input').value = val;
-      document.getElementById('rating-label').textContent = val + ' / 5 étoiles';
-      starButtons.forEach(b => {
-        b.classList.toggle('active', parseInt(b.dataset.value) <= val);
-      });
+    starButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const val = parseInt(this.dataset.value);
+            document.getElementById('rating-input').value = val;
+            const labels = ['', '1 étoile', '2 étoiles', '3 étoiles', '4 étoiles', '5 étoiles'];
+            document.getElementById('rating-label').textContent = val > 0 ? labels[val] : 'Cliquez pour noter';
+            starButtons.forEach(b => {
+                const bVal = parseInt(b.dataset.value);
+                b.classList.toggle('active', bVal <= val);
+            });
+        });
+        btn.addEventListener('mouseenter', function() {
+            const val = parseInt(this.dataset.value);
+            starButtons.forEach(b => {
+                const bVal = parseInt(b.dataset.value);
+                b.style.color = bVal <= val ? 'var(--gold, #C79A5B)' : '#D1D5DB';
+            });
+        });
+        btn.addEventListener('mouseleave', function() {
+            const currentVal = parseInt(document.getElementById('rating-input').value || 0);
+            starButtons.forEach(b => {
+                const bVal = parseInt(b.dataset.value);
+                b.style.color = bVal <= currentVal ? 'var(--gold, #C79A5B)' : '#D1D5DB';
+            });
+        });
     });
-  });
 }
 
-function toggleReplyForm(id) {
-  const el = document.getElementById('reply-form-' + id);
-  if (el) el.style.display = el.style.display === 'none' ? 'flex' : 'none';
-}
+window.toggleReplyForm = function(id) {
+    const el = document.getElementById('reply-form-' + id);
+    if (el) {
+        el.style.display = el.style.display === 'none' ? 'flex' : 'none';
+    }
+};
 
-function editComment(id) {
-  const form = document.getElementById('edit-form-' + id);
-  if (form) form.style.display = form.style.display === 'none' ? 'flex' : 'none';
-}
+window.editComment = function(id) {
+    const form = document.getElementById('edit-form-' + id);
+    if (form) {
+        form.style.display = form.style.display === 'none' ? 'flex' : 'none';
+    }
+};
 
-function reportComment(id) {
-  const reason = prompt('Raison du signalement :\n1. Spam\n2. Harcèlement\n3. Spoiler non signalé\n4. Plagiat\n5. Autre\n\nEntrez le numéro (1-5) :');
-  if (!reason) return;
-  const reasons = ['spam', 'spam', 'harassment', 'spoiler', 'plagiarism', 'other'];
-  const idx = parseInt(reason);
-  if (isNaN(idx) || idx < 1 || idx > 5) return;
-  const form = document.createElement('form');
-  form.method = 'POST';
-  form.action = '/catalogue/comment/' + id + '/signaler/';
-  const csrf = document.createElement('input');
-  csrf.type = 'hidden';
-  csrf.name = 'csrfmiddlewaretoken';
-  csrf.value = '{{ csrf_token }}';
-  form.appendChild(csrf);
-  const reasonInput = document.createElement('input');
-  reasonInput.type = 'hidden';
-  reasonInput.name = 'reason';
-  reasonInput.value = reasons[idx];
-  form.appendChild(reasonInput);
-  document.body.appendChild(form);
-  form.submit();
-}
+window.reportComment = function(id) {
+    const reason = prompt(
+        'Raison du signalement :\n\n' +
+        '1. Spam\n' +
+        '2. Harcèlement\n' +
+        '3. Spoiler non signalé\n' +
+        '4. Plagiat\n' +
+        '5. Autre\n\n' +
+        'Entrez le numéro (1-5) :'
+    );
+    if (!reason) return;
+    const reasons = ['', 'spam', 'harassment', 'spoiler', 'plagiarism', 'other'];
+    const idx = parseInt(reason);
+    if (isNaN(idx) || idx < 1 || idx > 5) {
+        alert('Veuillez entrer un numéro entre 1 et 5.');
+        return;
+    }
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/catalogue/comment/' + id + '/signaler/';
+    const csrf = document.createElement('input');
+    csrf.type = 'hidden';
+    csrf.name = 'csrfmiddlewaretoken';
+    csrf.value = '{{ csrf_token }}';
+    form.appendChild(csrf);
+    const reasonInput = document.createElement('input');
+    reasonInput.type = 'hidden';
+    reasonInput.name = 'reason';
+    reasonInput.value = reasons[idx];
+    form.appendChild(reasonInput);
+    document.body.appendChild(form);
+    form.submit();
+};
 
-function flagSpoiler(slug) {
-  const reason = prompt('Pourquoi signaler ce spoiler ? (optionnel)');
-  const form = document.createElement('form');
-  form.method = 'POST';
-  form.action = '/catalogue/' + slug + '/spoiler/';
-  const csrf = document.createElement('input');
-  csrf.type = 'hidden';
-  csrf.name = 'csrfmiddlewaretoken';
-  csrf.value = '{{ csrf_token }}';
-  form.appendChild(csrf);
-  const reasonInput = document.createElement('input');
-  reasonInput.type = 'hidden';
-  reasonInput.name = 'reason';
-  reasonInput.value = reason || '';
-  form.appendChild(reasonInput);
-  document.body.appendChild(form);
-  form.submit();
-}
+window.flagSpoiler = function(slug) {
+    const reason = prompt('Décrivez brièvement le spoiler (optionnel) :');
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/catalogue/' + slug + '/spoiler/';
+    const csrf = document.createElement('input');
+    csrf.type = 'hidden';
+    csrf.name = 'csrfmiddlewaretoken';
+    csrf.value = '{{ csrf_token }}';
+    form.appendChild(csrf);
+    const reasonInput = document.createElement('input');
+    reasonInput.type = 'hidden';
+    reasonInput.name = 'reason';
+    reasonInput.value = reason || '';
+    form.appendChild(reasonInput);
+    document.body.appendChild(form);
+    form.submit();
+};
 
-// PDF Preview Modal
-function openPdfPreview(url) {
-  const modal = document.createElement('div');
-  modal.id = 'pdf-modal';
-  modal.className = 'fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4';
-  modal.innerHTML = `
-    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="flex items-center justify-between p-4 border-b border-border">
-        <h3 class="font-poppins text-lg font-semibold text-foreground">Aperçu du document</h3>
-        <button onclick="closePdfPreview()" class="p-2 rounded-lg hover:bg-secondary transition-colors">
-          <i class="fas fa-times text-muted-foreground"></i>
-        </button>
-      </div>
-      <div class="flex-1 overflow-auto p-4">
-        <iframe src="${url}" class="w-full h-full min-h-[70vh] border border-border rounded-lg" style="background:#f8f9fa;"></iframe>
-      </div>
-      <div class="p-4 border-t border-border flex justify-end gap-2">
-        <button onclick="closePdfPreview()" class="px-4 py-2 rounded-lg text-sm font-medium border border-border hover:bg-secondary transition-colors">Fermer</button>
-        <a href="${url}" download class="px-4 py-2 rounded-lg text-sm font-medium bg-primary text-white hover:opacity-90 transition-opacity">Télécharger</a>
-      </div>
-    </div>
-  `;
-  document.body.appendChild(modal);
-  document.body.style.overflow = 'hidden';
-}
+window.openPdfPreview = function(url) {
+    if (!url) {
+        alert('Aucun fichier PDF disponible pour cet article.');
+        return;
+    }
+    const modal = document.getElementById('pdf-modal');
+    const iframe = document.getElementById('pdf-preview-frame');
+    const downloadLink = document.getElementById('pdf-download-link');
+    if (modal && iframe && downloadLink) {
+        iframe.src = url;
+        downloadLink.href = url;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+    }
+};
 
-function closePdfPreview() {
-  const modal = document.getElementById('pdf-modal');
-  if (modal) modal.remove();
-  document.body.style.overflow = '';
+window.closePdfPreview = function() {
+    const modal = document.getElementById('pdf-modal');
+    const iframe = document.getElementById('pdf-preview-frame');
+    if (modal && iframe) {
+        iframe.src = '';
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+    }
+};
+
+// Fermer modal PDF au clic extérieur ou Escape
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closePdfPreview();
+});
+document.addEventListener('click', function(e) {
+    const modal = document.getElementById('pdf-modal');
+    if (modal && !modal.classList.contains('hidden') && e.target === modal) {
+        closePdfPreview();
+    }
+});
+
+if (!document.getElementById('animation-styles')) {
+    const style = document.createElement('style');
+    style.id = 'animation-styles';
+    style.textContent = `
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    `;
+    document.head.appendChild(style);
 }
 </script>
+
+<!-- PDF Preview Modal -->
+<div id="pdf-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="flex items-center justify-between p-4 border-b" style="border-color:var(--border);">
+            <h3 class="font-poppins text-lg font-semibold" style="color:var(--text);">
+                <i class="fas fa-file-pdf" style="color:#DC2626;"></i> Aperçu du document
+            </h3>
+            <button onclick="closePdfPreview()" class="p-2 rounded-lg transition-colors hover:bg-gray-100" style="color:var(--muted);">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="flex-1 overflow-auto p-4" style="background:#F9FAFB;">
+            <iframe id="pdf-preview-frame" src="" class="w-full h-full min-h-[70vh] border rounded-lg" style="border-color:var(--border);background:#fff;"></iframe>
+        </div>
+        <div class="p-4 flex justify-end gap-2 border-t" style="border-top:1px solid var(--border);">
+            <button onclick="closePdfPreview()" class="px-4 py-2 rounded-lg text-sm font-medium border transition-colors hover:bg-gray-50" style="border-color:var(--border);color:var(--text);background:var(--surface);">Fermer</button>
+            <a id="pdf-download-link" href="#" download class="px-4 py-2 rounded-lg text-sm font-medium transition-opacity hover:opacity-90" style="background:var(--accent);color:#fff;">Télécharger</a>
+        </div>
+    </div>
+</div>
+
 {% endblock content %}
-{% block footer %}{% endblock footer %}
+
+{% block footer %}
+{% include "include/footer.html" %}
+{% endblock footer %}

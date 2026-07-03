@@ -1,4 +1,12 @@
 {% extends "core/base.html" %}
+{% block extra_head %}
+<style>
+  @media (max-width: 1024px) {
+    .catalog-layout { flex-direction: column !important; }
+    .catalog-layout aside { width: 100% !important; flex: none !important; }
+  }
+</style>
+{% endblock extra_head %}
 {% block content%}
 
 {% include "include/nav.html" %}
@@ -39,7 +47,7 @@
 
     <!-- ─── MAIN CONTENT ─── -->
     <div class="max-w-[1440px] mx-auto px-8 py-8">
-        <div class="flex gap-8 items-start">
+        <div class="catalog-layout flex gap-8 items-start">
 
             <!-- ─── FILTER SIDEBAR ─── -->
             <aside class="w-[280px] flex-none">
@@ -201,23 +209,39 @@
 
                 <!-- ─── PAGINATION ─── -->
                 <div class="flex items-center justify-center gap-1.5 mt-10">
-                    <button class="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors">
+                    {% if works.has_previous %}
+                    <a href="?page={{ works.previous_page_number }}" class="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors">
                         <i class="fas fa-chevron-left"></i>
                         Précédent
-                    </button>
+                    </a>
+                    {% else %}
+                    <span class="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border text-sm font-medium text-muted-foreground/50 cursor-not-allowed">
+                        <i class="fas fa-chevron-left"></i>
+                        Précédent
+                    </span>
+                    {% endif %}
 
                     <div class="flex items-center gap-1">
-                        <button class="w-9 h-9 rounded-lg text-sm font-medium transition-all bg-primary text-white shadow-sm">1</button>
-                        <button class="w-9 h-9 rounded-lg text-sm font-medium transition-all text-muted-foreground hover:bg-secondary hover:text-foreground">2</button>
-                        <button class="w-9 h-9 rounded-lg text-sm font-medium transition-all text-muted-foreground hover:bg-secondary hover:text-foreground">3</button>
-                        <span class="px-2 py-2 text-muted-foreground text-sm">…</span>
-                        <button class="w-9 h-9 rounded-lg text-sm font-medium transition-all text-muted-foreground hover:bg-secondary hover:text-foreground">12</button>
+                        {% for num in works.paginator.page_range %}
+                            {% if works.number == num %}
+                            <span class="w-9 h-9 rounded-lg text-sm font-medium transition-all bg-primary text-white shadow-sm border border-primary flex items-center justify-center">{{ num }}</span>
+                            {% else %}
+                            <a href="?page={{ num }}" class="w-9 h-9 rounded-lg text-sm font-medium transition-all text-muted-foreground hover:bg-secondary hover:text-foreground border border-border flex items-center justify-center">{{ num }}</a>
+                            {% endif %}
+                        {% endfor %}
                     </div>
 
-                    <button class="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors">
+                    {% if works.has_next %}
+                    <a href="?page={{ works.next_page_number }}" class="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors">
                         Suivant
                         <i class="fas fa-chevron-right"></i>
-                    </button>
+                    </a>
+                    {% else %}
+                    <span class="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border text-sm font-medium text-muted-foreground/50 cursor-not-allowed">
+                        Suivant
+                        <i class="fas fa-chevron-right"></i>
+                    </span>
+                    {% endif %}
                 </div>
             </div>
         </div>

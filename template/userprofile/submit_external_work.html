@@ -1,0 +1,249 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Proposition externe · Mémoire Écrite{% endblock %}
+
+{% block extra_head %}
+<style>
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.75rem;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+.page-header h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #1F2937;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.page-header h1 i { color: #2563EB; }
+.page-header .subtitle {
+    color: #6B7280;
+    font-size: .82rem;
+    margin-top: .15rem;
+}
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 1rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #6B7280;
+    border: 1px solid #e5e7eb;
+    background: white;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+.btn-back:hover {
+    background: #f3f4f6;
+    border-color: #0F4C3A40;
+    color: #1F2937;
+}
+
+.form-panel {
+    background: white;
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    padding: 1.75rem;
+}
+.form-panel h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1F2937;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+.form-panel h2 i { color: #2563EB; }
+.form-section {
+    margin-bottom: 1.5rem;
+}
+.form-section-title {
+    font-size: .85rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: .75rem;
+    padding-bottom: .4rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+.form-group {
+    margin-bottom: 1rem;
+}
+.form-group label {
+    display: block;
+    font-size: .78rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: .3rem;
+}
+.form-group input[type="text"],
+.form-group input[type="number"],
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: .55rem .85rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: .85rem;
+    color: #1F2937;
+    background: #f9fafb;
+    transition: all 0.2s;
+}
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #2563EB;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+.form-group textarea { resize: vertical; }
+.required { color: #DC2626; }
+.errorlist {
+    color: #DC2626;
+    font-size: .72rem;
+    margin-top: .25rem;
+    list-style: none;
+    padding: 0;
+}
+.alert-info {
+    background: #EFF6FF;
+    border: 1px solid #DBEAFE;
+    color: #1E40AF;
+    padding: .75rem 1rem;
+    border-radius: 8px;
+    font-size: .82rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+}
+.alert-info i { margin-top: .1rem; }
+.form-actions {
+    display: flex;
+    gap: .75rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e5e7eb;
+}
+.btn-submit {
+    padding: .6rem 1.75rem;
+    background: #2563EB;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn-submit:hover { background: #1D4ED8; }
+.btn-cancel {
+    padding: .6rem 1.75rem;
+    background: #f3f4f6;
+    color: #4B5563;
+    border: none;
+    border-radius: 8px;
+    font-size: .85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+.btn-cancel:hover { background: #e5e7eb; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-layout">
+    {% include "userprofile/include/sidebar-dash.html" %}
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-inbox"></i> Proposition externe</h1>
+                <div class="subtitle">Soumettez une œuvre pour validation par l'équipe</div>
+            </div>
+            <a href="{% url 'userprofile:dashboard' %}" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+        </div>
+
+        <div class="alert-info">
+            <i class="fas fa-info-circle"></i>
+            <span>Votre proposition sera examinée par notre équipe de modération. Vous serez notifié(e) de la décision. En cas d'acceptation, l'œuvre sera publiée sur la plateforme.</span>
+        </div>
+
+        <div class="form-panel">
+            <h2><i class="fas fa-file-alt"></i> Détails de l'œuvre</h2>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="form-section">
+                    <div class="form-section-title">Informations générales</div>
+                    <div class="form-group">
+                        <label for="{{ form.title.id_for_label }}">Titre <span class="required">*</span></label>
+                        {{ form.title }}
+                        {% if form.title.errors %}<ul class="errorlist">{{ form.title.errors }}</ul>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.abstract.id_for_label }}">Résumé <span class="required">*</span></label>
+                        {{ form.abstract }}
+                        {% if form.abstract.errors %}<ul class="errorlist">{{ form.abstract.errors }}</ul>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.category.id_for_label }}">Domaine <span class="required">*</span></label>
+                        {{ form.category }}
+                        {% if form.category.errors %}<ul class="errorlist">{{ form.category.errors }}</ul>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.work_type.id_for_label }}">Type d'œuvre <span class="required">*</span></label>
+                        {{ form.work_type }}
+                        {% if form.work_type.errors %}<ul class="errorlist">{{ form.work_type.errors }}</ul>{% endif %}
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="form-section-title">Détails complémentaires</div>
+                    <div class="form-group">
+                        <label for="{{ form.tags.id_for_label }}">Mots-clés</label>
+                        {{ form.tags }}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.language.id_for_label }}">Langue</label>
+                        {{ form.language }}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.institution.id_for_label }}">Institution</label>
+                        {{ form.institution }}
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="form-section-title">Message à l'équipe</div>
+                    <div class="form-group">
+                        <label for="{{ form.note.id_for_label }}">Note (optionnelle)</label>
+                        {{ form.note }}
+                        {% if form.note.errors %}<ul class="errorlist">{{ form.note.errors }}</ul>{% endif %}
+                        <span style="font-size:.72rem;color:#6B7280;">Ajoutez un contexte ou des informations supplémentaires pour faciliter la modération.</span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-paper-plane"></i> Soumettre la proposition
+                    </button>
+                    <a href="{% url 'userprofile:dashboard' %}" class="btn-cancel">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+{% endblock %}
+{% block footer %}{% endblock footer %}

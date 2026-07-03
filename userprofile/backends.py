@@ -1,6 +1,7 @@
 from django.contrib.auth.backends import ModelBackend
 from django.contrib.auth import get_user_model
 from django.utils import timezone
+from catalogue.models import APIKey
 
 User = get_user_model()
 
@@ -28,3 +29,27 @@ class CustomAuthBackend(ModelBackend):
                 user.locked_at = timezone.now()
             user.save(update_fields=['failed_login_attempts', 'locked_at'])
         return None
+
+
+class APIKeyAuthBackend:
+    """Authentication backend for API key authentication."""
+    
+    def authenticate(self, request, api_key=None, **kwargs):
+        if api_key is None:
+            return None
+        try:
+            key_obj = APIKey.objects.select_related('user').get(
+                key=api_key,
+                is_active=True
+            )
+            key_obj.last_used_at = timezone.now()
+            key_obj.save(update_fields=['last_used_at'])
+            return key_obj.user
+        except APIKey.DoesNotExist:
+            return None
+    
+    def get_user(self, user_id):
+        try:
+            return User._default_manager.get(pk=user_id)
+        except User.DoesNotExist:
+            return None

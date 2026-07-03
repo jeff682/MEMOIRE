@@ -34,21 +34,64 @@
       {% endif %}
 
       <div style="background:#EFF6FF;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:.82rem;color:#1E40AF;border-left:3px solid #2563EB;">
-        <i class="fas fa-info-circle"></i> <strong>Colonnes requises :</strong> titre, auteur, categorie, resume, mots_cles, langue, pages, institution. Téléchargez le <a href="#" style="color:#2563EB;text-decoration:underline;">modèle CSV</a> pour commencer.
+        <i class="fas fa-info-circle"></i> <strong>Colonnes attendues :</strong> titre, auteur, categorie, resume, mots_cles, langue, pages, institution. Téléchargez le <a href="/user/admin/import-csv/template/" style="color:#2563EB;text-decoration:underline;">modèle CSV</a> pour commencer.
       </div>
 
-      <form method="post" enctype="multipart/form-data">
+      <form method="post" enctype="multipart/form-data" id="importForm">
         {% csrf_token %}
-        <div style="border:2px dashed var(--border);border-radius:14px;padding:2rem;text-align:center;transition:all .2s;margin-bottom:1rem;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
-          <input type="file" name="csv_file" accept=".csv" required style="position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;">
-          <i class="fas fa-cloud-upload-alt" style="font-size:2.5rem;color:var(--gold);display:block;margin-bottom:.5rem;"></i>
-          <p style="font-size:.85rem;font-weight:600;color:var(--text);">Glissez votre fichier ici ou cliquez pour parcourir</p>
-          <span style="font-size:.72rem;color:var(--muted);">Format .csv uniquement — max 10 Mo</span>
+        <div id="dropZone" style="border:2px dashed var(--border);border-radius:14px;padding:2rem;text-align:center;transition:all .2s;margin-bottom:1.25rem;position:relative;">
+          <input type="file" name="csv_file" accept=".csv" required id="csvFileInput" style="position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;top:0;left:0;">
+          <i class="fas fa-cloud-upload-alt" style="font-size:2.5rem;color:var(--gold);display:block;margin-bottom:.5rem;" id="uploadIcon"></i>
+          <p style="font-size:.85rem;font-weight:600;color:var(--text);" id="uploadText">Glissez votre fichier ici ou cliquez pour parcourir</p>
+          <span style="font-size:.72rem;color:var(--muted);" id="uploadHint">Format .csv uniquement — max 10 Mo</span>
         </div>
-        <button type="submit" class="btn btn-accept" style="padding:.55rem 1.5rem;font-size:.85rem;">
-          <i class="fas fa-upload"></i> Lancer l'import
+        <button type="submit" class="btn btn-accept" id="submitBtn" style="padding:.6rem 1.6rem;font-size:.86rem;">
+          <i class="fas fa-upload" id="submitIcon"></i> <span id="submitText">Lancer l'import</span>
         </button>
       </form>
+
+      <script>
+        (function() {
+          var form = document.getElementById('importForm');
+          var fileInput = document.getElementById('csvFileInput');
+          var dropZone = document.getElementById('dropZone');
+          var uploadText = document.getElementById('uploadText');
+          var uploadHint = document.getElementById('uploadHint');
+          var uploadIcon = document.getElementById('uploadIcon');
+          var submitBtn = document.getElementById('submitBtn');
+          var submitText = document.getElementById('submitText');
+
+          if (fileInput && fileInput.files && fileInput.files[0]) {
+            uploadText.textContent = fileInput.files[0].name;
+            uploadHint.textContent = (fileInput.files[0].size / 1024 / 1024).toFixed(2) + ' Mo';
+            dropZone.style.borderColor = 'var(--accent)';
+            dropZone.style.background = 'rgba(15, 76, 58, 0.02)';
+          }
+
+          fileInput.addEventListener('change', function() {
+            if (fileInput.files && fileInput.files[0]) {
+              uploadText.textContent = fileInput.files[0].name;
+              uploadHint.textContent = (fileInput.files[0].size / 1024 / 1024).toFixed(2) + ' Mo';
+              dropZone.style.borderColor = 'var(--accent)';
+              dropZone.style.background = 'rgba(15, 76, 58, 0.02)';
+            } else {
+              uploadText.textContent = 'Glissez votre fichier ici ou cliquez pour parcourir';
+              uploadHint.textContent = 'Format .csv uniquement — max 10 Mo';
+              dropZone.style.borderColor = 'var(--border)';
+              dropZone.style.background = 'transparent';
+            }
+          });
+
+          form.addEventListener('submit', function() {
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.7';
+            submitBtn.style.cursor = 'not-allowed';
+            submitText.textContent = 'Import en cours...';
+            var icon = submitBtn.querySelector('i');
+            if (icon) icon.className = 'fas fa-spinner fa-spin';
+          });
+        })();
+      </script>
 
       <div style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border);">
         <div style="font-size:.78rem;font-weight:600;color:var(--text);margin-bottom:.5rem;">

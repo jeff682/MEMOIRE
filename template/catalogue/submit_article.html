@@ -4,77 +4,125 @@
 {% block title %}Soumettre un article · Mémoire Écrite{% endblock %}
 
 {% block extra_head %}
+<link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
 <style>
-.page-header {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 1.75rem; flex-wrap: wrap; gap: .75rem;
-}
-.page-header h1 { font-size: 1.35rem; font-weight: 700; color: var(--text); }
-.page-header p { font-size: .82rem; color: var(--muted); margin-top: .15rem; }
+    .page-header {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 2rem; flex-wrap: wrap; gap: .75rem;
+    }
+    .page-header h1 {
+        font-size: 1.5rem; font-weight: 700; color: var(--text);
+        font-family: 'Poppins', sans-serif;
+    }
+    .page-header .subtitle {
+        font-size: .85rem; color: var(--muted); margin-top: .25rem;
+    }
 
-.form-card {
-  background: var(--surface); border-radius: 16px;
-  border: 1px solid var(--border); padding: 2rem; max-width: 900px;
-}
-.form-section { margin-bottom: 2rem; }
-.form-section:last-child { margin-bottom: 0; }
-.form-section-title {
-  font-family: 'Poppins'; font-size: .82rem; font-weight: 600;
-  color: var(--accent); text-transform: uppercase; letter-spacing: .06em;
-  margin-bottom: 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--border);
-}
-.form-section-title i { margin-right: .4rem; }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
-.form-group { margin-bottom: 1rem; }
-.form-group label {
-  display: block; font-size: .78rem; font-weight: 600;
-  color: var(--text); margin-bottom: .4rem;
-}
-.form-input {
-  width: 100%; padding: .55rem .85rem;
-  border: 1px solid var(--border); border-radius: 10px;
-  font-size: .85rem; background: var(--surface); color: var(--text);
-  transition: border .2s, box-shadow .2s; outline: none;
-  font-family: 'Inter', sans-serif;
-}
-.form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15,76,58,.07); }
-textarea.form-input { resize: vertical; min-height: 100px; }
-select.form-input {
-  appearance: none; cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right .8rem center; padding-right: 2.5rem;
-}
-.help-text { font-size: .68rem; color: var(--muted); margin-top: .3rem; }
-.file-upload {
-  border: 2px dashed var(--border); border-radius: 14px;
-  padding: 2rem; text-align: center; transition: all .2s;
-  cursor: pointer; background: #FAFBFC;
-}
-.file-upload:hover { border-color: var(--gold); background: #FEFCF8; }
-.file-upload i { font-size: 2rem; color: var(--gold); margin-bottom: .5rem; }
-.file-upload .upload-title { font-size: .85rem; font-weight: 600; margin-bottom: .25rem; }
-.file-upload .upload-hint { font-size: .72rem; color: var(--muted); }
-.errorlist { color: #DC2626; font-size: .72rem; margin-top: .3rem; list-style: none; padding: 0; }
-.errorlist li { padding: .2rem 0; }
-.btn-row {
-  display: flex; gap: .75rem; justify-content: flex-end;
-  margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border);
-}
-.btn-cancel {
-  padding: .55rem 1.25rem; border-radius: 10px;
-  border: 1px solid var(--border); background: var(--surface);
-  color: var(--muted); font-size: .82rem; font-weight: 600;
-  text-decoration: none; transition: all .15s;
-}
-.btn-cancel:hover { border-color: var(--muted); color: var(--text); }
-.btn-submit {
-  padding: .55rem 1.5rem; border-radius: 10px;
-  background: var(--accent); color: #fff;
-  font-size: .82rem; font-weight: 600; border: none;
-  cursor: pointer; transition: all .15s;
-}
-.btn-submit:hover { opacity: .88; }
+    .form-card {
+        background: var(--surface); border-radius: 16px;
+        border: 1px solid var(--border); padding: 2.5rem; max-width: 900px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .form-section { margin-bottom: 2.5rem; }
+    .form-section:last-child { margin-bottom: 0; }
+    .form-section-title {
+        font-family: 'Poppins'; font-size: .85rem; font-weight: 600;
+        color: var(--accent); text-transform: uppercase; letter-spacing: .06em;
+        margin-bottom: 1.25rem; padding-bottom: .75rem; border-bottom: 1px solid var(--border);
+        display: flex; align-items: center; gap: .5rem;
+    }
+    .form-section-title i { font-size: .9rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label {
+        display: block; font-size: .8rem; font-weight: 600;
+        color: var(--text); margin-bottom: .5rem;
+    }
+    .form-group label .required { color: #EF4444; margin-left: .2rem; }
+    .form-input {
+        width: 100%; padding: .6rem .9rem;
+        border: 1px solid var(--border); border-radius: 10px;
+        font-size: .85rem; background: var(--surface); color: var(--text);
+        transition: border .2s, box-shadow .2s; outline: none;
+        font-family: 'Inter', sans-serif;
+    }
+    .form-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(15,76,58,.08);
+    }
+    textarea.form-input { resize: vertical; min-height: 120px; line-height: 1.6; }
+    select.form-input {
+        appearance: none; cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+        background-repeat: no-repeat; background-position: right .9rem center; padding-right: 2.5rem;
+    }
+    .help-text {
+        font-size: .72rem; color: var(--muted); margin-top: .4rem;
+        display: flex; align-items: center; gap: .35rem;
+    }
+    .help-text i { font-size: .65rem; }
+
+    .ql-wrapper { border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+    .ql-wrapper .ql-toolbar { border-radius: 0; border-color: var(--border) !important; }
+    .ql-wrapper .ql-container { border-radius: 0; border-color: var(--border) !important; min-height: 250px; }
+    .ql-wrapper .ql-editor { min-height: 250px; font-size: .9rem; }
+
+    .file-upload {
+        border: 2px dashed var(--border); border-radius: 14px;
+        padding: 2.5rem; text-align: center; transition: all .2s;
+        cursor: pointer; background: #FAFBFC; position: relative;
+    }
+    .file-upload:hover { border-color: var(--gold); background: #FEFCF8; }
+    .file-upload.has-file { border-color: #10B981; background: #F0FDF4; border-style: solid; }
+    .file-upload i { font-size: 2.5rem; color: var(--gold); margin-bottom: .75rem; display: block; }
+    .file-upload .upload-title { font-size: .9rem; font-weight: 600; margin-bottom: .35rem; color: var(--text); }
+    .file-upload .upload-hint { font-size: .72rem; color: var(--muted); }
+    .file-upload input[type="file"] {
+        position: absolute; inset: 0; opacity: 0; cursor: pointer;
+    }
+
+    .errorlist { color: #DC2626; font-size: .72rem; margin-top: .4rem; list-style: none; padding: 0; background: #FEF2F2; border-radius: 6px; padding: .5rem .75rem; }
+    .errorlist li { padding: .15rem 0; }
+    .errorlist li::before { content: "⚠ "; }
+
+    .btn-row {
+        display: flex; gap: .75rem; justify-content: flex-end;
+        margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border);
+    }
+    .btn-cancel {
+        padding: .6rem 1.5rem; border-radius: 10px;
+        border: 1px solid var(--border); background: var(--surface);
+        color: var(--muted); font-size: .82rem; font-weight: 600;
+        text-decoration: none; transition: all .15s;
+        display: inline-flex; align-items: center; gap: .5rem;
+    }
+    .btn-cancel:hover { border-color: var(--muted); color: var(--text); background: var(--bg); }
+    .btn-submit {
+        padding: .6rem 1.75rem; border-radius: 10px;
+        background: var(--accent); color: #fff;
+        font-size: .82rem; font-weight: 600; border: none;
+        cursor: pointer; transition: all .15s;
+        display: inline-flex; align-items: center; gap: .5rem;
+    }
+    .btn-submit:hover { opacity: .88; transform: translateY(-1px); }
+
+    .messages-wrap { margin-bottom: 1.5rem; }
+    .messages-wrap .alert {
+        padding: .75rem 1rem; border-radius: 10px; font-size: .82rem;
+        display: flex; align-items: center; gap: .5rem;
+    }
+    .alert-success { background: #D1FAE5; color: #065F46; border: 1px solid #10B98140; }
+    .alert-error { background: #FEE2E2; color: #991B1B; border: 1px solid #EF444440; }
+    .alert-info { background: #DBEAFE; color: #1E40AF; border: 1px solid #2563EB40; }
+
+    @media (max-width: 768px) {
+        .form-row-3 { grid-template-columns: 1fr; }
+        .form-row { grid-template-columns: 1fr; }
+        .form-card { padding: 1.5rem; }
+        .btn-row { flex-direction: column-reverse; }
+        .btn-cancel, .btn-submit { width: 100%; justify-content: center; }
+    }
 </style>
 {% endblock extra_head %}
 
@@ -82,86 +130,217 @@ select.form-input {
 <div class="dash-layout">
   {% include "userprofile/include/sidebar-dash.html" %}
   <main class="main">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8 py-8">
+        <!-- Header -->
+        <header class="page-header">
+            <div>
+                <h1>{% if editing %}Modifier l'article{% else %}Soumettre un article{% endif %}</h1>
+                <p class="subtitle">{% if editing %}Mettez à jour votre travail{% else %}Déposez votre travail pour validation et publication{% endif %}</p>
+            </div>
+            <a href="{% url 'userprofile:dashboard' %}" class="btn-cancel">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+        </header>
 
-    <div class="page-header">
-      <div>
-        <h1>📝 Soumettre un article</h1>
-        <p>Déposez votre travail pour publication</p>
-      </div>
-      <a href="{% url 'userprofile:dashboard' %}" class="btn-cancel">
-        <i class="fas fa-arrow-left"></i> Dashboard
-      </a>
+        {% if messages %}
+        <div class="messages-wrap">
+            {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-error{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %}">
+                <i class="fas {% if message.tags == 'error' %}fa-exclamation-circle{% elif message.tags == 'success' %}fa-check-circle{% else %}fa-info-circle{% endif %}"></i>
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-card">
+            <form method="post" enctype="multipart/form-data" id="submit-article-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                <div class="errorlist" style="margin-bottom:1.5rem;">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <!-- Informations générales -->
+                <div class="form-section">
+                    <div class="form-section-title">
+                        <i class="fas fa-info-circle"></i> Informations générales
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.title.id_for_label }}">
+                            Titre <span class="required">*</span>
+                        </label>
+                        {{ form.title }}
+                        {% if form.title.errors %}<ul class="errorlist">{{ form.title.errors }}</ul>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.abstract.id_for_label }}">
+                            Résumé <span class="required">*</span>
+                        </label>
+                        {{ form.abstract }}
+                        {% if form.abstract.errors %}<ul class="errorlist">{{ form.abstract.errors }}</ul>{% endif %}
+                        <p class="help-text"><i class="fas fa-lightbulb"></i> Résumez votre article en quelques lignes</p>
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.content.id_for_label }}">
+                            Contenu de l'article <span class="required">*</span>
+                        </label>
+                        {{ form.content }}
+                        {% if form.content.errors %}<ul class="errorlist">{{ form.content.errors }}</ul>{% endif %}
+                        <p class="help-text"><i class="fas fa-lightbulb"></i> Rédigez le texte intégral de votre article. Vous pouvez utiliser l'éditeur enrichi ci-dessus.</p>
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.category.id_for_label }}">
+                            Catégorie <span class="required">*</span>
+                        </label>
+                        {{ form.category }}
+                        {% if form.category.errors %}<ul class="errorlist">{{ form.category.errors }}</ul>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.tags.id_for_label }}">Mots-clés</label>
+                        {{ form.tags }}
+                        <p class="help-text"><i class="fas fa-lightbulb"></i> Séparez les mots-clés par des virgules</p>
+                    </div>
+                </div>
+
+                <!-- Métadonnées -->
+                <div class="form-section">
+                    <div class="form-section-title">
+                        <i class="fas fa-cog"></i> Métadonnées
+                    </div>
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="{{ form.work_type.id_for_label }}">
+                                Type <span class="required">*</span>
+                            </label>
+                            {{ form.work_type }}
+                            {% if form.work_type.errors %}<ul class="errorlist">{{ form.work_type.errors }}</ul>{% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.language.id_for_label }}">
+                                Langue <span class="required">*</span>
+                            </label>
+                            {{ form.language }}
+                            {% if form.language.errors %}<ul class="errorlist">{{ form.language.errors }}</ul>{% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.pages.id_for_label }}">Pages</label>
+                            {{ form.pages }}
+                            {% if form.pages.errors %}<ul class="errorlist">{{ form.pages.errors }}</ul>{% endif %}
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.institution.id_for_label }}">Institution</label>
+                        {{ form.institution }}
+                        {% if form.institution.errors %}<ul class="errorlist">{{ form.institution.errors }}</ul>{% endif %}
+                    </div>
+                </div>
+
+                <!-- Document -->
+                <div class="form-section">
+                    <div class="form-section-title">
+                        <i class="fas fa-file-pdf"></i> Document
+                    </div>
+                    <div class="file-upload" id="file-upload-zone">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <div class="upload-title">Déposez votre fichier PDF</div>
+                        <div class="upload-hint">PDF uniquement — max 50 Mo</div>
+                        {{ form.file }}
+                        {% if form.file.errors %}<ul class="errorlist" style="margin-top:.75rem;">{{ form.file.errors }}</ul>{% endif %}
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="btn-row">
+                    <a href="{% url 'userprofile:dashboard' %}" class="btn-cancel">
+                        <i class="fas fa-times"></i> Annuler
+                    </a>
+                    <button type="submit" class="btn-submit" name="submit" value="submit">
+                        {% if editing and work.status == 'published' %}
+                            <i class="fas fa-save"></i> Enregistrer
+                        {% else %}
+                            <i class="fas fa-paper-plane"></i> Soumettre pour validation
+                        {% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
+</div>
 
-    <div class="form-card">
-      <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
+<script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const textarea = document.querySelector('textarea[name="content"]');
+    if (textarea && !window.quillInstance) {
+        const wrapper = textarea.closest('.ql-wrapper') || textarea;
+        window.quillInstance = new Quill(wrapper, {
+            theme: 'snow',
+            modules: {
+                toolbar: [
+                    ['bold','italic','underline','strike'],
+                    [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                    [{ 'header': [1, 2, 3, false] }],
+                    ['link','clean']
+                ]
+            },
+            placeholder: 'Rédigez votre article ici...'
+        });
+        const form = textarea.closest('form');
+        if (!form.querySelector('input[name="content"]')) {
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = 'content';
+            form.appendChild(hidden);
+        }
+        form.addEventListener('submit', function() {
+            const hidden = form.querySelector('input[name="content"]');
+            if (hidden && window.quillInstance) {
+                hidden.value = window.quillInstance.root.innerHTML;
+            }
+        });
+    }
 
-         <div class="form-section">
-           <div class="form-section-title"><i class="fas fa-info-circle"></i> Informations générales</div>
-           <div class="form-group">
-             <label for="{{ form.title.id_for_label }}">Titre</label>
-             {{ form.title }}
-             {% if form.title.errors %}<ul class="errorlist">{{ form.title.errors }}</ul>{% endif %}
-           </div>
-           <div class="form-group">
-             <label for="{{ form.abstract.id_for_label }}">Résumé</label>
-             {{ form.abstract }}
-             {% if form.abstract.errors %}<ul class="errorlist">{{ form.abstract.errors }}</ul>{% endif %}
-           </div>
-           <div class="form-group">
-             <label for="{{ form.content.id_for_label }}">Contenu de l'article</label>
-             {{ form.content }}
-             {% if form.content.errors %}<ul class="errorlist">{{ form.content.errors }}</ul>{% endif %}
-             <p class="help-text">Rédigez le texte intégral de votre article ici.</p>
-           </div>
-           <div class="form-group">
-             <label for="{{ form.tags.id_for_label }}">Mots-clés</label>
-             {{ form.tags }}
-           </div>
-         </div>
+    const fileInput = document.querySelector('input[type="file"]');
+    const fileZone = document.getElementById('file-upload-zone');
+    if (fileInput && fileZone) {
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files.length > 0) {
+                fileZone.classList.add('has-file');
+                fileZone.querySelector('.upload-title').textContent = this.files[0].name;
+                fileZone.querySelector('.upload-hint').textContent = formatSize(this.files[0].size);
+            } else {
+                fileZone.classList.remove('has-file');
+                fileZone.querySelector('.upload-title').textContent = 'Déposez votre fichier PDF';
+                fileZone.querySelector('.upload-hint').textContent = 'PDF uniquement — max 50 Mo';
+            }
+        });
+        fileZone.addEventListener('dragover', function(e) {
+            e.preventDefault(); this.style.borderColor = 'var(--gold)'; this.style.background = '#FEFCF8';
+        });
+        fileZone.addEventListener('dragleave', function() {
+            this.style.borderColor = ''; this.style.background = '';
+        });
+        fileZone.addEventListener('drop', function(e) {
+            e.preventDefault(); this.style.borderColor = ''; this.style.background = '';
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                fileInput.dispatchEvent(new Event('change'));
+            }
+        });
+    }
+});
 
-        <div class="form-section">
-          <div class="form-section-title"><i class="fas fa-cog"></i> Métadonnées</div>
-          <div class="form-row-3">
-            <div class="form-group">
-              <label for="{{ form.work_type.id_for_label }}">Type</label>
-              {{ form.work_type }}
-            </div>
-            <div class="form-group">
-              <label for="{{ form.language.id_for_label }}">Langue</label>
-              {{ form.language }}
-            </div>
-            <div class="form-group">
-              <label for="{{ form.pages.id_for_label }}">Pages</label>
-              {{ form.pages }}
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="{{ form.institution.id_for_label }}">Institution</label>
-            {{ form.institution }}
-          </div>
+function formatSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024; const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+</script>
         </div>
-
-        <div class="form-section">
-          <div class="form-section-title"><i class="fas fa-paperclip"></i> Document</div>
-          <div class="file-upload">
-            <i class="fas fa-file-pdf"></i>
-            <div class="upload-title">Déposez votre fichier PDF</div>
-            <div class="upload-hint">PDF uniquement — max 50 Mo</div>
-            {{ form.file }}
-            {% if form.file.errors %}<ul class="errorlist" style="margin-top:.5rem;">{{ form.file.errors }}</ul>{% endif %}
-          </div>
-        </div>
-
-        <div class="btn-row">
-          <a href="{% url 'userprofile:dashboard' %}" class="btn-cancel">Annuler</a>
-          <button type="submit" class="btn-submit">
-            <i class="fas fa-paper-plane"></i> Soumettre
-          </button>
-        </div>
-      </form>
     </div>
-  </main>
+</main>
 </div>
 {% endblock content %}
+
+{% block footer %}{% endblock footer %}

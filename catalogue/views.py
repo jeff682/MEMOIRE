@@ -1,12 +1,27 @@
 # catalogue/views.py
 from django.shortcuts import render, get_object_or_404, redirect
+from django.http import JsonResponse, FileResponse, Http404
 from django.core.paginator import Paginator, EmptyPage
 from django.db.models import Count, Q, Avg
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.utils import timezone
 from userprofile.decorators import contributor_required, admin_required
-from .models import Work, Category, Comment, WorkAssignment, ReviewDecision, WorkSpoiler, Report
+from userprofile.services import build_sidebar_stats
+from userprofile.models import CustomUser
+from .models import Work, Category, Comment, WorkAssignment, ReviewDecision, WorkSpoiler, Report, APIKey, WorkFollow, AuditLog, WorkView
 from .forms import WorkForm, CommentForm, WorkAssignmentForm, ReviewDecisionForm
+from .utils import log_audit
+
+
+def _is_trusted(user):
+    if not user.is_authenticated:
+        return False
+    if user.is_staff or getattr(user, 'role', '') == 'admin':
+        return True
+    if getattr(user, 'role', '') == 'contributor':
+        return True
+    return user.approved_comments_count >= 5 or user.approved_reviews_count >= 3
 
 
 def catalogue_view(request):
@@ -46,36 +61,86 @@ def catalogue_view(request):
 
 def work_detail_view(request, slug):
     work = get_object_or_404(Work, slug=slug, status='published')
-    work.views_count += 1
-    work.save(update_fields=['views_count'])
+
+    session_key = request.session.session_key or ''
+    ip_address = request.META.get('REMOTE_ADDR')
+    user = request.user if request.user.is_authenticated else None
+
+    already_viewed = WorkView.objects.filter(
+        work=work,
+        user=user,
+        session_key=session_key,
+    ).exists()
+
+    if not already_viewed and (user or session_key or ip_address):
+        WorkView.objects.create(
+            work=work,
+            user=user,
+            session_key=session_key,
+            ip_address=ip_address,
+        )
+        work.views_count = WorkView.objects.filter(work=work).count()
+        work.save(update_fields=['views_count'])
 
     comments = work.comments.filter(status='approved', parent__isnull=True).order_by('-created_at')
     average_rating = comments.filter(rating__isnull=False).aggregate(Avg('rating'))['rating__avg']
     reviews_count = comments.filter(rating__isnull=False).count()
     tags_list = [t.strip() for t in work.tags.split(',') if t.strip()] if work.tags else []
 
-    #  CORRECTION : préfixe catalogue/
-    return render(request, 'catalogue/work_detail.html', {
+    followers_count = work.followers.count()
+    is_following = False
+    if request.user.is_authenticated:
+        is_following = WorkFollow.objects.filter(work=work, user=request.user).exists()
+
+    word_count = len((work.abstract + ' ' + (work.content or '')).split())
+    reading_time = max(1, round(word_count / 200))
+
+    similar_works = []
+    if work.category_id:
+        similar_works = Work.objects.filter(status='published', category=work.category) \
+            .exclude(id=work.id) \
+            .order_by('-published_at')[:5]
+
+    ctx = {
         'work': work,
         'comments': comments,
         'average_rating': average_rating,
         'tags_list': tags_list,
         'reviews_count': reviews_count,
-    })
+        'followers_count': followers_count,
+        'is_following': is_following,
+        'reading_time': reading_time,
+        'similar_works': similar_works,
+    }
+    if request.user.is_authenticated:
+        ctx['stats'] = build_sidebar_stats(request.user)
+    return render(request, 'catalogue/work_detail.html', ctx)
 
 
 def domain_list_view(request):
-    domains = Category.objects.filter(is_active=True).annotate(
+    categories_list = Category.objects.filter(is_active=True).annotate(
         works_count=Count('works', filter=Q(works__status='published'))
     ).order_by('name')
 
     total_works = Work.objects.filter(status='published').count()
+    works_with_institution = Work.objects.exclude(institution='').values_list('institution', flat=True).distinct().count()
+    contributor_count = CustomUser.objects.filter(role='contributor').count()
+
+    # Paginer les catégories (12 par page)
+    paginator = Paginator(categories_list, 12)
+    page = request.GET.get('page', 1)
+    try:
+        domains = paginator.page(page)
+    except EmptyPage:
+        domains = paginator.page(paginator.num_pages)
 
     #  CORRECTION : préfixe catalogue/
     return render(request, 'catalogue/domains.html', {
         'domains': domains,
-        'total_domains': domains.count(),
+        'total_domains': categories_list.count(),
         'total_works': total_works,
+        'institutions_count': works_with_institution,
+        'contributors_count': contributor_count,
     })
 
 
@@ -189,7 +254,7 @@ def edit_work_view(request, slug):
         form = WorkForm(instance=work)
     categories = Category.objects.filter(is_active=True)
     #  CORRECTION : préfixe catalogue/
-    return render(request, 'catalogue/submit_article.html', {'form': form, 'categories': categories, 'editing': True})
+    return render(request, 'catalogue/submit_article.html', {'form': form, 'categories': categories, 'editing': True, 'work': work})
 
 
 @login_required
@@ -200,8 +265,10 @@ def delete_work_view(request, slug):
         work.delete()
         messages.success(request, f'Article "{title}" supprimé avec succès.')
         return redirect('catalogue:my_articles')
-    #  CORRECTION : préfixe catalogue/
-    return render(request, 'catalogue/confirm_delete.html', {'work': work})
+    return render(request, 'catalogue/confirm_delete.html', {
+        'work': work,
+        'stats': build_sidebar_stats(request.user),
+    })
 
 
 @login_required
@@ -218,11 +285,21 @@ def my_articles_view(request):
     return render(request, 'userprofile/my_articles.html', {
         'works': works,
         'status_counts': status_counts,
+        'stats': {**build_sidebar_stats(request.user), 'total_works': works.count()},
     })
 
 
 @login_required
 def submit_article_view(request):
+    my_works = request.user.works
+    sidebar_stats = build_sidebar_stats(request.user)
+    stats = {
+        'total_works': my_works.count(),
+        'published_works': my_works.filter(status='published').count(),
+        'pending_works': my_works.filter(status='pending').count(),
+        'rejected_works': my_works.filter(status='rejected').count(),
+        **sidebar_stats,
+    }
     if request.method == 'POST':
         form = WorkForm(request.POST, request.FILES)
         if form.is_valid():
@@ -234,16 +311,17 @@ def submit_article_view(request):
             work.save()
             messages.success(request, 'Votre article a été soumis avec succès.')
             return redirect('userprofile:dashboard')
+        else:
+            messages.error(request, 'Veuillez corriger les erreurs dans le formulaire.')
     else:
         initial = {}
         first_cat = Category.objects.filter(is_active=True).first()
         if first_cat:
-            initial['category'] = first_cat
+            initial['category'] = first_cat.id
         form = WorkForm(initial=initial)
 
     categories = Category.objects.filter(is_active=True)
-    #  CORRECTION : préfixe catalogue/
-    return render(request, 'catalogue/submit_article.html', {'form': form, 'categories': categories})
+    return render(request, 'catalogue/submit_article.html', {'form': form, 'categories': categories, 'stats': stats})
 
 
 @login_required
@@ -295,16 +373,19 @@ def add_review_view(request, slug):
             comment.work = work
             comment.author = request.user
             comment.rating = form.cleaned_data.get('rating', 0) or None
-            comment.status = 'approved'
+            comment.status = 'approved' if _is_trusted(request.user) else 'pending'
             comment.save()
 
             if comment.rating:
-                request.user.approved_reviews_count += 1
-                request.user.save()
-                from userprofile.services import check_and_promote_to_contributor
-                check_and_promote_to_contributor(request.user)
-
-            messages.success(request, 'Votre critique a été publiée avec succès.')
+                if comment.status == 'approved':
+                    messages.success(request, 'Votre critique a été publiée directement.')
+                else:
+                    messages.info(request, 'Votre critique a été soumise et est en attente de modération par l\'équipe.')
+            else:
+                if comment.status == 'approved':
+                    messages.success(request, 'Votre commentaire a été publié directement.')
+                else:
+                    messages.info(request, 'Votre commentaire a été soumis et est en attente de modération.')
             return redirect('catalogue:detail', slug=work.slug)
     return redirect('catalogue:detail', slug=work.slug)
 
@@ -339,19 +420,19 @@ def add_comment_view(request):
             except Comment.DoesNotExist:
                 pass
 
+        status = 'approved' if _is_trusted(request.user) else 'pending'
         comment = Comment.objects.create(
             work=work,
             parent=parent,
             author=request.user,
             content=content,
-            status='approved' if request.user.approved_comments_count >= 3 else 'pending',
+            status=status,
         )
 
-        if not parent_id:
-            request.user.approved_comments_count += 1
-            request.user.save()
-
-        messages.success(request, 'Commentaire ajouté avec succès.')
+        if status == 'approved':
+            messages.success(request, 'Votre commentaire a été publié directement.')
+        else:
+            messages.info(request, 'Votre commentaire a été soumis et est en attente de modération.')
         return redirect('catalogue:detail', slug=work.slug)
 
     return redirect('catalogue:list')
@@ -395,13 +476,21 @@ def report_comment_view(request, comment_id):
         reason = request.POST.get('reason', 'other')
         detail = request.POST.get('detail', '')
         if not Report.objects.filter(comment=comment, reporter=request.user).exists():
-            Report.objects.create(
+            report = Report.objects.create(
                 comment=comment,
                 reporter=request.user,
                 reason=reason,
                 detail=detail,
             )
-            messages.success(request, 'Signalement envoyé. Merci pour votre vigilance.')
+            log_audit(request.user, 'report_create', target_type='Comment', target_id=comment.id, description=f"Signalement {reason} sur commentaire #{comment.id}", request=request)
+            report_count = Report.objects.filter(comment=comment).count()
+            if report_count >= 3:
+                comment.status = 'rejected'
+                comment.save(update_fields=['status'])
+                log_audit(request.user, 'comment_reject', target_type='Comment', target_id=comment.id, description='Masquage auto après 3 signalements', request=request)
+                messages.warning(request, 'Ce commentaire a été masqué automatiquement après 3 signalements.')
+            else:
+                messages.success(request, 'Signalement envoyé. Merci pour votre vigilance.')
         else:
             messages.info(request, 'Vous avez déjà signalé ce commentaire.')
     return redirect(request.META.get('HTTP_REFERER', 'catalogue:list'))
@@ -428,8 +517,122 @@ def flag_spoiler_view(request, slug):
 def work_versions_view(request, slug):
     work = get_object_or_404(Work, slug=slug)
     versions = work.versions.all() if hasattr(work, 'versions') else []
-    #  CORRECTION : préfixe catalogue/
     return render(request, 'catalogue/work_versions.html', {
         'work': work,
         'versions': versions,
+        'stats': build_sidebar_stats(request.user),
     })
+
+
+@login_required
+def download_work(request, slug):
+    work = get_object_or_404(Work, slug=slug)
+    if not work.file or not work.file.storage.exists(work.file.name):
+        raise Http404("Fichier non trouvé")
+    work.downloads_count = (work.downloads_count or 0) + 1
+    work.save(update_fields=['downloads_count'])
+    response = FileResponse(work.file.open('rb'), as_attachment=True)
+    original_name = work.file.name.split('/')[-1]
+    response['Content-Disposition'] = f'attachment; filename="{original_name}"'
+    return response
+
+
+def api_works_list(request):
+    """API endpoint to list all published works."""
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Méthode non autorisée'}, status=405)
+
+    api_key = request.META.get('HTTP_X_API_KEY')
+    if not api_key:
+        return JsonResponse({'error': 'Clé API requise'}, status=401)
+
+    try:
+        key_obj = APIKey.objects.select_related('user').get(key=api_key, is_active=True)
+        key_obj.last_used_at = timezone.now()
+        key_obj.requests_count += 1
+        key_obj.save(update_fields=['last_used_at', 'requests_count'])
+    except APIKey.DoesNotExist:
+        return JsonResponse({'error': 'Clé API invalide'}, status=403)
+
+    if not key_obj.can_read:
+        return JsonResponse({
+            'error': 'Permission refusée. Cette clé API ne peut pas lire les œuvres.',
+            'permission_required': 'read',
+            'permissions_granted': key_obj.permissions_list,
+        }, status=403)
+
+    works = Work.objects.filter(status='published').select_related('author', 'category').order_by('-created_at')[:50]
+    data = [{
+        'id': w.id,
+        'title': w.title,
+        'slug': w.slug,
+        'abstract': w.abstract[:200] if w.abstract else '',
+        'author': w.author.get_full_name() or w.author.username,
+        'category': w.category.name if w.category else '',
+        'work_type': w.get_work_type_display(),
+        'language': w.language,
+        'views_count': w.views_count,
+        'downloads_count': w.downloads_count,
+        'created_at': w.created_at.isoformat(),
+    } for w in works]
+
+    return JsonResponse({'works': data, 'count': len(data)})
+
+
+def api_my_permissions(request):
+    """Retourne les permissions de la clé utilisée."""
+    api_key = request.META.get('HTTP_X_API_KEY')
+    if not api_key:
+        return JsonResponse({'error': 'Clé API requise'}, status=401)
+
+    try:
+        key_obj = APIKey.objects.select_related('user').get(key=api_key, is_active=True)
+        key_obj.last_used_at = timezone.now()
+        key_obj.save(update_fields=['last_used_at'])
+    except APIKey.DoesNotExist:
+        return JsonResponse({'error': 'Clé API invalide'}, status=403)
+
+    return JsonResponse({
+        'key_name': key_obj.name,
+        'user': key_obj.user.username,
+        'permissions': {
+            'read': key_obj.can_read,
+            'write': key_obj.can_write,
+            'delete': key_obj.can_delete,
+            'manage_users': key_obj.can_manage_users,
+            'manage_works': key_obj.can_manage_works,
+            'manage_reviews': key_obj.can_manage_reviews,
+        },
+        'rate_limit': {
+            'limit': key_obj.rate_limit,
+            'used': key_obj.requests_count,
+            'remaining': key_obj.rate_limit_remaining,
+        },
+        'is_active': key_obj.is_active,
+        'is_expired': key_obj.is_expired,
+        'is_rate_limited': key_obj.is_rate_limited,
+        'is_valid': key_obj.is_valid,
+        'expires_at': key_obj.expires_at.isoformat() if key_obj.expires_at else None,
+        'last_used': key_obj.last_used_at.isoformat() if key_obj.last_used_at else None,
+    })
+
+
+def autocomplete_suggestions(request):
+    q = request.GET.get('q', '').strip()
+    if len(q) < 3:
+        return JsonResponse({'suggestions': []})
+    works = Work.objects.filter(
+        status='published'
+    ).filter(
+        Q(title__istartswith=q) | Q(title__icontains=q)
+    ).select_related('author', 'category')[:8]
+    data = [
+        {
+            'title': w.title,
+            'slug': w.slug,
+            'author': w.author.get_full_name() or w.author.username,
+            'category': w.category.name if w.category else '',
+        }
+        for w in works
+    ]
+    return JsonResponse({'suggestions': data})

@@ -1,26 +1,45 @@
 <!-- ==================== NAVBAR ==================== -->
 <nav class="bg-white/95 backdrop-blur-sm border-b border-gray-100 sticky top-0 z-50 shadow-sm">
-    <div class="max-w-7xl mx-auto px-6 lg:px-8 flex justify-between items-center h-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16 sm:h-20">
         <div class="flex items-center space-x-2">
-            <div class="w-9 h-9 bg-academic rounded-lg flex items-center justify-center text-white text-xl">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 bg-academic rounded-lg flex items-center justify-center text-white text-base sm:text-xl">
                 <i class="fas fa-book-open"></i>
             </div>
-            <span class="font-poppins font-semibold text-xl text-academic tracking-tight">Mémoire<span style="color: #C79A5B;">Écrite</span></span>
+            <span class="font-poppins font-semibold text-base sm:text-xl text-academic tracking-tight">Mémoire<span style="color: #C79A5B;">Écrite</span></span>
         </div>
+
         <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-gray-700">
             <a href="/" class="text-gray-900 border-b-2 border-[#C79A5B] pb-1">Accueil</a>
             <a href="/catalogue/" class="hover:text-gray-900 transition border-b-2 border-transparent hover:border-[#C79A5B] pb-1">Notre catalogue</a>
-            <a href="{% url 'catalogue:domain_list' %}" class="hover:text-gray-900 transition border-b-2 border-transparent hover:border-[#C79A5B] pb-1 
-              {% if request.resolver_match.url_name == 'domain_list' or request.resolver_match.url_name == 'domain_detail' %}text-gray-900 border-[#C79A5B]{% endif %}">Domaines</a>
+            <a href="/catalogue/domaines/" class="hover:text-gray-900 transition border-b-2 border-transparent hover:border-[#C79A5B] pb-1">Domaines</a>
             <a href="/rechercher/" class="hover:text-gray-900 transition border-b-2 border-transparent hover:border-[#C79A5B] pb-1">Rechercher</a>
         </div>
-        <div class="flex items-center space-x-3">
+
+        <div class="hidden md:flex items-center space-x-3">
             {% if user.is_authenticated %}
-                <a href="{% url 'userprofile:dashboard' %}" class="border border-academic px-5 py-2 rounded-lg text-sm font-medium transition bg-white text-academic hover:bg-academic hover:text-green-600">Mon espace</a>
-                <a href="{% url 'userprofile:logout' %}" class="bg-academic text-white px-5 py-2 rounded-lg text-sm font-medium transition shadow-sm hover:bg-[#0b3d2f]">Déconnexion</a>
+                <a href="/user/dashboard/" class="border border-academic px-5 py-2 rounded-lg text-sm font-medium transition bg-white text-academic hover:bg-academic hover:text-green-600">Mon espace</a>
+                <a href="/user/logout/" class="bg-academic text-white px-5 py-2 rounded-lg text-sm font-medium transition shadow-sm hover:bg-[#0b3d2f]">Déconnexion</a>
             {% else %}
-                <a href="{% url 'userprofile:login' %}" class="border border-academic px-5 py-2 rounded-lg text-sm font-medium transition bg-white text-academic hover:bg-academic hover:text-green-600">Se connecter</a>
-                <a href="{% url 'userprofile:register' %}" class="bg-academic text-white px-5 py-2 rounded-lg text-sm font-medium transition shadow-sm hover:bg-[#0b3d2f]">S'inscrire</a>
+                <a href="/user/login/" class="border border-academic px-5 py-2 rounded-lg text-sm font-medium transition bg-white text-academic hover:bg-academic hover:text-green-600">Se connecter</a>
+                <a href="/user/register/" class="bg-academic text-white px-5 py-2 rounded-lg text-sm font-medium transition shadow-sm hover:bg-[#0b3d2f]">S'inscrire</a>
+            {% endif %}
+        </div>
+
+        <button id="mobile-menu-btn" class="md:hidden flex items-center justify-center w-10 h-10 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 transition" onclick="document.getElementById('mobile-menu').classList.toggle('hidden'); document.getElementById('mobile-menu').classList.toggle('flex');">
+            <i class="fas fa-bars text-lg"></i>
+        </button>
+        <div id="mobile-menu" class="hidden md:hidden flex-col items-start gap-3 px-4 py-3 bg-white border-b border-gray-100 absolute left-0 right-0 top-full shadow-lg">
+            <a href="/" class="text-sm font-medium text-gray-900 w-full py-2">Accueil</a>
+            <a href="/catalogue/" class="text-sm font-medium text-gray-700 hover:text-gray-900 w-full py-2">Notre catalogue</a>
+            <a href="/catalogue/domaines/" class="text-sm font-medium text-gray-700 hover:text-gray-900 w-full py-2">Domaines</a>
+            <a href="/rechercher/" class="text-sm font-medium text-gray-700 hover:text-gray-900 w-full py-2">Rechercher</a>
+            <hr class="w-full border-gray-100 my-1" />
+            {% if user.is_authenticated %}
+                <a href="/user/dashboard/" class="text-sm font-medium text-academic w-full py-2">Mon espace</a>
+                <a href="/user/logout/" class="text-sm font-medium text-gray-700 w-full py-2">Déconnexion</a>
+            {% else %}
+                <a href="/user/login/" class="text-sm font-medium text-academic w-full py-2">Se connecter</a>
+                <a href="/user/register/" class="text-sm font-medium text-academic w-full py-2">S'inscrire</a>
             {% endif %}
         </div>
     </div>

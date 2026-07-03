@@ -1,6 +1,7 @@
 from django.core.mail import send_mail
 from django.conf import settings
 from .constants import UserRole
+from catalogue.models import Work, Category, Comment, Report, WorkSpoiler, APIKey, ExternalSubmission, APIImportLog
 
 
 def check_and_promote_to_contributor(user):
@@ -48,3 +49,18 @@ def request_account_deletion(user):
     user.account_deletion_requested = True
     user.save(update_fields=['account_deletion_requested'])
     return True
+
+
+def build_sidebar_stats(user):
+    if user.is_staff:
+        pending_reviews = Comment.objects.filter(status='pending', rating__isnull=False).count()
+        pending_comments = Comment.objects.filter(status='pending', rating__isnull=True).count()
+        pending_reports = Report.objects.filter(status='pending').count()
+        return {
+            'notifications': pending_reviews + pending_comments,
+            'pending_reports': pending_reports,
+        }
+    return {
+        'notifications': 0,
+        'pending_reports': 0,
+    }

@@ -118,25 +118,25 @@
       <div class="w-11 h-11 rounded-lg bg-secondary flex items-center justify-center shrink-0">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F4C3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
       </div>
-      <div><div class="font-poppins text-2xl font-bold text-primary leading-none mb-1">87</div><div class="text-xs text-muted-fg">Domaines disponibles</div></div>
+      <div><div class="font-poppins text-2xl font-bold text-primary leading-none mb-1">{{ total_domains }}</div><div class="text-xs text-muted-fg">Domaines disponibles</div></div>
     </div>
     <div class="bg-white rounded-xl shadow-lg border border-black/10 px-6 py-5 flex items-center gap-4">
       <div class="w-11 h-11 rounded-lg bg-secondary flex items-center justify-center shrink-0">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F4C3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
       </div>
-      <div><div class="font-poppins text-2xl font-bold text-primary leading-none mb-1">12 450</div><div class="text-xs text-muted-fg">Œuvres indexées</div></div>
+      <div><div class="font-poppins text-2xl font-bold text-primary leading-none mb-1">{{ total_works }}</div><div class="text-xs text-muted-fg">Œuvres indexées</div></div>
     </div>
     <div class="bg-white rounded-xl shadow-lg border border-black/10 px-6 py-5 flex items-center gap-4">
       <div class="w-11 h-11 rounded-lg bg-secondary flex items-center justify-center shrink-0">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F4C3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
       </div>
-      <div><div class="font-poppins text-2xl font-bold text-primary leading-none mb-1">324</div><div class="text-xs text-muted-fg">Institutions partenaires</div></div>
+      <div><div class="font-poppins text-2xl font-bold text-primary leading-none mb-1">{{ institutions_count|default:"324" }}</div><div class="text-xs text-muted-fg">Institutions partenaires</div></div>
     </div>
     <div class="bg-white rounded-xl shadow-lg border border-black/10 px-6 py-5 flex items-center gap-4">
       <div class="w-11 h-11 rounded-lg bg-secondary flex items-center justify-center shrink-0">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F4C3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a2 2 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       </div>
-      <div><div class="font-poppins text-2xl font-bold text-primary leading-none mb-1">2 890</div><div class="text-xs text-muted-fg">Contributeurs</div></div>
+      <div><div class="font-poppins text-2xl font-bold text-primary leading-none mb-1">{{ contributors_count|default:"2890" }}</div><div class="text-xs text-muted-fg">Contributeurs</div></div>
     </div>
   </div>
 </section>
@@ -194,92 +194,106 @@
 </section>
 
 <!-- PAGINATION -->
+{% if domains.has_other_pages %}
 <section class="max-w-[1440px] mx-auto px-8 mb-20">
   <div class="flex items-center justify-center gap-1.5">
-    <button onclick="changePage(currentPage - 1)" class="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-black/10 text-sm font-medium text-muted-fg hover:border-primary hover:text-primary transition-colors">
+    {% if domains.has_previous %}
+    <a href="?page={{ domains.previous_page_number }}" class="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-black/10 text-sm font-medium text-muted-fg hover:border-primary hover:text-primary transition-colors">
       <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
       Précédent
-    </button>
-    <button onclick="changePage(1)" class="page-btn active w-9 h-9 rounded-lg border border-black/10 text-sm font-semibold text-muted-fg" data-page="1">1</button>
-    <button onclick="changePage(2)" class="page-btn w-9 h-9 rounded-lg border border-black/10 text-sm font-semibold text-muted-fg" data-page="2">2</button>
-    <button onclick="changePage(3)" class="page-btn w-9 h-9 rounded-lg border border-black/10 text-sm font-semibold text-muted-fg" data-page="3">3</button>
-    <span class="w-9 h-9 flex items-center justify-center text-muted-fg text-sm">…</span>
-    <button onclick="changePage(12)" class="page-btn w-9 h-9 rounded-lg border border-black/10 text-sm font-semibold text-muted-fg" data-page="12">12</button>
-    <button onclick="changePage(currentPage + 1)" class="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-black/10 text-sm font-medium text-muted-fg hover:border-primary hover:text-primary transition-colors">
+    </a>
+    {% else %}
+    <span class="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-black/10 text-sm font-medium text-muted-fg opacity-50 cursor-not-allowed">
+      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Précédent
+    </span>
+    {% endif %}
+
+    <div class="flex items-center gap-1">
+      {% for num in domains.paginator.page_range %}
+        {% if domains.number == num %}
+        <span class="page-btn active w-9 h-9 rounded-lg border border-primary text-sm font-semibold text-white bg-primary flex items-center justify-center">{{ num }}</span>
+        {% else %}
+        <a href="?page={{ num }}" class="page-btn w-9 h-9 rounded-lg border border-black/10 text-sm font-semibold text-muted-fg hover:bg-secondary hover:text-foreground flex items-center justify-center">{{ num }}</a>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    {% if domains.has_next %}
+    <a href="?page={{ domains.next_page_number }}" class="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-black/10 text-sm font-medium text-muted-fg hover:border-primary hover:text-primary transition-colors">
       Suivant
       <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-    </button>
+    </a>
+    {% else %}
+    <span class="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-black/10 text-sm font-medium text-muted-fg opacity-50 cursor-not-allowed">
+      Suivant
+      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </span>
+    {% endif %}
   </div>
 </section>
+{% endif %}
 
 <script>
-  // ============ GESTION DU TRI ============
-  function toggleSort(event) {
-    event.stopPropagation(); // Empêcher la propagation du clic
-    
-    const menu = document.getElementById('sort-menu');
-    const chevron = document.getElementById('sort-chevron');
-    
-    if (menu) {
-      menu.classList.toggle('open');
-      if (chevron) {
-        chevron.classList.toggle('rotate-180');
-      }
-    }
-  }
+   // ============ GESTION DU TRI ============
+   function toggleSort(event) {
+     event.stopPropagation(); // Empêcher la propagation du clic
+     
+     const menu = document.getElementById('sort-menu');
+     const chevron = document.getElementById('sort-chevron');
+     
+     if (menu) {
+       menu.classList.toggle('open');
+       if (chevron) {
+         chevron.classList.toggle('rotate-180');
+       }
+     }
+   }
 
-  function selectSort(value) {
-    const label = document.getElementById('sort-label');
-    const menu = document.getElementById('sort-menu');
-    const chevron = document.getElementById('sort-chevron');
-    
-    if (label) label.textContent = value;
-    if (menu) menu.classList.remove('open');
-    if (chevron) chevron.classList.remove('rotate-180');
-    
-    console.log('Tri par :', value);
-    // Ajoute ici ta logique de tri
-  }
+   function selectSort(value) {
+     const label = document.getElementById('sort-label');
+     const menu = document.getElementById('sort-menu');
+     const chevron = document.getElementById('sort-chevron');
+     
+     if (label) label.textContent = value;
+     if (menu) menu.classList.remove('open');
+     if (chevron) chevron.classList.remove('rotate-180');
+     
+     console.log('Tri par :', value);
+     // Ajoute ici ta logique de tri
+   }
 
-  // ============ GESTION DES FILTRES ============
-  function setFilter(button, value) {
-    // Retirer la classe active de tous les boutons
-    document.querySelectorAll('.pill').forEach(btn => {
-      btn.classList.remove('bg-academic', 'text-white');
-      btn.classList.add('bg-gray-100', 'text-gray-700');
-    });
-    
-    // Ajouter la classe active au bouton cliqué
-    button.classList.remove('bg-gray-100', 'text-gray-700');
-    button.classList.add('bg-academic', 'text-white');
-    
-    console.log('Filtre :', value);
-    // Ajoute ici ta logique de filtrage
-  }
+   // ============ GESTION DES FILTRES ============
+   function setFilter(button, value) {
+     // Retirer la classe active de tous les boutons
+     document.querySelectorAll('.pill').forEach(btn => {
+       btn.classList.remove('bg-academic', 'text-white');
+       btn.classList.add('bg-gray-100', 'text-gray-700');
+     });
+     
+     // Ajouter la classe active au bouton cliqué
+     button.classList.remove('bg-gray-100', 'text-gray-700');
+     button.classList.add('bg-academic', 'text-white');
+     
+     console.log('Filtre :', value);
+     // Ajoute ici ta logique de filtrage
+   }
 
-  // ============ FERMER LE MENU AU CLIC EXTÉRIEUR ============
-  document.addEventListener('click', function(event) {
-    const sortContainer = document.querySelector('.relative');
-    const menu = document.getElementById('sort-menu');
-    const chevron = document.getElementById('sort-chevron');
-    
-    if (sortContainer && !sortContainer.contains(event.target)) {
-      if (menu && menu.classList.contains('open')) {
-        menu.classList.remove('open');
-        if (chevron) {
-          chevron.classList.remove('rotate-180');
-        }
-      }
-    }
-  });
-
-  // ============ PAGINATION ============
-  let currentPage = 1;
-
-  function changePage(page) {
-    console.log('Page :', page);
-    // Logique de changement de page
-  }
+   // ============ FERMER LE MENU AU CLIC EXTÉRIEUR ============
+   document.addEventListener('click', function(event) {
+     const sortContainer = document.querySelector('.relative');
+     const menu = document.getElementById('sort-menu');
+     const chevron = document.getElementById('sort-chevron');
+     
+     if (sortContainer && !sortContainer.contains(event.target)) {
+       if (menu && menu.classList.contains('open')) {
+         menu.classList.remove('open');
+         if (chevron) {
+           chevron.classList.remove('rotate-180');
+         }
+       }
+     }
+   });
 </script>
 
 {% endblock content %}

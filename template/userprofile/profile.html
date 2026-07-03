@@ -20,6 +20,23 @@
         font-family: 'Inter', sans-serif;
     }
 
+    @media (max-width: 768px) {
+        .profile-wrapper {
+            flex-direction: column;
+            padding: 1rem;
+            gap: 1.25rem;
+        }
+        .profile-sidebar {
+            width: 100%;
+            position: relative;
+            top: 0;
+            min-width: 0;
+        }
+        .profile-main {
+            padding: 1.25rem;
+        }
+    }
+
     /* --- Sidebar gauche --- */
     .profile-sidebar {
         width: 280px;

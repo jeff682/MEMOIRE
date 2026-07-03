@@ -251,6 +251,23 @@
         background: #C7D2FE;
         transform: translateY(-1px);
     }
+    .btn-action.resolve {
+        background: #D1FAE5;
+        color: #065F46;
+    }
+    .btn-action.resolve:hover {
+        background: #A7F3D0;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+    }
+    .btn-action.dismiss {
+        background: #F3F4F6;
+        color: #4B5563;
+    }
+    .btn-action.dismiss:hover {
+        background: #E5E7EB;
+        transform: translateY(-1px);
+    }
 
     /* --- État vide --- */
     .empty-state {
@@ -555,7 +572,7 @@
                 <i class="fas fa-list text-[#0F4C3A]"></i>
                 Toutes les critiques
             </h2>
-            <div class="max-h-96 overflow-y-auto">
+            <div class="table-wrap max-h-96 overflow-y-auto">
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 sticky top-0">
                         <tr>
@@ -598,6 +615,114 @@
             </div>
         </div>
         {% endif %}
+
+        <!-- ============================================================
+        SIGNALEMENTS
+        ============================================================ -->
+        <div class="bg-white rounded-xl border border-gray-200 p-6 mt-8">
+            <h2 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                <i class="fas fa-flag text-red-500"></i>
+                Signalements récents
+                <span style="font-size:.75rem;font-weight:500;color:#6B7280;">
+                    ({{ pending_reports_count }} en attente)
+                </span>
+            </h2>
+
+            {% if reports %}
+            <div class="space-y-3">
+                {% for report in reports %}
+                <div class="border rounded-lg p-4 {% if report.status == 'pending' %}border-red-200 bg-red-50/30{% elif report.status == 'resolved' %}border-green-200 bg-green-50/30{% else %}border-gray-200 bg-gray-50/50 opacity-70{% endif %}">
+                    <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-full
+                                {% if report.reason == 'spam' %}bg-red-100 text-red-700
+                                {% elif report.reason == 'harassment' %}bg-red-100 text-red-700
+                                {% elif report.reason == 'spoiler' %}bg-yellow-100 text-yellow-700
+                                {% elif report.reason == 'plagiarism' %}bg-purple-100 text-purple-700
+                                {% else %}bg-gray-100 text-gray-600{% endif %}">
+                                {{ report.get_reason_display }}
+                            </span>
+                            <span style="font-size:.7rem;font-weight:600;padding:.15rem .6rem;border-radius:20px;text-transform:uppercase;
+                                {% if report.status == 'pending' %}background:#FEF3C7;color:#92400E;
+                                {% elif report.status == 'resolved' %}background:#D1FAE5;color:#065F46;
+                                {% else %}background:#F3F4F6;color:#4B5563;{% endif %}">
+                                {% if report.status == 'pending' %}En attente{% elif report.status == 'resolved' %}Résolu{% else %}Rejeté{% endif %}
+                            </span>
+                        </div>
+                        <span style="font-size:.7rem;color:#6B7280;">{{ report.created_at|date:"d/m/Y H:i" }}</span>
+                    </div>
+
+                    <div style="font-size:.78rem;color:#6B7280;margin-bottom:.3rem;">
+                        <i class="fas fa-user"></i> Signalé par <strong>{{ report.reporter.get_full_name|default:report.reporter.username }}</strong>
+                        <span class="mx-1">·</span>
+                        <i class="fas fa-file-alt"></i>
+                        sur <a href="{% url 'catalogue:detail' report.comment.work.slug %}" style="color:#0F4C3A;font-weight:500;">
+                            {{ report.comment.work.title|truncatechars:40 }}
+                        </a>
+                    </div>
+
+                    <div style="padding:.5rem .75rem;background:#f8f9fa;border-radius:8px;border-left:3px solid #C79A5B;font-size:.82rem;color:#4B5563;">
+                        <strong>{{ report.comment.author.get_full_name|default:report.comment.author.username }}</strong> : {{ report.comment.content|truncatechars:200 }}
+                        {% if report.comment.rating %}
+                        <span style="color:#C79A5B;font-size:.75rem;margin-left:.5rem;">
+                            {% for i in "12345"|make_list %}
+                                {% if forloop.counter <= report.comment.rating %}★{% else %}☆{% endif %}
+                            {% endfor %} {{ report.comment.rating }}/5
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    {% if report.detail %}
+                    <div style="font-size:.75rem;color:#6B7280;margin-top:.3rem;font-style:italic;">
+                        <i class="fas fa-pen"></i> {{ report.detail|truncatechars:120 }}
+                    </div>
+                    {% endif %}
+
+                    {% if report.status == 'pending' %}
+                    <div class="flex gap-2 mt-3 flex-wrap">
+                        <form method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="report_id" value="{{ report.id }}">
+                            <button type="submit" name="action" value="resolve" class="btn-action resolve">
+                                <i class="fas fa-check"></i> Masquer le commentaire
+                            </button>
+                        </form>
+                        <form method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="report_id" value="{{ report.id }}">
+                            <button type="submit" name="action" value="dismiss" class="btn-action dismiss">
+                                <i class="fas fa-times"></i> Rejeter
+                            </button>
+                        </form>
+                        <a href="{% url 'catalogue:detail' report.comment.work.slug %}" class="btn-action view">
+                            <i class="fas fa-eye"></i> Voir
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if reports.has_other_pages %}
+            <div class="pagination-wrap">
+                {% if reports.has_previous %}
+                <a href="?page={{ reports.previous_page_number }}" class="page-link"><i class="fas fa-chevron-left"></i></a>
+                {% endif %}
+                <span class="page-info">{{ reports.number }} / {{ reports.paginator.num_pages }}</span>
+                {% if reports.has_next %}
+                <a href="?page={{ reports.next_page_number }}" class="page-link"><i class="fas fa-chevron-right"></i></a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% else %}
+            <div class="empty-state">
+                <div class="icon"><i class="fas fa-shield-alt" style="color:#D1D5DB;"></i></div>
+                <h3>Aucun signalement</h3>
+                <p>Tout est en ordre ! La communauté respecte les règles.</p>
+            </div>
+            {% endif %}
+        </div>
 
     </main>
 </div>
