@@ -53,14 +53,18 @@ def request_account_deletion(user):
 
 def build_sidebar_stats(user):
     if user.is_staff:
+        from catalogue.models import ExternalSubmission
         pending_reviews = Comment.objects.filter(status='pending', rating__isnull=False).count()
         pending_comments = Comment.objects.filter(status='pending', rating__isnull=True).count()
         pending_reports = Report.objects.filter(status='pending').count()
+        pending_submissions = ExternalSubmission.objects.filter(work__status='pending').count()
         return {
             'notifications': pending_reviews + pending_comments,
             'pending_reports': pending_reports,
+            'pending_submissions': pending_submissions,
         }
     return {
         'notifications': 0,
         'pending_reports': 0,
+        'pending_submissions': 0,
     }

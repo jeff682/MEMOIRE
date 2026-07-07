@@ -1,0 +1,104 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Politique de confidentialité · Mémoire Écrite{% endblock %}
+
+{% block extra_head %}
+<style>
+    .legal-container {
+        max-width: 850px;
+        margin: 0 auto;
+        padding: 3rem 1.5rem;
+    }
+    .legal-container h1 {
+        font-size: 2rem; font-weight: 700; color: var(--text); margin-bottom: 0.5rem;
+        font-family: 'Poppins', sans-serif;
+    }
+    .legal-container .subtitle {
+        font-size: 0.9rem; color: var(--muted); margin-bottom: 2.5rem;
+        padding-bottom: 1.5rem; border-bottom: 1px solid var(--border);
+    }
+    .legal-container h2 {
+        font-size: 1.15rem; font-weight: 600; color: var(--text); margin: 2rem 0 1rem;
+        font-family: 'Poppins', sans-serif;
+    }
+    .legal-container p, .legal-container li {
+        font-size: 0.88rem; color: #4B5563; line-height: 1.8; margin-bottom: 0.75rem;
+    }
+    .legal-container ul { padding-left: 1.5rem; margin-bottom: 1rem; }
+    .legal-container a { color: var(--accent); }
+    .back-link {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        font-size: 0.85rem; font-weight: 600; color: var(--accent);
+        text-decoration: none; margin-bottom: 1.5rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+<div class="legal-container">
+    <a href="/" class="back-link"><i class="fas fa-arrow-left"></i> Retour à l'accueil</a>
+    <h1>Politique de confidentialité</h1>
+    <p class="subtitle">Dernière mise à jour : 3 juillet 2026</p>
+
+    <h2>1. Responsable du traitement</h2>
+    <p>Mémoire Écrite<br>Email : contact@memoire-ecrite.sn</p>
+
+    <h2>2. Données collectées</h2>
+    <p>Nous collectons les données suivantes :</p>
+    <ul>
+        <li><strong>Données d'identification :</strong> nom d'utilisateur, email, prénom, nom.</li>
+        <li><strong>Données de profil :</strong> avatar, biographie, téléphone, site web, localisation, date de naissance.</li>
+        <li><strong>Données de contenu :</strong> articles soumis, commentaires, critiques, signalements.</li>
+        <li><strong>Données techniques :</strong> adresse IP, logs de connexion, fichiers PDF uploadés.</li>
+    </ul>
+
+    <h2>3. Finalités du traitement</h2>
+    <ul>
+        <li>Gestion des comptes utilisateurs et authentification ;</li>
+        <li>Publication et modération des contenus ;</li>
+        <li>Envoi de notifications et emails transactionnels ;</li>
+        <li>Amélioration du service et statistiques anonymes ;</li>
+        <li>Respect des obligations légales.</li>
+    </ul>
+
+    <h2>4. Base légale</h2>
+    <p>Le traitement repose sur :</p>
+    <ul>
+        <li>Le consentement de l'utilisateur (inscription, RGPD) ;</li>
+        <li>L'exécution du contrat (utilisation de la plateforme) ;</li>
+        <li>L'intérêt légitime de Mémoire Écrite (sécurité, modération).</li>
+    </ul>
+
+    <h2>5. Destinataires des données</h2>
+    <p>Les données sont exclusivement accessibles à l'équipe de modération et d'administration de Mémoire Écrite. Elles ne sont pas transmises à des tiers sans consentement exprès, sauf obligation légale.</p>
+
+    <h2>6. Durée de conservation</h2>
+    <ul>
+        <li>Compte actif : durée de l'utilisation + 3 ans ;</li>
+        <li>Compte supprimé : suppression sous 30 jours ;</li>
+        <li>Logs de sécurité : 12 mois ;</li>
+        <li>Données de modération : 5 ans (obligation légale).</li>
+    </ul>
+
+    <h2>7. Droits des utilisateurs</h2>
+    <p>Conformément au RGPD, vous disposez :</p>
+    <ul>
+        <li>D'un droit d'accès, de rectification et de suppression ;</li>
+        <li>D'un droit à la portabilité des données ;</li>
+        <li>D'un droit d'opposition et de limitation du traitement ;</li>
+        <li>Du droit de retirer votre consentement à tout moment.</li>
+    </ul>
+    <p>Pour exercer ces droits, contactez-nous à : contact@memoire-ecrite.sn</p>
+
+    <h2>8. Cookies</h2>
+    <p>La plateforme utilise des cookies strictement nécessaires au fonctionnement (session, CSRF). Aucun cookie de tracking publicitaire n'est déposé sans votre consentement.</p>
+
+    <h2>9. Sécurité</h2>
+    <p>Nous mettons en œuvre des mesures techniques et organisationnelles appropriées pour protéger vos données contre tout accès, modification, divulgation ou destruction non autorisés.</p>
+
+    <h2>10. Contact</h2>
+    <p>Pour toute question relative à cette politique :<br>Email : contact@memoire-ecrite.sn</p>
+</div>
+{% endblock content %}

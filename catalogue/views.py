@@ -49,18 +49,39 @@ def catalogue_view(request):
     categories = Category.objects.filter(is_active=True)
 
     selected_type = request.GET.get('type', '')
+    selected_year = request.GET.get('year', '')
 
-    #  CORRECTION : préfixe catalogue/
+    # Années disponibles dynamiquement
+    available_years = (
+        Work.objects.filter(status='published', published_at__isnull=False)
+        .dates('published_at', 'year', order='DESC')
+    )
+
     return render(request, 'catalogue/catalogue.html', {
         'works': works,
         'categories': categories,
         'current_category': category_slug,
         'selected_type': selected_type,
+        'selected_year': selected_year,
+        'available_years': [d.year for d in available_years],
     })
 
 
 def work_detail_view(request, slug):
     work = get_object_or_404(Work, slug=slug, status='published')
+
+    import html
+    import re
+    if work.content:
+        content = html.unescape(work.content)
+        content = re.sub(r'<span class="ql-cursor">.*?</span>', '', content, flags=re.DOTALL)
+        content = re.sub(r'<environment_details>.*?</environment_details>', '', content, flags=re.DOTALL)
+        work.content = content
+    if work.abstract:
+        abstract = html.unescape(work.abstract)
+        abstract = re.sub(r'<span class="ql-cursor">.*?</span>', '', abstract, flags=re.DOTALL)
+        abstract = re.sub(r'<environment_details>.*?</environment_details>', '', abstract, flags=re.DOTALL)
+        work.abstract = abstract
 
     session_key = request.session.session_key or ''
     ip_address = request.META.get('REMOTE_ADDR')
@@ -301,12 +322,12 @@ def submit_article_view(request):
         **sidebar_stats,
     }
     if request.method == 'POST':
-        form = WorkForm(request.POST, request.FILES)
+        # Le contenu Quill arrive dans POST['content'] via le hidden input
+        post_data = request.POST.copy()
+        form = WorkForm(post_data, request.FILES)
         if form.is_valid():
             work = form.save(commit=False)
             work.author = request.user
-            if not work.category_id:
-                work.category = Category.objects.filter(is_active=True).first()
             work.status = 'pending'
             work.save()
             messages.success(request, 'Votre article a été soumis avec succès.')
@@ -314,11 +335,7 @@ def submit_article_view(request):
         else:
             messages.error(request, 'Veuillez corriger les erreurs dans le formulaire.')
     else:
-        initial = {}
-        first_cat = Category.objects.filter(is_active=True).first()
-        if first_cat:
-            initial['category'] = first_cat.id
-        form = WorkForm(initial=initial)
+        form = WorkForm()
 
     categories = Category.objects.filter(is_active=True)
     return render(request, 'catalogue/submit_article.html', {'form': form, 'categories': categories, 'stats': stats})

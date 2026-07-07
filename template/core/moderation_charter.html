@@ -1,0 +1,87 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Charte de modération · Mémoire Écrite{% endblock %}
+
+{% block extra_head %}
+<style>
+    .legal-container {
+        max-width: 850px;
+        margin: 0 auto;
+        padding: 3rem 1.5rem;
+    }
+    .legal-container h1 {
+        font-size: 2rem; font-weight: 700; color: var(--text); margin-bottom: 0.5rem;
+        font-family: 'Poppins', sans-serif;
+    }
+    .legal-container .subtitle {
+        font-size: 0.9rem; color: var(--muted); margin-bottom: 2.5rem;
+        padding-bottom: 1.5rem; border-top: 1px solid var(--border);
+    }
+    .legal-container h2 {
+        font-size: 1.15rem; font-weight: 600; color: var(--text); margin: 2rem 0 1rem;
+        font-family: 'Poppins', sans-serif;
+    }
+    .legal-container p, .legal-container li {
+        font-size: 0.88rem; color: #4B5563; line-height: 1.8; margin-bottom: 0.75rem;
+    }
+    .legal-container ul { padding-left: 1.5rem; margin-bottom: 1rem; }
+    .legal-container a { color: var(--accent); }
+    .back-link {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        font-size: 0.85rem; font-weight: 600; color: var(--accent);
+        text-decoration: none; margin-bottom: 1.5rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+<div class="legal-container">
+    <a href="/" class="back-link"><i class="fas fa-arrow-left"></i> Retour à l'accueil</a>
+    <h1>Charte de modération</h1>
+    <p class="subtitle">Dernière mise à jour : 3 juillet 2026</p>
+
+    <h2>1. Principes généraux</h2>
+    <p>Mémoire Écrite est une plateforme de dialogue et de partage autour des œuvres culturelles. La modération vise à garantir un espace respectueux, constructif et conforme à la loi.</p>
+
+    <h2>2. Contenus autorisés</h2>
+    <ul>
+        <li>Articles et critiques en lien avec une œuvre culturelle ;</li>
+        <li>Commentaires pertinents et respectueux ;</li>
+        <li>Citations sourcées et références bibliographiques.</li>
+    </ul>
+
+    <h2>3. Contenus prohibés</h2>
+    <ul>
+        <li>Discours haineux, discriminatoire ou violent ;</li>
+        <li>Spoilers non signalés dans le titre ou le corps du message ;</li>
+        <li>Publicité commerciale non sollicitée ;</li>
+        <li>Contenu diffamatoire ou portant atteinte à la vie privée ;</li>
+        <li>Copie ou plagiat d'œuvres protégées sans autorisation ;</li>
+        <li>Désinformation ou propagation de fake news.</li>
+    </ul>
+
+    <h2>4. Processus de modération</h2>
+    <p>Les contenus peuvent être modérés :</p>
+    <ul>
+        <li><strong>A priori :</strong> validation manuelle avant publication par un administrateur ;</li>
+        <li><strong>A posteriori :</strong> publication immédiate pour les utilisateurs de confiance, puis signalement par la communauté ;</li>
+        <li><strong>Automatique :</strong> masquage après 3 signalements sur un même contenu.</li>
+    </ul>
+
+    <h2>5. Signalements</h2>
+    <p>Chaque utilisateur peut signaler un contenu contraire à la charte via le bouton « Signaler ». L'équipe de modération examine le signalement dans les meilleurs délais et prend les mesures appropriées : avertissement, masquage temporaire ou définitif, exclusion de l'utilisateur.</p>
+
+    <h2>6. Sanctions</h2>
+    <p>En cas de violation avérée, les sanctions possibles incluent :</p>
+    <ul>
+        <li>Suppression du contenu ;</li>
+        <li>Blocage temporaire ou permanent du compte ;</li>
+        <li>Saisie des autorités compétentes en cas d'infraction pénale.</li>
+    </ul>
+
+    <h2>7. Contact modération</h2>
+    <p>Pour toute question ou contestation relative à une décision de modération :<br>Email : moderation@memoire-ecrite.sn</p>
+</div>
+{% endblock content %}

@@ -27,6 +27,7 @@
             --border: #E5E7EB;
         }
         * { font-family: 'Inter', sans-serif; }
+        *, *::before, *::after { box-sizing: border-box; }
         h1, h2, h3, h4, .font-poppins { font-family: 'Poppins', sans-serif; }
         body { background: var(--bg); color: var(--text); }
         .bg-academic { background-color: #0F4C3A; }
@@ -76,6 +77,7 @@
         .main {
             flex: 1; margin-left: 220px; padding: 1.25rem;
             min-width: 0; background: var(--bg);
+            overflow-x: hidden;
             transition: margin-left .22s ease;
         }
         .main-content {
@@ -401,17 +403,17 @@
         <div>
             <h4 class="font-semibold text-white text-sm uppercase tracking-wider">Navigation</h4>
             <ul class="mt-3 space-y-2 text-sm text-white/60">
-                <li><a href="#" class="hover:text-white transition">Accueil</a></li>
-                <li><a href="#" class="hover:text-white transition">Catalogue</a></li>
-                <li><a href="#" class="hover:text-white transition">À propos</a></li>
+                <li><a href="/" class="hover:text-white transition">Accueil</a></li>
+                <li><a href="/catalogue/" class="hover:text-white transition">Catalogue</a></li>
+                <li><a href="/blog/" class="hover:text-white transition">Blog</a></li>
             </ul>
         </div>
         <div>
             <h4 class="font-semibold text-white text-sm uppercase tracking-wider">Informations</h4>
             <ul class="mt-3 space-y-2 text-sm text-white/60">
-                <li><a href="#" class="hover:text-white transition">Contact</a></li>
-                <li><a href="#" class="hover:text-white transition">CGU</a></li>
-                <li><a href="#" class="hover:text-white transition">Politique de confidentialité</a></li>
+                <li><a href="/cgu/" class="hover:text-white transition">CGU</a></li>
+                <li><a href="/confidentialite/" class="hover:text-white transition">Politique de confidentialité</a></li>
+                <li><a href="/charte-moderation/" class="hover:text-white transition">Charte de modération</a></li>
             </ul>
         </div>
         <div>

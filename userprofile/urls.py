@@ -38,6 +38,7 @@ urlpatterns = [
     path('admin/works/', views.admin_works_management_view, name='admin_works_management'),
     path('admin/comments/', views.admin_comments_moderation_view, name='admin_comments_moderation'),
     path('admin/reviews/', views.admin_reviews_moderation_view, name='admin_reviews_moderation'),
+    path('admin/reports/', views.admin_reports_view, name='admin_reports'),
     path('admin/stats/', views.admin_stats_view, name='admin_stats'),
     path('admin/stats/export/', views.admin_stats_export, name='admin_stats_export'),
     path('admin/import-csv/', views.admin_import_csv_view, name='admin_import_csv'),

@@ -1,113 +1,171 @@
 {% extends "core/base.html" %}
-{% block title %}Import CSV · Administration{% endblock %}
-{% block extra_head %}
-<style>
-.import-wrapper { max-width:650px; }
-.format-table { width:100%;font-size:.75rem;border-collapse:collapse;margin-top:.5rem; }
-.format-table th { text-align:left;padding:.4rem .6rem;background:var(--bg);font-weight:600;color:var(--text);border:1px solid var(--border); }
-.format-table td { padding:.4rem .6rem;border:1px solid var(--border);color:#4B5563; }
-.alert { padding:.75rem 1rem;border-radius:10px;font-size:.82rem;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem; }
-.alert.success { background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0; }
-.alert.error { background:#FEE2E2;color:#991B1B;border:1px solid #FECACA; }
-.alert.info { background:#DBEAFE;color:#1E40AF;border:1px solid #BFDBFE; }
-</style>
-{% endblock %}
+{% load static %}
+{% block title %}Import CSV · Mémoire Écrite{% endblock %}
+
 {% block content %}
 <div class="dash-layout">
-  {% include "userprofile/include/sidebar-dash.html" %}
-  <main class="main">
-    <div class="page-header">
-      <div>
-        <h1>📥 Import CSV</h1>
-        <p style="color:var(--muted);font-size:.82rem;">Importer des œuvres en masse via fichier CSV</p>
-      </div>
-    </div>
+    {% include "userprofile/include/sidebar-dash.html" %}
+    <main class="main">
 
-    <div class="card">
-      {% if messages %}
-      {% for message in messages %}
-      <div class="alert {{ message.tags }}">
-        <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
-        {{ message }}
-      </div>
-      {% endfor %}
-      {% endif %}
-
-      <div style="background:#EFF6FF;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:.82rem;color:#1E40AF;border-left:3px solid #2563EB;">
-        <i class="fas fa-info-circle"></i> <strong>Colonnes attendues :</strong> titre, auteur, categorie, resume, mots_cles, langue, pages, institution. Téléchargez le <a href="/user/admin/import-csv/template/" style="color:#2563EB;text-decoration:underline;">modèle CSV</a> pour commencer.
-      </div>
-
-      <form method="post" enctype="multipart/form-data" id="importForm">
-        {% csrf_token %}
-        <div id="dropZone" style="border:2px dashed var(--border);border-radius:14px;padding:2rem;text-align:center;transition:all .2s;margin-bottom:1.25rem;position:relative;">
-          <input type="file" name="csv_file" accept=".csv" required id="csvFileInput" style="position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;top:0;left:0;">
-          <i class="fas fa-cloud-upload-alt" style="font-size:2.5rem;color:var(--gold);display:block;margin-bottom:.5rem;" id="uploadIcon"></i>
-          <p style="font-size:.85rem;font-weight:600;color:var(--text);" id="uploadText">Glissez votre fichier ici ou cliquez pour parcourir</p>
-          <span style="font-size:.72rem;color:var(--muted);" id="uploadHint">Format .csv uniquement — max 10 Mo</span>
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-file-import" style="color:#0F4C3A;"></i> Import CSV</h1>
+                <p style="font-size:.8rem;color:#6B7280;margin-top:.25rem;">Importez des œuvres, commentaires ou critiques depuis un fichier CSV.</p>
+            </div>
+            <a href="{% url 'userprofile:admin_import_logs' %}" class="btn-accept" style="font-size:.8rem;">
+                <i class="fas fa-history"></i> Voir les logs
+            </a>
         </div>
-        <button type="submit" class="btn btn-accept" id="submitBtn" style="padding:.6rem 1.6rem;font-size:.86rem;">
-          <i class="fas fa-upload" id="submitIcon"></i> <span id="submitText">Lancer l'import</span>
-        </button>
-      </form>
 
-      <script>
-        (function() {
-          var form = document.getElementById('importForm');
-          var fileInput = document.getElementById('csvFileInput');
-          var dropZone = document.getElementById('dropZone');
-          var uploadText = document.getElementById('uploadText');
-          var uploadHint = document.getElementById('uploadHint');
-          var uploadIcon = document.getElementById('uploadIcon');
-          var submitBtn = document.getElementById('submitBtn');
-          var submitText = document.getElementById('submitText');
-
-          if (fileInput && fileInput.files && fileInput.files[0]) {
-            uploadText.textContent = fileInput.files[0].name;
-            uploadHint.textContent = (fileInput.files[0].size / 1024 / 1024).toFixed(2) + ' Mo';
-            dropZone.style.borderColor = 'var(--accent)';
-            dropZone.style.background = 'rgba(15, 76, 58, 0.02)';
-          }
-
-          fileInput.addEventListener('change', function() {
-            if (fileInput.files && fileInput.files[0]) {
-              uploadText.textContent = fileInput.files[0].name;
-              uploadHint.textContent = (fileInput.files[0].size / 1024 / 1024).toFixed(2) + ' Mo';
-              dropZone.style.borderColor = 'var(--accent)';
-              dropZone.style.background = 'rgba(15, 76, 58, 0.02)';
-            } else {
-              uploadText.textContent = 'Glissez votre fichier ici ou cliquez pour parcourir';
-              uploadHint.textContent = 'Format .csv uniquement — max 10 Mo';
-              dropZone.style.borderColor = 'var(--border)';
-              dropZone.style.background = 'transparent';
-            }
-          });
-
-          form.addEventListener('submit', function() {
-            submitBtn.disabled = true;
-            submitBtn.style.opacity = '0.7';
-            submitBtn.style.cursor = 'not-allowed';
-            submitText.textContent = 'Import en cours...';
-            var icon = submitBtn.querySelector('i');
-            if (icon) icon.className = 'fas fa-spinner fa-spin';
-          });
-        })();
-      </script>
-
-      <div style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border);">
-        <div style="font-size:.78rem;font-weight:600;color:var(--text);margin-bottom:.5rem;">
-          <i class="fas fa-table" style="color:var(--accent);"></i> Format attendu (en-têtes) :
+        {% if messages %}
+        <div style="margin-bottom:1rem;">
+            {% for msg in messages %}
+            <div style="padding:.75rem 1rem;border-radius:10px;font-size:.85rem;margin-bottom:.5rem;
+                {% if msg.tags == 'success' %}background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0;
+                {% elif msg.tags == 'warning' %}background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;
+                {% else %}background:#FEE2E2;color:#991B1B;border:1px solid #FECACA;{% endif %}">
+                {{ msg }}
+            </div>
+            {% endfor %}
         </div>
-        <div style="overflow-x:auto;">
-          <table class="format-table">
-            <thead><tr><th>titre</th><th>auteur</th><th>categorie</th><th>resume</th><th>mots_cles</th><th>langue</th><th>pages</th><th>institution</th></tr></thead>
-            <tbody>
-              <tr><td>"Les Fleurs du mal"</td><td>"Baudelaire"</td><td>"Poésie"</td><td>"Recueil poétique..."</td><td>"modernité,métamorphose"</td><td>fr</td><td>120</td><td>"Sorbonne"</td></tr>
-            </tbody>
-          </table>
+        {% endif %}
+
+        <!-- Mode tabs -->
+        <div style="display:flex;gap:.5rem;margin-bottom:1.5rem;background:white;padding:.5rem;border-radius:12px;border:1px solid #e5e7eb;">
+            <button onclick="setMode('works')" id="tab-works"
+                class="tab-btn active"
+                style="flex:1;padding:.5rem 1rem;border-radius:8px;font-size:.8rem;font-weight:600;border:none;cursor:pointer;transition:all .2s;background:#0F4C3A;color:white;">
+                <i class="fas fa-book"></i> Œuvres
+            </button>
+            <button onclick="setMode('comments')" id="tab-comments"
+                class="tab-btn"
+                style="flex:1;padding:.5rem 1rem;border-radius:8px;font-size:.8rem;font-weight:600;border:none;cursor:pointer;transition:all .2s;background:transparent;color:#6B7280;">
+                <i class="fas fa-comment"></i> Commentaires
+            </button>
+            <button onclick="setMode('reviews')" id="tab-reviews"
+                class="tab-btn"
+                style="flex:1;padding:.5rem 1rem;border-radius:8px;font-size:.8rem;font-weight:600;border:none;cursor:pointer;transition:all .2s;background:transparent;color:#6B7280;">
+                <i class="fas fa-star"></i> Critiques
+            </button>
         </div>
-      </div>
-    </div>
-  </main>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start;">
+
+            <!-- Formulaire upload -->
+            <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;padding:1.5rem;">
+                <div style="font-family:'Poppins',sans-serif;font-size:.95rem;font-weight:600;color:#1F2937;margin-bottom:1rem;">
+                    <i class="fas fa-upload" style="color:#0F4C3A;margin-right:.4rem;"></i> Importer un fichier
+                </div>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="import_mode" id="import_mode" value="works">
+
+                    <div style="margin-bottom:1rem;">
+                        <label style="font-size:.8rem;font-weight:600;color:#374151;display:block;margin-bottom:.4rem;">Fichier CSV</label>
+                        <input type="file" name="csv_file" accept=".csv" required
+                            style="width:100%;padding:.75rem;border:1px solid #e5e7eb;border-radius:8px;font-size:.85rem;background:#f9fafb;">
+                        <p style="font-size:.72rem;color:#9CA3AF;margin-top:.3rem;">Encodage UTF-8, séparateur virgule, max 10 Mo</p>
+                    </div>
+
+                    <button type="submit"
+                        style="width:100%;padding:.75rem;background:#0F4C3A;color:white;border:none;border-radius:10px;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;">
+                        <i class="fas fa-upload"></i> Lancer l'import
+                    </button>
+                </form>
+
+                <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid #f3f4f6;">
+                    <p style="font-size:.78rem;color:#6B7280;margin-bottom:.5rem;font-weight:600;">Télécharger un modèle :</p>
+                    <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+                        <a href="{% url 'userprofile:download_import_template' %}?mode=works"
+                            style="padding:.3rem .8rem;background:#E8F0ED;color:#0F4C3A;border-radius:6px;font-size:.75rem;font-weight:600;text-decoration:none;">
+                            <i class="fas fa-download"></i> Œuvres
+                        </a>
+                        <a href="{% url 'userprofile:download_import_template' %}?mode=comments"
+                            style="padding:.3rem .8rem;background:#DBEAFE;color:#1D4ED8;border-radius:6px;font-size:.75rem;font-weight:600;text-decoration:none;">
+                            <i class="fas fa-download"></i> Commentaires
+                        </a>
+                        <a href="{% url 'userprofile:download_import_template' %}?mode=reviews"
+                            style="padding:.3rem .8rem;background:#EDE9FE;color:#7C3AED;border-radius:6px;font-size:.75rem;font-weight:600;text-decoration:none;">
+                            <i class="fas fa-download"></i> Critiques
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Colonnes attendues -->
+            <div>
+                <!-- Œuvres -->
+                <div id="cols-works" style="background:white;border-radius:14px;border:1px solid #e5e7eb;padding:1.5rem;">
+                    <p style="font-family:'Poppins',sans-serif;font-size:.9rem;font-weight:600;color:#1F2937;margin-bottom:.75rem;">
+                        <i class="fas fa-table" style="color:#0F4C3A;"></i> Colonnes attendues — Œuvres
+                    </p>
+                    <table style="width:100%;font-size:.8rem;border-collapse:collapse;">
+                        <thead><tr style="background:#f8f9fa;"><th style="padding:.4rem .6rem;text-align:left;color:#6B7280;font-weight:600;">Colonne</th><th style="padding:.4rem .6rem;text-align:left;color:#6B7280;font-weight:600;">Requis</th><th style="padding:.4rem .6rem;text-align:left;color:#6B7280;font-weight:600;">Description</th></tr></thead>
+                        <tbody>
+                            {% for col, req, desc in works_cols %}
+                            <tr style="border-bottom:1px solid #f3f4f6;">
+                                <td style="padding:.35rem .6rem;font-family:monospace;color:#0F4C3A;font-weight:600;">{{ col }}</td>
+                                <td style="padding:.35rem .6rem;">{% if req %}<span style="background:#D1FAE5;color:#065F46;padding:.1rem .4rem;border-radius:4px;font-size:.65rem;font-weight:700;">OUI</span>{% else %}<span style="background:#F3F4F6;color:#6B7280;padding:.1rem .4rem;border-radius:4px;font-size:.65rem;">non</span>{% endif %}</td>
+                                <td style="padding:.35rem .6rem;color:#4B5563;">{{ desc }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Commentaires -->
+                <div id="cols-comments" style="display:none;background:white;border-radius:14px;border:1px solid #e5e7eb;padding:1.5rem;">
+                    <p style="font-family:'Poppins',sans-serif;font-size:.9rem;font-weight:600;color:#1F2937;margin-bottom:.75rem;">
+                        <i class="fas fa-table" style="color:#1D4ED8;"></i> Colonnes attendues — Commentaires
+                    </p>
+                    <table style="width:100%;font-size:.8rem;border-collapse:collapse;">
+                        <thead><tr style="background:#EFF6FF;"><th style="padding:.4rem .6rem;text-align:left;color:#6B7280;font-weight:600;">Colonne</th><th style="padding:.4rem .6rem;text-align:left;color:#6B7280;font-weight:600;">Requis</th><th style="padding:.4rem .6rem;text-align:left;color:#6B7280;font-weight:600;">Description</th></tr></thead>
+                        <tbody>
+                            <tr style="border-bottom:1px solid #f3f4f6;"><td style="padding:.35rem .6rem;font-family:monospace;color:#1D4ED8;font-weight:600;">work_slug</td><td><span style="background:#D1FAE5;color:#065F46;padding:.1rem .4rem;border-radius:4px;font-size:.65rem;font-weight:700;">OUI</span></td><td style="padding:.35rem .6rem;color:#4B5563;">Slug de l'œuvre (publiée)</td></tr>
+                            <tr style="border-bottom:1px solid #f3f4f6;"><td style="padding:.35rem .6rem;font-family:monospace;color:#1D4ED8;font-weight:600;">auteur</td><td><span style="background:#F3F4F6;color:#6B7280;padding:.1rem .4rem;border-radius:4px;font-size:.65rem;">non</span></td><td style="padding:.35rem .6rem;color:#4B5563;">Username existant (sinon → invité)</td></tr>
+                            <tr><td style="padding:.35rem .6rem;font-family:monospace;color:#1D4ED8;font-weight:600;">contenu</td><td><span style="background:#D1FAE5;color:#065F46;padding:.1rem .4rem;border-radius:4px;font-size:.65rem;font-weight:700;">OUI</span></td><td style="padding:.35rem .6rem;color:#4B5563;">Texte du commentaire (min 10 car.)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Critiques -->
+                <div id="cols-reviews" style="display:none;background:white;border-radius:14px;border:1px solid #e5e7eb;padding:1.5rem;">
+                    <p style="font-family:'Poppins',sans-serif;font-size:.9rem;font-weight:600;color:#1F2937;margin-bottom:.75rem;">
+                        <i class="fas fa-table" style="color:#7C3AED;"></i> Colonnes attendues — Critiques
+                    </p>
+                    <table style="width:100%;font-size:.8rem;border-collapse:collapse;">
+                        <thead><tr style="background:#F5F3FF;"><th style="padding:.4rem .6rem;text-align:left;color:#6B7280;font-weight:600;">Colonne</th><th style="padding:.4rem .6rem;text-align:left;color:#6B7280;font-weight:600;">Requis</th><th style="padding:.4rem .6rem;text-align:left;color:#6B7280;font-weight:600;">Description</th></tr></thead>
+                        <tbody>
+                            <tr style="border-bottom:1px solid #f3f4f6;"><td style="padding:.35rem .6rem;font-family:monospace;color:#7C3AED;font-weight:600;">work_slug</td><td><span style="background:#D1FAE5;color:#065F46;padding:.1rem .4rem;border-radius:4px;font-size:.65rem;font-weight:700;">OUI</span></td><td style="padding:.35rem .6rem;color:#4B5563;">Slug de l'œuvre (publiée)</td></tr>
+                            <tr style="border-bottom:1px solid #f3f4f6;"><td style="padding:.35rem .6rem;font-family:monospace;color:#7C3AED;font-weight:600;">auteur</td><td><span style="background:#F3F4F6;color:#6B7280;padding:.1rem .4rem;border-radius:4px;font-size:.65rem;">non</span></td><td style="padding:.35rem .6rem;color:#4B5563;">Username existant (sinon → invité)</td></tr>
+                            <tr style="border-bottom:1px solid #f3f4f6;"><td style="padding:.35rem .6rem;font-family:monospace;color:#7C3AED;font-weight:600;">note</td><td><span style="background:#D1FAE5;color:#065F46;padding:.1rem .4rem;border-radius:4px;font-size:.65rem;font-weight:700;">OUI</span></td><td style="padding:.35rem .6rem;color:#4B5563;">Entier entre 1 et 5</td></tr>
+                            <tr><td style="padding:.35rem .6rem;font-family:monospace;color:#7C3AED;font-weight:600;">contenu</td><td><span style="background:#D1FAE5;color:#065F46;padding:.1rem .4rem;border-radius:4px;font-size:.65rem;font-weight:700;">OUI</span></td><td style="padding:.35rem .6rem;color:#4B5563;">Texte de la critique (min 50 car.)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
 </div>
+
+<script>
+function setMode(mode) {
+    document.getElementById('import_mode').value = mode;
+    ['works','comments','reviews'].forEach(m => {
+        const tab = document.getElementById('tab-' + m);
+        const cols = document.getElementById('cols-' + m);
+        if (m === mode) {
+            tab.style.background = '#0F4C3A';
+            tab.style.color = 'white';
+            cols.style.display = 'block';
+        } else {
+            tab.style.background = 'transparent';
+            tab.style.color = '#6B7280';
+            cols.style.display = 'none';
+        }
+    });
+}
+</script>
 {% endblock %}
-{% block footer %}{% endblock footer %}

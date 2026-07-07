@@ -1,0 +1,150 @@
+{% extends "core/base.html" %}
+{% block title %}{{ action }} un article · Mémoire Écrite{% endblock %}
+
+{% block content %}
+<div class="dash-layout">
+    {% include "userprofile/include/sidebar-dash.html" %}
+    <main class="main">
+
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-{% if post %}edit{% else %}plus{% endif %}" style="color:#0F4C3A;"></i> {{ action }} un article</h1>
+            </div>
+            <a href="{% url 'blog:admin_list' %}" style="padding:.5rem 1rem;background:white;color:#6B7280;border:1px solid #e5e7eb;border-radius:8px;font-size:.8rem;font-weight:600;text-decoration:none;">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+        </div>
+
+        {% if form.errors %}
+        <div style="padding:.75rem 1rem;border-radius:10px;background:#FEE2E2;color:#991B1B;border:1px solid #FECACA;margin-bottom:1rem;font-size:.85rem;">
+            <strong>Erreurs dans le formulaire :</strong>
+            <ul style="margin:.3rem 0 0 1rem;padding:0;">
+                {% for field, errors in form.errors.items %}
+                {% for error in errors %}
+                <li>{{ field }} : {{ error }}</li>
+                {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div style="display:grid;grid-template-columns:1fr 320px;gap:1.25rem;align-items:start;">
+
+                <!-- Colonne principale -->
+                <div style="display:flex;flex-direction:column;gap:1rem;">
+
+                    <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;padding:1.5rem;">
+                        <div style="font-family:'Poppins',sans-serif;font-size:.9rem;font-weight:600;color:#1F2937;margin-bottom:1rem;">Contenu</div>
+
+                        <div style="margin-bottom:1rem;">
+                            <label style="font-size:.8rem;font-weight:600;color:#374151;display:block;margin-bottom:.4rem;">Titre *</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}<p style="color:#DC2626;font-size:.75rem;margin-top:.3rem;">{{ form.title.errors.0 }}</p>{% endif %}
+                        </div>
+
+                        <div style="margin-bottom:1rem;">
+                            <label style="font-size:.8rem;font-weight:600;color:#374151;display:block;margin-bottom:.4rem;">Extrait (affiché en liste)</label>
+                            {{ form.excerpt }}
+                        </div>
+
+                        <div>
+                            <label style="font-size:.8rem;font-weight:600;color:#374151;display:block;margin-bottom:.4rem;">Contenu *</label>
+                            {{ form.content }}
+                            {% if form.content.errors %}<p style="color:#DC2626;font-size:.75rem;margin-top:.3rem;">{{ form.content.errors.0 }}</p>{% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Champs événement -->
+                    <div id="event-fields" style="background:white;border-radius:14px;border:1px solid #FDE68A;padding:1.5rem;{% if not form.post_type.value == 'event' %}display:none;{% endif %}">
+                        <div style="font-family:'Poppins',sans-serif;font-size:.9rem;font-weight:600;color:#92400E;margin-bottom:1rem;">
+                            <i class="fas fa-calendar-alt"></i> Détails de l'événement
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+                            <div>
+                                <label style="font-size:.8rem;font-weight:600;color:#374151;display:block;margin-bottom:.4rem;">Date de l'événement *</label>
+                                {{ form.event_date }}
+                            </div>
+                            <div>
+                                <label style="font-size:.8rem;font-weight:600;color:#374151;display:block;margin-bottom:.4rem;">Lieu *</label>
+                                {{ form.event_location }}
+                            </div>
+                        </div>
+                        <div style="margin-bottom:1rem;">
+                            <label style="font-size:.8rem;font-weight:600;color:#374151;display:block;margin-bottom:.4rem;">Lien externe</label>
+                            {{ form.external_link }}
+                        </div>
+                        <div>
+                            <label style="font-size:.8rem;font-weight:600;color:#374151;display:block;margin-bottom:.4rem;">Programme</label>
+                            {{ form.event_program }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar droite -->
+                <div style="display:flex;flex-direction:column;gap:1rem;">
+
+                    <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;padding:1.25rem;">
+                        <div style="font-family:'Poppins',sans-serif;font-size:.9rem;font-weight:600;color:#1F2937;margin-bottom:1rem;">Publication</div>
+
+                        <div style="margin-bottom:1rem;">
+                            <label style="font-size:.8rem;font-weight:600;color:#374151;display:block;margin-bottom:.4rem;">Type *</label>
+                            {{ form.post_type }}
+                        </div>
+
+                        <div style="margin-bottom:1rem;">
+                            <label style="font-size:.8rem;font-weight:600;color:#374151;display:block;margin-bottom:.4rem;">Statut</label>
+                            {{ form.status }}
+                        </div>
+
+                        <div style="margin-bottom:1rem;">
+                            <label style="font-size:.8rem;font-weight:600;color:#374151;display:block;margin-bottom:.4rem;">Catégorie</label>
+                            {{ form.category }}
+                        </div>
+
+                        <button type="submit"
+                            style="width:100%;padding:.75rem;background:#0F4C3A;color:white;border:none;border-radius:10px;font-size:.85rem;font-weight:600;cursor:pointer;">
+                            <i class="fas fa-save"></i> {{ action }}
+                        </button>
+                    </div>
+
+                    <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;padding:1.25rem;">
+                        <div style="font-family:'Poppins',sans-serif;font-size:.9rem;font-weight:600;color:#1F2937;margin-bottom:1rem;">Paramètres</div>
+
+                        <div style="margin-bottom:1rem;">
+                            <label style="font-size:.8rem;font-weight:600;color:#374151;display:block;margin-bottom:.4rem;">Image de couverture</label>
+                            {% if post.cover_image %}
+                            <img src="{{ post.cover_image.url }}" style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin-bottom:.5rem;">
+                            {% endif %}
+                            {{ form.cover_image }}
+                        </div>
+
+                        <div>
+                            <label style="font-size:.8rem;font-weight:600;color:#374151;display:block;margin-bottom:.4rem;">Œuvre liée (optionnel)</label>
+                            {{ form.related_work }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+    </main>
+</div>
+
+<script>
+// Afficher/masquer les champs événement selon le type sélectionné
+document.addEventListener('DOMContentLoaded', function() {
+    const typeSelect = document.querySelector('[name="post_type"]');
+    const eventFields = document.getElementById('event-fields');
+    function toggleEventFields() {
+        eventFields.style.display = typeSelect.value === 'event' ? 'block' : 'none';
+    }
+    if (typeSelect) {
+        typeSelect.addEventListener('change', toggleEventFields);
+        toggleEventFields();
+    }
+});
+</script>
+{% endblock %}

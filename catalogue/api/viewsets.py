@@ -1,14 +1,18 @@
 from rest_framework import viewsets, status, filters
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticatedOrReadOnly
+from rest_framework.permissions import IsAuthenticatedOrReadOnly, AllowAny
+from rest_framework.views import APIView
 from django.db.models import Q, Count
 from django_filters import rest_framework as django_filters
 
-from catalogue.models import Work, Category, WorkView, WorkFollow
-from .serializers import WorkSerializer, WorkCreateSerializer, CategorySerializer
+from catalogue.models import Work, Category, WorkView, WorkFollow, Comment, APIKey
+from .serializers import (
+    WorkSerializer, WorkCreateSerializer, CategorySerializer,
+    CommentSubmitSerializer, ReviewSubmitSerializer, CommentReadSerializer,
+)
 from .filters import WorkFilter, CategoryFilter
-from .permissions import IsContributorOrReadOnly, IsAuthorOrAdmin
+from .permissions import IsContributorOrReadOnly, IsAuthorOrAdmin, APIKeyOrJWT
 
 
 class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
@@ -120,3 +124,130 @@ class WorkViewSet(viewsets.ModelViewSet):
             for item in qs
         ]
         return Response({'suggestions': results})
+
+
+class CommentSubmitView(APIView):
+    """
+    POST /api/comments/  — Soumission externe de commentaire.
+    Authentification : JWT ou clé API avec permission 'write'.
+    """
+    permission_classes = [APIKeyOrJWT]
+
+    def _get_api_key(self, request):
+        raw = request.META.get('HTTP_X_API_KEY')
+        if raw:
+            try:
+                return APIKey.objects.get(key=raw, is_active=True)
+            except APIKey.DoesNotExist:
+                pass
+        return None
+
+    def post(self, request, *args, **kwargs):
+        key_obj = self._get_api_key(request)
+        if key_obj and not key_obj.can_write:
+            return Response(
+                {'error': 'Permission refusée. La clé API ne dispose pas de la permission "write".'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        serializer = CommentSubmitSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        work = Work.objects.get(slug=serializer.validated_data['work_slug'])
+
+        # Résolution de l'auteur : utilisateur connecté ou compte générique
+        author = request.user
+        if not author or not author.is_authenticated:
+            from django.contrib.auth import get_user_model
+            User = get_user_model()
+            author, _ = User.objects.get_or_create(
+                username='invite_valide',
+                defaults={
+                    'first_name': 'Invité',
+                    'last_name': 'Validé',
+                    'is_active': True,
+                }
+            )
+
+        comment = Comment.objects.create(
+            work=work,
+            author=author,
+            content=serializer.validated_data['content'],
+            status='pending',
+        )
+
+        if key_obj:
+            key_obj.requests_count += 1
+            key_obj.save(update_fields=['requests_count'])
+
+        return Response(
+            {
+                'id': comment.id,
+                'message': 'Commentaire soumis avec succès. En attente de modération.',
+                'status': comment.status,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class ReviewSubmitView(APIView):
+    """
+    POST /api/reviews/  — Soumission externe de critique (note + texte).
+    Authentification : JWT ou clé API avec permission 'write'.
+    """
+    permission_classes = [APIKeyOrJWT]
+
+    def _get_api_key(self, request):
+        raw = request.META.get('HTTP_X_API_KEY')
+        if raw:
+            try:
+                return APIKey.objects.get(key=raw, is_active=True)
+            except APIKey.DoesNotExist:
+                pass
+        return None
+
+    def post(self, request, *args, **kwargs):
+        key_obj = self._get_api_key(request)
+        if key_obj and not key_obj.can_write:
+            return Response(
+                {'error': 'Permission refusée. La clé API ne dispose pas de la permission "write".'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        serializer = ReviewSubmitSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        work = Work.objects.get(slug=serializer.validated_data['work_slug'])
+
+        author = request.user
+        if not author or not author.is_authenticated:
+            from django.contrib.auth import get_user_model
+            User = get_user_model()
+            author, _ = User.objects.get_or_create(
+                username='invite_valide',
+                defaults={'first_name': 'Invité', 'last_name': 'Validé', 'is_active': True}
+            )
+
+        comment = Comment.objects.create(
+            work=work,
+            author=author,
+            content=serializer.validated_data['content'],
+            rating=serializer.validated_data['rating'],
+            status='pending',
+        )
+
+        if key_obj:
+            key_obj.requests_count += 1
+            key_obj.save(update_fields=['requests_count'])
+
+        return Response(
+            {
+                'id': comment.id,
+                'message': 'Critique soumise avec succès. En attente de modération.',
+                'status': comment.status,
+                'rating': comment.rating,
+            },
+            status=status.HTTP_201_CREATED,
+        )

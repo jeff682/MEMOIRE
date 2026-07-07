@@ -41,11 +41,19 @@ SIDEBAR DASHBOARD (pour admin et contributeur)
             <a href="{% url 'userprofile:admin_works_management' %}" class="nav-card">
                 <i class="fas fa-book-open"></i> Œuvres
             </a>
+            <a href="{% url 'blog:admin_list' %}" class="nav-card">
+                <i class="fas fa-newspaper"></i> Blog
+            </a>
             <a href="{% url 'userprofile:admin_comments_moderation' %}" class="nav-card">
                 <i class="fas fa-comment"></i> Commentaires
             </a>
+            <a href="{% url 'userprofile:admin_reports' %}" class="nav-card">
+                <i class="fas fa-flag"></i> Signalements
+                {% if stats.pending_reports|default:0 > 0 %}<span class="badge-dot"></span>{% endif %}
+            </a>
             <a href="{% url 'userprofile:admin_external_submissions' %}" class="nav-card">
                 <i class="fas fa-inbox"></i> Soumissions externes
+                {% if stats.pending_submissions|default:0 > 0 %}<span class="badge-dot" style="background:#C79A5B;"></span>{% endif %}
             </a>
         </div>
 

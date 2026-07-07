@@ -186,10 +186,10 @@ def dashboard_view(request):
             'notifications': pending_reviews_count + pending_comments_count,
         }
         works_by_month = Work.objects.filter(status='published').extra(
-            select={'month': "strftime('%%Y-%%m', published_at)"}
+            select={'month': "to_char(published_at, 'YYYY-MM')"}
         ).values('month').annotate(count=Count('id')).order_by('month')[:12]
         users_by_month = CustomUser.objects.extra(
-            select={'month': "strftime('%%Y-%%m', date_joined)"}
+            select={'month': "to_char(date_joined, 'YYYY-MM')"}
         ).values('month').annotate(count=Count('id')).order_by('month')[:12]
         context = {
             'user': user,
@@ -429,6 +429,8 @@ def admin_external_submissions_view(request):
 def admin_import_csv_view(request):
     if request.method == 'POST':
         csv_file = request.FILES.get('csv_file')
+        import_mode = request.POST.get('import_mode', 'works')  # 'works' | 'comments' | 'reviews'
+
         if not csv_file:
             messages.error(request, 'Veuillez sélectionner un fichier CSV.')
             return redirect('userprofile:admin_import_csv')
@@ -454,31 +456,98 @@ def admin_import_csv_view(request):
             error_rows = 0
             error_details = []
 
-            for idx, row in enumerate(rows, start=2):
-                try:
-                    category_slug = row.get('categorie', '').strip()
-                    category = Category.objects.filter(slug=category_slug).first()
-                    if not category:
-                        category = Category.objects.create(name=row.get('categorie', 'Non classé'))
-                    Work.objects.create(
-                        title=row.get('titre', 'Sans titre'),
-                        author=CustomUser.objects.filter(username=row.get('auteur', '')).first() or request.user,
-                        category=category,
-                        abstract=row.get('resume', ''),
-                        tags=row.get('mots_cles', ''),
-                        language=row.get('langue', 'fr'),
-                        pages=int(row.get('pages', 0) or 0) or None,
-                        institution=row.get('institution', ''),
-                        status='published',
-                    )
-                    imported_rows += 1
-                except Exception as e:
-                    error_rows += 1
-                    error_details.append({
-                        'row': idx,
-                        'error': str(e),
-                        'data': dict(row),
-                    })
+            # Compte générique pour les imports sans auteur identifié
+            def get_or_create_guest():
+                guest, _ = CustomUser.objects.get_or_create(
+                    username='invite_valide',
+                    defaults={'first_name': 'Invité', 'last_name': 'Validé', 'is_active': True}
+                )
+                return guest
+
+            if import_mode == 'comments':
+                # Colonnes attendues : work_slug, auteur (optionnel), contenu
+                for idx, row in enumerate(rows, start=2):
+                    try:
+                        work_slug = row.get('work_slug', '').strip()
+                        work = Work.objects.filter(slug=work_slug, status='published').first()
+                        if not work:
+                            raise ValueError(f'Œuvre introuvable : {work_slug}')
+                        username = row.get('auteur', '').strip()
+                        author = CustomUser.objects.filter(username=username).first() if username else None
+                        if not author:
+                            author = get_or_create_guest()
+                        content = row.get('contenu', '').strip()
+                        if len(content) < 10:
+                            raise ValueError('Commentaire trop court (min 10 caractères)')
+                        from catalogue.models import Comment
+                        Comment.objects.create(
+                            work=work,
+                            author=author,
+                            content=content,
+                            status='approved',
+                        )
+                        imported_rows += 1
+                    except Exception as e:
+                        error_rows += 1
+                        error_details.append({'row': idx, 'error': str(e), 'data': dict(row)})
+
+            elif import_mode == 'reviews':
+                # Colonnes attendues : work_slug, auteur (optionnel), note (1-5), contenu
+                for idx, row in enumerate(rows, start=2):
+                    try:
+                        work_slug = row.get('work_slug', '').strip()
+                        work = Work.objects.filter(slug=work_slug, status='published').first()
+                        if not work:
+                            raise ValueError(f'Œuvre introuvable : {work_slug}')
+                        username = row.get('auteur', '').strip()
+                        author = CustomUser.objects.filter(username=username).first() if username else None
+                        if not author:
+                            author = get_or_create_guest()
+                        content = row.get('contenu', '').strip()
+                        if len(content) < 50:
+                            raise ValueError('Critique trop courte (min 50 caractères)')
+                        try:
+                            rating = int(row.get('note', 0) or 0)
+                            if not (1 <= rating <= 5):
+                                raise ValueError('Note invalide')
+                        except (ValueError, TypeError):
+                            raise ValueError(f'Note invalide : {row.get("note")}')
+                        from catalogue.models import Comment
+                        Comment.objects.create(
+                            work=work,
+                            author=author,
+                            content=content,
+                            rating=rating,
+                            status='approved',
+                        )
+                        imported_rows += 1
+                    except Exception as e:
+                        error_rows += 1
+                        error_details.append({'row': idx, 'error': str(e), 'data': dict(row)})
+
+            else:
+                # Mode œuvres (comportement original)
+                for idx, row in enumerate(rows, start=2):
+                    try:
+                        category_slug = row.get('categorie', '').strip()
+                        category = Category.objects.filter(slug=category_slug).first()
+                        if not category:
+                            category = Category.objects.create(name=row.get('categorie', 'Non classé'))
+                        Work.objects.create(
+                            title=row.get('titre', 'Sans titre'),
+                            author=CustomUser.objects.filter(username=row.get('auteur', '')).first() or request.user,
+                            category=category,
+                            abstract=row.get('resume', ''),
+                            tags=row.get('mots_cles', ''),
+                            language=row.get('langue', 'fr'),
+                            pages=int(row.get('pages', 0) or 0) or None,
+                            institution=row.get('institution', ''),
+                            status='published',
+                        )
+                        imported_rows += 1
+                    except Exception as e:
+                        error_rows += 1
+                        error_details.append({'row': idx, 'error': str(e), 'data': dict(row)})
 
             log.total_rows = total_rows
             log.imported_rows = imported_rows
@@ -486,13 +555,14 @@ def admin_import_csv_view(request):
             log.set_error_details_list(error_details)
             log.status = 'success' if error_rows == 0 else ('partial' if imported_rows > 0 else 'error')
             log.completed_at = timezone.now()
-            log.error_message = f'{imported_rows} importées, {error_rows} erreurs'
+            label = {'works': 'œuvres', 'comments': 'commentaires', 'reviews': 'critiques'}.get(import_mode, 'éléments')
+            log.error_message = f'{imported_rows} {label} importé(es), {error_rows} erreur(s)'
             log.save()
 
             if log.status == 'success':
-                messages.success(request, f'Import terminé : {imported_rows} œuvres importées avec succès.')
+                messages.success(request, f'Import terminé : {imported_rows} {label} importé(es).')
             elif log.status == 'partial':
-                messages.warning(request, f'Import partiel : {imported_rows} œuvres importées, {error_rows} erreurs.')
+                messages.warning(request, f'Import partiel : {imported_rows} {label} importé(es), {error_rows} erreur(s).')
             else:
                 messages.error(request, f'Import échoué : {error_rows} erreur(s).')
         except Exception as e:
@@ -502,29 +572,48 @@ def admin_import_csv_view(request):
             log.save()
             messages.error(request, f'Erreur lors de l\'import : {str(e)}')
         return redirect('userprofile:admin_import_logs')
+
     return render(request, 'userprofile/admin_import_csv.html', {
         'hide_footer': True,
         'stats': build_sidebar_stats(request.user),
+        'works_cols': [
+            ('titre',       True,  'Titre de l\'œuvre'),
+            ('auteur',      False, 'Username de l\'auteur (sinon → vous)'),
+            ('resume',      True,  'Résumé / abstract'),
+            ('categorie',   True,  'Nom ou slug de la catégorie'),
+            ('langue',      False, 'Code langue ISO (ex: fr, en)'),
+            ('pages',       False, 'Nombre de pages'),
+            ('institution', False, 'Institution d\'origine'),
+            ('mots_cles',   False, 'Mots-clés séparés par des virgules'),
+        ],
     })
 
 
 @login_required
 @admin_required
 def download_import_template(request):
+    mode = request.GET.get('mode', 'works')
     response = HttpResponse(content_type='text/csv')
-    response['Content-Disposition'] = 'attachment; filename="modele_import_oeuvres.csv"'
-    writer = csv.writer(response, delimiter=',', quotechar='"', quoting=csv.QUOTE_ALL)
-    writer.writerow(['titre', 'auteur', 'resume', 'categorie', 'langue', 'pages', 'institution', 'mots_cles'])
-    writer.writerow([
-        'L\'impact de l\'IA sur le web',
-        'jeffjunior',
-        'Analyse de l\'impact de l\'IA...',
-        'Informatique',
-        'fr',
-        '120',
-        'Université de Paris',
-        'IA,web,impact',
-    ])
+
+    if mode == 'comments':
+        response['Content-Disposition'] = 'attachment; filename="modele_import_commentaires.csv"'
+        writer = csv.writer(response, delimiter=',', quotechar='"', quoting=csv.QUOTE_ALL)
+        writer.writerow(['work_slug', 'auteur', 'contenu'])
+        writer.writerow(['mon-oeuvre-slug', 'jeffjunior', 'Un commentaire de plus de 10 caractères sur cette œuvre.'])
+    elif mode == 'reviews':
+        response['Content-Disposition'] = 'attachment; filename="modele_import_critiques.csv"'
+        writer = csv.writer(response, delimiter=',', quotechar='"', quoting=csv.QUOTE_ALL)
+        writer.writerow(['work_slug', 'auteur', 'note', 'contenu'])
+        writer.writerow(['mon-oeuvre-slug', 'jeffjunior', '4', 'Une critique détaillée de plus de 50 caractères sur cette œuvre remarquable.'])
+    else:
+        response['Content-Disposition'] = 'attachment; filename="modele_import_oeuvres.csv"'
+        writer = csv.writer(response, delimiter=',', quotechar='"', quoting=csv.QUOTE_ALL)
+        writer.writerow(['titre', 'auteur', 'resume', 'categorie', 'langue', 'pages', 'institution', 'mots_cles'])
+        writer.writerow([
+            "L'impact de l'IA sur le web", 'jeffjunior',
+            "Analyse de l'impact de l'IA...", 'Informatique',
+            'fr', '120', 'Université de Paris', 'IA,web,impact',
+        ])
     return response
 
 
@@ -625,7 +714,7 @@ def admin_stats_view(request):
     users_trend = {'value': abs(round(((users_this_month or 1) - (users_last_month or 1)) / (users_last_month or 1) * 100)), 'direction': 'up'} if users_last_month else {'value': 0, 'direction': 'neutral'}
 
     works_by_month = list(Work.objects.filter(status='published').extra(
-        select={'month': "strftime('%%Y-%%m', published_at)"}
+        select={'month': "to_char(published_at, 'YYYY-MM')"}
     ).values('month').annotate(count=Count('id')).order_by('month')[:12])
     
     max_works = max((w['count'] for w in works_by_month), default=1) if works_by_month else 1
@@ -633,7 +722,7 @@ def admin_stats_view(request):
         w['height_pct'] = max(round((w['count'] / max_works) * 100), 4) if w['count'] else 0
 
     users_by_month = list(CustomUser.objects.extra(
-        select={'month': "strftime('%%Y-%%m', date_joined)"}
+        select={'month': "to_char(date_joined, 'YYYY-MM')"}
     ).values('month').annotate(count=Count('id')).order_by('month')[:12])
     
     max_users = max((u['count'] for u in users_by_month), default=1) if users_by_month else 1
@@ -900,6 +989,95 @@ def admin_reviews_moderation_view(request):
 
 @login_required
 @admin_required
+def admin_reports_view(request):
+    """Tableau de bord des signalements (comments/reviews reportés)."""
+    reports = Report.objects.select_related('comment', 'comment__work', 'comment__author', 'reporter').order_by('-created_at')
+
+    status_filter = request.GET.get('status', '')
+    if status_filter:
+        reports = reports.filter(status=status_filter)
+
+    if request.method == 'POST':
+        report_id = request.POST.get('report_id')
+        action = request.POST.get('action')
+        report = get_object_or_404(Report, id=report_id)
+        if action == 'resolve':
+            report.status = 'resolved'
+            report.save()
+            messages.success(request, 'Signalement marqué comme résolu.')
+        elif action == 'dismiss':
+            report.status = 'dismissed'
+            report.save()
+            messages.info(request, 'Signalement rejeté.')
+        elif action == 'hide_comment':
+            report.comment.status = 'rejected'
+            report.comment.save()
+            report.status = 'resolved'
+            report.save()
+            from catalogue.utils import log_audit
+            log_audit(request.user, 'comment_reject', target_type='Comment', target_id=report.comment.id,
+                      description='Masquage via tableau signalements', request=request)
+            messages.warning(request, 'Commentaire masqué et signalement résolu.')
+        return redirect('userprofile:admin_reports')
+
+    paginator = Paginator(reports, 20)
+    page = request.GET.get('page', 1)
+    try:
+        reports_page = paginator.page(page)
+    except EmptyPage:
+        reports_page = paginator.page(paginator.num_pages)
+
+    pending_count = Report.objects.filter(status='pending').count()
+    resolved_count = Report.objects.filter(status='resolved').count()
+    dismissed_count = Report.objects.filter(status='dismissed').count()
+
+    return render(request, 'userprofile/admin_reports.html', {
+        'reports': reports_page,
+        'pending_count': pending_count,
+        'resolved_count': resolved_count,
+        'dismissed_count': dismissed_count,
+        'current_status': status_filter,
+        'stats': build_sidebar_stats(request.user),
+        'hide_footer': True,
+    })
+
+
+def _notify_author(work, new_status):
+    author = work.author
+    if not author or not author.email:
+        return
+    status_map = {
+        'published': {
+            'subject': f'[Mémoire Écrite] Article publié : {work.title}',
+            'message': f'Bonjour {author.first_name or author.username},\n\nNous avons le plaisir de vous informer que votre article "{work.title}" a été publié sur Mémoire Écrite.\n\nVous pouvez le consulter ici : {work.get_absolute_url()}\n\nCordialement,\nL\'équipe Mémoire Écrite',
+        },
+        'rejected': {
+            'subject': f'[Mémoire Écrite] Article rejeté : {work.title}',
+            'message': f'Bonjour {author.first_name or author.username},\n\nNous sommes désolés de vous informer que votre article "{work.title}" n\'a pas été retenu pour publication.\n\nVous pouvez le modifier et le soumettre à nouveau.\n\nCordialement,\nL\'équipe Mémoire Écrite',
+        },
+        'draft': {
+            'subject': f'[Mémoire Écrite] Article en brouillon : {work.title}',
+            'message': f'Bonjour {author.first_name or author.username},\n\nVotre article "{work.title}" a été remis en brouillon.\n\nVous pouvez le modifier depuis votre tableau de bord.\n\nCordialement,\nL\'équipe Mémoire Écrite',
+        },
+    }
+    ctx = status_map.get(new_status)
+    if not ctx:
+        return
+    try:
+        from django.core.mail import send_mail
+        send_mail(
+            subject=ctx['subject'],
+            message=ctx['message'],
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[author.email],
+            fail_silently=True,
+        )
+    except Exception:
+        pass
+
+
+@login_required
+@admin_required
 def admin_works_management_view(request):
     works = Work.objects.all().select_related('author', 'category', 'reviewer').order_by('-created_at')
     status_filter = request.GET.get('status', '')
@@ -926,12 +1104,14 @@ def admin_works_management_view(request):
             from catalogue.utils import log_audit
             log_audit(request.user, 'work_status', target_type='Work', target_id=work.id, description=f"Publié: {work.title}", request=request)
             messages.success(request, f'Article "{work.title}" publié.')
+            _notify_author(work, 'published')
         elif action == 'reject':
             work.status = 'rejected'
             work.save()
             from catalogue.utils import log_audit
             log_audit(request.user, 'work_status', target_type='Work', target_id=work.id, description=f"Rejeté: {work.title}", request=request)
             messages.info(request, f'Article "{work.title}" rejeté.')
+            _notify_author(work, 'rejected')
         elif action == 'delete':
             title = work.title
             work.delete()
@@ -944,6 +1124,7 @@ def admin_works_management_view(request):
             from catalogue.utils import log_audit
             log_audit(request.user, 'work_status', target_type='Work', target_id=work.id, description=f"Brouillon: {work.title}", request=request)
             messages.info(request, f'Article "{work.title}" remis en brouillon.')
+            _notify_author(work, 'draft')
         return redirect('userprofile:admin_works_management')
     sidebar_stats = build_sidebar_stats(request.user)
     stats = {

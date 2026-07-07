@@ -90,12 +90,14 @@
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
             {% for category in categories %}
-            <div class="discipline-card text-center">
-                <div class="w-12 h-12 stat-icon gold rounded-xl flex items-center justify-center mx-auto text-academic text-xl">
-                    <i class="fas fa-book"></i>
+            <a href="/catalogue/?domaine={{ category.slug }}" class="discipline-card text-center" style="text-decoration:none;">
+                <div class="w-12 h-12 stat-icon gold rounded-xl flex items-center justify-center mx-auto text-academic text-xl" style="background-color: {{ category.color }}1A; color: {{ category.color }};">
+                    <i class="fas {{ category.icon|default:'fa-book' }}"></i>
                 </div>
                 <div class="font-semibold text-gray-800 mt-3">{{ category.name }}</div>
-            </div>
+            </a>
+            {% empty %}
+            <div class="col-span-full text-center text-sm text-gray-500 py-4">Aucun domaine disponible pour le moment.</div>
             {% endfor %}
         </div>
     </div>

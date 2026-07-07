@@ -653,71 +653,71 @@
             </div>
         </div>
 
-        <!-- ============ FORMULAIRE D'ÉDITION ============ -->
-        <div id="edit-form">
-            <h2 class="section-title"> Modifier le profil</h2>
-            <form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:1.25rem;">
+         <!-- ============ FORMULAIRE D'ÉDITION ============ -->
+         <div id="edit-form">
+             <h2 class="section-title"> Modifier le profil</h2>
+             <form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:1.25rem;">
 
-                {% csrf_token %}
+                 {% csrf_token %}
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
-                    <div>
-                        <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Prénom</label>
-                        <input type="text" name="first_name" value="{{ user.first_name }}" class="form-input" placeholder="Votre prénom">
-                    </div>
-                    <div>
-                        <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Nom</label>
-                        <input type="text" name="last_name" value="{{ user.last_name }}" class="form-input" placeholder="Votre nom">
-                    </div>
-                </div>
+                 <div>
+                     <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Avatar</label>
+                     <div class="avatar-upload-area">
+                         {% if user.avatar %}
+                             <img src="{{ user.avatar.url }}" alt="Avatar" class="avatar-preview" id="avatarPreviewEdit" />
+                         {% else %}
+                             <div class="avatar-fallback" id="avatarPreviewEdit">{{ user.username|first|upper }}</div>
+                         {% endif %}
+                         <div>
+                             <label class="avatar-upload-btn" for="id_avatar">Changer la photo</label>
+                             <input type="file" name="avatar" id="id_avatar" accept="image/*" style="display:none;">
+                             <p class="avatar-hint">JPG, PNG ou GIF. Max 2 Mo.</p>
+                         </div>
+                     </div>
+                 </div>
 
-                <div>
-                    <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Biographie</label>
-                    <textarea name="bio" rows="3" class="form-input" placeholder="Parlez de vous...">{{ user.bio }}</textarea>
-                </div>
+                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                     <div>
+                         <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Prénom</label>
+                         <input type="text" name="first_name" value="{{ user.first_name }}" class="form-input" placeholder="Votre prénom">
+                     </div>
+                     <div>
+                         <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Nom</label>
+                         <input type="text" name="last_name" value="{{ user.last_name }}" class="form-input" placeholder="Votre nom">
+                     </div>
+                 </div>
 
-                <div>
-                    <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Téléphone</label>
-                    <input type="text" name="phone" value="{{ user.phone }}" class="form-input" placeholder="+33 6 12 34 56 78">
-                </div>
+                 <div>
+                     <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Biographie</label>
+                     <textarea name="bio" rows="3" class="form-input" placeholder="Parlez de vous...">{{ user.bio }}</textarea>
+                 </div>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
-                    <div>
-                        <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Site web</label>
-                        <input type="url" name="website" value="{{ user.profile.website }}" class="form-input" placeholder="https://mon-site.com">
-                    </div>
-                    <div>
-                        <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Localisation</label>
-                        <input type="text" name="location" value="{{ user.profile.location }}" class="form-input" placeholder="Paris, France">
-                    </div>
-                </div>
+                 <div>
+                     <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Téléphone</label>
+                     <input type="text" name="phone" value="{{ user.phone }}" class="form-input" placeholder="+33 6 12 34 56 78">
+                 </div>
 
-                <div>
-                    <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Date de naissance</label>
-                    <input type="date" name="birth_date" value="{{ user.profile.birth_date|date:'Y-m-d' }}" class="form-input">
-                </div>
+                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                     <div>
+                         <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Site web</label>
+                         <input type="url" name="website" value="{{ user.profile.website }}" class="form-input" placeholder="https://mon-site.com">
+                     </div>
+                     <div>
+                         <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Localisation</label>
+                         <input type="text" name="location" value="{{ user.profile.location }}" class="form-input" placeholder="Paris, France">
+                     </div>
+                 </div>
 
-                <div>
-                    <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Avatar</label>
-                    <div class="avatar-upload-area">
-                        {% if user.avatar %}
-                            <img src="{{ user.avatar.url }}" alt="Avatar" class="avatar-preview" id="avatarPreviewEdit" />
-                        {% else %}
-                            <div class="avatar-fallback" id="avatarPreviewEdit">{{ user.username|first|upper }}</div>
-                        {% endif %}
-                        <div>
-                            <label class="avatar-upload-btn" for="id_avatar">Changer la photo</label>
-                            <input type="file" name="avatar" id="id_avatar" accept="image/*" style="display:none;">
-                            <p class="avatar-hint">JPG, PNG ou GIF. Max 2 Mo.</p>
-                        </div>
-                    </div>
-                </div>
+                 <div>
+                     <label style="display:block;font-size:0.8rem;font-weight:600;color:#1F2937;margin-bottom:0.35rem;">Date de naissance</label>
+                     <input type="date" name="birth_date" value="{{ user.profile.birth_date|date:'Y-m-d' }}" class="form-input">
+                 </div>
 
-                <button type="submit" style="display:flex;align-items:center;justify-content:center;gap:0.5rem;width:100%;padding:0.75rem;border-radius:10px;background:#0F4C3A;color:#fff;font-size:0.9rem;font-weight:600;border:none;cursor:pointer;transition:all 0.2s;margin-top:0.5rem;">
-                    <i class="fas fa-save"></i> Enregistrer les modifications
-                </button>
-            </form>
-        </div>
+                 <button type="submit" style="display:flex;align-items:center;justify-content:center;gap:0.5rem;width:100%;padding:0.75rem;border-radius:10px;background:#0F4C3A;color:#fff;font-size:0.9rem;font-weight:600;border:none;cursor:pointer;transition:all 0.2s;margin-top:0.5rem;">
+                     <i class="fas fa-save"></i> Enregistrer les modifications
+                 </button>
+             </form>
+         </div>
 
     </main>
 </div>

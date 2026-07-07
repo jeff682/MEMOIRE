@@ -519,7 +519,7 @@
                     <i class="fas fa-file-alt"></i> Contenu
                 </h2>
                 <div style="font-size:0.9rem;color:#4B5563;line-height:1.8;">
-                    {{ work.content|linebreaks }}
+                    {{ work.content|safe }}
                 </div>
             </div>
             {% endif %}
@@ -709,7 +709,7 @@
             <div class="sidebar-section">
                 <h3><i class="fas fa-bolt" style="color:var(--accent);"></i> Actions</h3>
                 {% if work.file %}
-                <button onclick="openPdfPreview('{{ work.file.url }}')" class="action-btn primary">
+                <button onclick="window.open('{{ work.file.url }}', '_blank')" class="action-btn primary">
                     <i class="fas fa-eye"></i> Aperçu PDF
                 </button>
                 <a href="{{ work.file.url }}" class="action-btn outline" download>
@@ -834,7 +834,41 @@ window.reportComment = function(id) {
 };
 
 window.flagSpoiler = function(slug) {
-    const reason = prompt('Décrivez brièvement le spoiler (optionnel) :');
+    const modal = document.getElementById('spoiler-modal');
+    const input = document.getElementById('spoiler-reason');
+    const error = document.getElementById('spoiler-error');
+    if (modal && input) {
+        input.value = '';
+        if (error) error.style.display = 'none';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+        input.focus();
+    }
+};
+
+window.closeSpoilerModal = function() {
+    const modal = document.getElementById('spoiler-modal');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+    }
+};
+
+window.submitSpoiler = function(slug) {
+    const input = document.getElementById('spoiler-reason');
+    const error = document.getElementById('spoiler-error');
+    const reason = input.value.trim();
+    if (!reason) {
+        if (error) {
+            error.textContent = 'Veuillez décrire le spoiler.';
+            error.style.display = 'block';
+        }
+        return;
+    }
+    if (error) error.style.display = 'none';
+
     const form = document.createElement('form');
     form.method = 'POST';
     form.action = '/catalogue/' + slug + '/spoiler/';
@@ -846,7 +880,7 @@ window.flagSpoiler = function(slug) {
     const reasonInput = document.createElement('input');
     reasonInput.type = 'hidden';
     reasonInput.name = 'reason';
-    reasonInput.value = reason || '';
+    reasonInput.value = reason;
     form.appendChild(reasonInput);
     document.body.appendChild(form);
     form.submit();
@@ -882,12 +916,19 @@ window.closePdfPreview = function() {
 
 // Fermer modal PDF au clic extérieur ou Escape
 document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') closePdfPreview();
+    if (e.key === 'Escape') {
+        closePdfPreview();
+        closeSpoilerModal();
+    }
 });
 document.addEventListener('click', function(e) {
-    const modal = document.getElementById('pdf-modal');
-    if (modal && !modal.classList.contains('hidden') && e.target === modal) {
+    const pdfModal = document.getElementById('pdf-modal');
+    if (pdfModal && !pdfModal.classList.contains('hidden') && e.target === pdfModal) {
         closePdfPreview();
+    }
+    const spoilerModal = document.getElementById('spoiler-modal');
+    if (spoilerModal && !spoilerModal.classList.contains('hidden') && e.target === spoilerModal) {
+        closeSpoilerModal();
     }
 });
 
@@ -925,6 +966,29 @@ if (!document.getElementById('animation-styles')) {
         <div class="p-4 flex justify-end gap-2 border-t" style="border-top:1px solid var(--border);">
             <button onclick="closePdfPreview()" class="px-4 py-2 rounded-lg text-sm font-medium border transition-colors hover:bg-gray-50" style="border-color:var(--border);color:var(--text);background:var(--surface);">Fermer</button>
             <a id="pdf-download-link" href="#" download class="px-4 py-2 rounded-lg text-sm font-medium transition-opacity hover:opacity-90" style="background:var(--accent);color:#fff;">Télécharger</a>
+        </div>
+    </div>
+</div>
+
+<!-- Spoiler Report Modal -->
+<div id="spoiler-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl">
+        <div class="flex items-center justify-between p-4 border-b" style="border-color:var(--border);">
+            <h3 class="font-poppins text-lg font-semibold" style="color:var(--text);">
+                <i class="fas fa-exclamation-triangle" style="color:#D97706;"></i> Signaler un spoiler
+            </h3>
+            <button onclick="closeSpoilerModal()" class="p-2 rounded-lg transition-colors hover:bg-gray-100" style="color:var(--muted);">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="p-4">
+            <p style="font-size:.85rem;color:#4B5563;margin-bottom:.75rem;">Décrivez le passage contenant un spoiler non signalé.</p>
+            <textarea id="spoiler-reason" class="form-input" rows="4" placeholder="Ex: chapitre 3, révèle la fin..."></textarea>
+            <p id="spoiler-error" style="font-size:.72rem;color:#DC2626;margin-top:.35rem;display:none;"></p>
+        </div>
+        <div class="p-4 flex justify-end gap-2 border-t" style="border-top:1px solid var(--border);">
+            <button onclick="closeSpoilerModal()" class="px-4 py-2 rounded-lg text-sm font-medium border transition-colors hover:bg-gray-50" style="border-color:var(--border);color:var(--text);background:var(--surface);">Annuler</button>
+            <button onclick="submitSpoiler('{{ work.slug }}')" class="px-4 py-2 rounded-lg text-sm font-medium transition-opacity hover:opacity-90" style="background:var(--accent);color:#fff;">Envoyer le signalement</button>
         </div>
     </div>
 </div>

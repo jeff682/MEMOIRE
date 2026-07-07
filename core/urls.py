@@ -33,6 +33,11 @@ urlpatterns = [
     # CATALOGUE
     # ============================================================
     path('catalogue/', include('catalogue.urls')),
+
+    # ============================================================
+    # BLOG (annonces événements + expressions libres)
+    # ============================================================
+    path('blog/', include('blog.urls')),
     
     # ============================================================
     # API JWT
@@ -45,6 +50,9 @@ urlpatterns = [
     # API DOCUMENTATION
     # ============================================================
     path('api/docs/', views.api_docs_placeholder, name='api_docs'),
+    path('cgu/', views.cgu_view, name='cgu'),
+    path('confidentialite/', views.privacy_policy_view, name='privacy_policy'),
+    path('charte-moderation/', views.moderation_charter_view, name='moderation_charter'),
 ]
 
 if settings.DEBUG:

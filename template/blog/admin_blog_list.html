@@ -1,0 +1,148 @@
+{% extends "core/base.html" %}
+{% block title %}Gestion du blog · Mémoire Écrite{% endblock %}
+
+{% block content %}
+<div class="dash-layout">
+    {% include "userprofile/include/sidebar-dash.html" %}
+    <main class="main">
+
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-newspaper" style="color:#0F4C3A;"></i> Gestion du blog</h1>
+                <p style="font-size:.8rem;color:#6B7280;margin-top:.2rem;">Annonces d'événements et expressions libres.</p>
+            </div>
+            <div style="display:flex;gap:.5rem;">
+                <a href="{% url 'blog:admin_create' %}"
+                   style="padding:.5rem 1rem;background:#0F4C3A;color:white;border-radius:8px;font-size:.8rem;font-weight:600;text-decoration:none;">
+                    <i class="fas fa-plus"></i> Nouvel article
+                </a>
+                <a href="{% url 'blog:list' %}" target="_blank"
+                   style="padding:.5rem 1rem;background:white;color:#0F4C3A;border:1px solid #0F4C3A;border-radius:8px;font-size:.8rem;font-weight:600;text-decoration:none;">
+                    <i class="fas fa-eye"></i> Voir le blog
+                </a>
+            </div>
+        </div>
+
+        {% if messages %}
+        {% for msg in messages %}
+        <div style="padding:.75rem 1rem;border-radius:10px;font-size:.85rem;margin-bottom:.75rem;
+            {% if msg.tags == 'success' %}background:#D1FAE5;color:#065F46;{% elif msg.tags == 'error' %}background:#FEE2E2;color:#991B1B;{% else %}background:#FEF3C7;color:#92400E;{% endif %}">
+            {{ msg }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;">
+            <div style="padding:.7rem 1.2rem;border-bottom:1px solid #e5e7eb;background:#f8f9fa;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:.8rem;color:#6B7280;"><strong style="color:#1F2937;">{{ posts.paginator.count }}</strong> article(s)</span>
+            </div>
+            <div style="overflow-x:auto;">
+                <table style="width:100%;border-collapse:collapse;font-size:.85rem;">
+                    <thead style="background:#f8f9fa;border-bottom:2px solid #e5e7eb;">
+                        <tr>
+                            <th style="text-align:left;padding:.6rem 1rem;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#6B7280;">Titre</th>
+                            <th style="text-align:left;padding:.6rem 1rem;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#6B7280;">Type</th>
+                            <th style="text-align:left;padding:.6rem 1rem;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#6B7280;">Statut</th>
+                            <th style="text-align:left;padding:.6rem 1rem;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#6B7280;">Date</th>
+                            <th style="text-align:left;padding:.6rem 1rem;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#6B7280;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for post in posts %}
+                        <tr style="border-bottom:1px solid #f3f4f6;transition:background .15s;" onmouseover="this.style.background='#fafafa'" onmouseout="this.style.background='white'">
+                            <td style="padding:.65rem 1rem;">
+                                <a href="{{ post.get_absolute_url }}" target="_blank"
+                                   style="font-weight:600;font-size:.85rem;color:#1F2937;text-decoration:none;">
+                                    {{ post.title|truncatechars:60 }}
+                                </a>
+                                <div style="font-size:.7rem;color:#6B7280;margin-top:.1rem;">
+                                    par {{ post.author.get_full_name|default:post.author.username }}
+                                </div>
+                            </td>
+                            <td style="padding:.65rem 1rem;">
+                                {% if post.post_type == 'event' %}
+                                <span style="background:#FEF3C7;color:#92400E;padding:.2rem .6rem;border-radius:20px;font-size:.68rem;font-weight:600;">
+                                    <i class="fas fa-calendar-alt"></i> Événement
+                                </span>
+                                {% else %}
+                                <span style="background:#D1FAE5;color:#065F46;padding:.2rem .6rem;border-radius:20px;font-size:.68rem;font-weight:600;">
+                                    <i class="fas fa-pen-nib"></i> Éditorial
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td style="padding:.65rem 1rem;">
+                                {% if post.status == 'published' %}
+                                <span style="background:#D1FAE5;color:#065F46;padding:.2rem .65rem;border-radius:20px;font-size:.68rem;font-weight:600;">● Publié</span>
+                                {% else %}
+                                <span style="background:#F3F4F6;color:#6B7280;padding:.2rem .65rem;border-radius:20px;font-size:.68rem;font-weight:600;">◌ Brouillon</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding:.65rem 1rem;font-size:.78rem;color:#6B7280;">
+                                {{ post.created_at|date:"d/m/Y" }}
+                            </td>
+                            <td style="padding:.65rem 1rem;">
+                                <div style="display:flex;gap:.3rem;flex-wrap:wrap;">
+                                    <a href="{% url 'blog:admin_edit' post.slug %}"
+                                       style="padding:.25rem .6rem;border-radius:6px;background:#E0E7FF;color:#3730A3;font-size:.7rem;font-weight:600;text-decoration:none;">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    {% if post.status == 'draft' %}
+                                    <form method="post" style="display:inline;">{% csrf_token %}
+                                        <input type="hidden" name="post_id" value="{{ post.id }}">
+                                        <input type="hidden" name="action" value="publish">
+                                        <button type="submit" style="padding:.25rem .6rem;border-radius:6px;background:#D1FAE5;color:#065F46;font-size:.7rem;font-weight:600;border:none;cursor:pointer;">
+                                            <i class="fas fa-check"></i> Publier
+                                        </button>
+                                    </form>
+                                    {% else %}
+                                    <form method="post" style="display:inline;">{% csrf_token %}
+                                        <input type="hidden" name="post_id" value="{{ post.id }}">
+                                        <input type="hidden" name="action" value="unpublish">
+                                        <button type="submit" style="padding:.25rem .6rem;border-radius:6px;background:#FEF3C7;color:#92400E;font-size:.7rem;font-weight:600;border:none;cursor:pointer;">
+                                            <i class="fas fa-eye-slash"></i> Dépublier
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    <form method="post" style="display:inline;" onsubmit="return confirm('Supprimer cet article ?');">{% csrf_token %}
+                                        <input type="hidden" name="post_id" value="{{ post.id }}">
+                                        <input type="hidden" name="action" value="delete">
+                                        <button type="submit" style="padding:.25rem .6rem;border-radius:6px;background:#FEE2E2;color:#991B1B;font-size:.7rem;font-weight:600;border:none;cursor:pointer;">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" style="text-align:center;padding:2.5rem;color:#6B7280;">
+                            <i class="fas fa-newspaper" style="font-size:2.5rem;color:#C79A5B;display:block;margin-bottom:.5rem;opacity:.3;"></i>
+                            Aucun article. <a href="{% url 'blog:admin_create' %}" style="color:#0F4C3A;font-weight:600;">En créer un</a>
+                        </td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        {% if posts.has_other_pages %}
+        <div style="display:flex;justify-content:center;gap:.5rem;margin-top:1.5rem;padding-top:1rem;border-top:1px solid #e5e7eb;">
+            {% if posts.has_previous %}
+            <a href="?page={{ posts.previous_page_number }}" style="padding:.4rem .9rem;border-radius:8px;border:1px solid #e5e7eb;font-size:.82rem;color:#6B7280;text-decoration:none;">← Précédent</a>
+            {% endif %}
+            {% for num in posts.paginator.page_range %}
+            {% if posts.number == num %}
+            <span style="padding:.4rem .9rem;border-radius:8px;background:#0F4C3A;color:white;font-size:.82rem;">{{ num }}</span>
+            {% else %}
+            <a href="?page={{ num }}" style="padding:.4rem .9rem;border-radius:8px;border:1px solid #e5e7eb;font-size:.82rem;color:#6B7280;text-decoration:none;">{{ num }}</a>
+            {% endif %}
+            {% endfor %}
+            {% if posts.has_next %}
+            <a href="?page={{ posts.next_page_number }}" style="padding:.4rem .9rem;border-radius:8px;border:1px solid #e5e7eb;font-size:.82rem;color:#6B7280;text-decoration:none;">Suivant →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    </main>
+</div>
+{% endblock %}

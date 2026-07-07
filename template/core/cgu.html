@@ -1,0 +1,88 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Conditions Générales d'Utilisation · Mémoire Écrite{% endblock %}
+
+{% block extra_head %}
+<style>
+    .legal-container {
+        max-width: 850px;
+        margin: 0 auto;
+        padding: 3rem 1.5rem;
+    }
+    .legal-container h1 {
+        font-size: 2rem; font-weight: 700; color: var(--text); margin-bottom: 0.5rem;
+        font-family: 'Poppins', sans-serif;
+    }
+    .legal-container .subtitle {
+        font-size: 0.9rem; color: var(--muted); margin-bottom: 2.5rem;
+        padding-bottom: 1.5rem; border-bottom: 1px solid var(--border);
+    }
+    .legal-container h2 {
+        font-size: 1.15rem; font-weight: 600; color: var(--text); margin: 2rem 0 1rem;
+        font-family: 'Poppins', sans-serif;
+    }
+    .legal-container p, .legal-container li {
+        font-size: 0.88rem; color: #4B5563; line-height: 1.8; margin-bottom: 0.75rem;
+    }
+    .legal-container ul {
+        padding-left: 1.5rem; margin-bottom: 1rem;
+    }
+    .legal-container a { color: var(--accent); }
+    .back-link {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        font-size: 0.85rem; font-weight: 600; color: var(--accent);
+        text-decoration: none; margin-bottom: 1.5rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+<div class="legal-container">
+    <a href="/" class="back-link"><i class="fas fa-arrow-left"></i> Retour à l'accueil</a>
+    <h1>Conditions Générales d'Utilisation</h1>
+    <p class="subtitle">Dernière mise à jour : 3 juillet 2026</p>
+
+    <h2>1. Objet</h2>
+    <p>Mémoire Écrite est une plateforme numérique dédiée à la valorisation des œuvres culturelles (littérature, cinéma, théâtre, arts de la scène). Elle permet la publication d'articles, le dépôt de critiques et de commentaires, dans un cadre modéré et respectueux.</p>
+
+    <h2>2. Accès au service</h2>
+    <p>Le service est accessible gratuitement à tout utilisateur disposant d'une connexion Internet. Certaines fonctionnalités nécessitent la création d'un compte utilisateur. L'inscription est réservée aux personnes physiques majeures capables juridiquement.</p>
+
+    <h2>3. Rôles et responsabilités</h2>
+    <ul>
+        <li><strong>Visiteur :</strong> consultation libre du contenu publié.</li>
+        <li><strong>Utilisateur inscrit :</strong> peut soumettre des articles liés à une œuvre, déposer des critiques et commentaires, et gérer son espace personnel.</li>
+        <li><strong>Contributeur :</strong> statut automatique attribué après validation de plusieurs contributions. Ses articles sont soumis à modération avant publication.</li>
+        <li><strong>Administrateur :</strong> gère les œuvres, valide/rejette les articles, modère les contenus et gère les utilisateurs.</li>
+    </ul>
+
+    <h2>4. Règles de conduite</h2>
+    <p>Les utilisateurs s'engagent à :</p>
+    <ul>
+        <li>Respecter la légalité française et internationale ;</li>
+        <li>Ne pas publier de contenu diffamatoire, harcelant, vulgaire ou illicite ;</li>
+        <li>Ne pas usurper l'identité d'une tierce personne ;</li>
+        <li>Signaler tout contenu inapproprié via le bouton « Signaler » prévu à cet effet.</li>
+    </ul>
+
+    <h2>5. Modération</h2>
+    <p>Tout contenu utilisateur (article, critique, commentaire) peut être modéré a priori ou a posteriori. L'équipe de modération se réserve le droit de supprimer ou masquer tout contenu non conforme à la charte, sans préavis ni indemnité.</p>
+
+    <h2>6. Propriété intellectuelle</h2>
+    <p>En soumettant un article, l'utilisateur garantit être titulaire des droits sur le contenu publié et accepte de céder à Mémoire Écrite une licence d'utilisation non exclusive, gratuite et mondiale pour la diffusion du contenu sur la plateforme.</p>
+
+    <h2>7. Responsabilité</h2>
+    <p>Mémoire Écrite met tout en œuvre pour garantir la disponibilité et la sécurité du service, mais ne saurait être tenu responsable des interruptions, erreurs ou dommages résultant de l'utilisation de la plateforme.</p>
+
+    <h2>8. Données personnelles</h2>
+    <p>Les données collectées sont traitées conformément à notre <a href="/confidentialite/">Politique de confidentialité</a>. L'utilisateur dispose d'un droit d'accès, de rectification et de suppression de ses données.</p>
+
+    <h2>9. Résiliation</h2>
+    <p>Mémoire Écrite se réserve le droit de suspendre ou supprimer le compte de tout utilisateur ne respectant pas les présentes conditions, sans préavis ni remboursement.</p>
+
+    <h2>10. Droit applicable</h2>
+    <p>Les présentes CGU sont soumises au droit français. Tout litige relève de la compétence exclusive des tribunaux français.</p>
+</div>
+{% endblock content %}

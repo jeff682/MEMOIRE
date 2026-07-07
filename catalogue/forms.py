@@ -1,3 +1,4 @@
+from django.db.models.fields.files import FieldFile
 from django import forms
 from django.core.exceptions import ValidationError
 from django.contrib.auth import get_user_model
@@ -81,25 +82,50 @@ class ExternalSubmissionForm(forms.Form):
 
 
 class WorkForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from catalogue.models import Category
+        # Toujours recharger le queryset des catégories actives
+        self.fields['category'].queryset = Category.objects.filter(is_active=True).order_by('name')
+        self.fields['category'].empty_label = 'Sélectionner une catégorie'
+        self.fields['content'].required = False  # géré via Quill hidden input
+
     class Meta:
         model = Work
         fields = ['title', 'abstract', 'content', 'category', 'work_type', 'file', 'tags', 'language', 'pages', 'institution']
         widgets = {
-            'title': forms.TextInput(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all'}),
-            'abstract': forms.Textarea(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all', 'rows': 4}),
-            'content': forms.Textarea(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all', 'rows': 14, 'placeholder': 'Rédigez votre article ici...'}),
-            'category': forms.Select(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all'}),
-            'work_type': forms.Select(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all'}),
+            'title': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Titre de votre article'}),
+            'abstract': forms.Textarea(attrs={'class': 'form-input', 'rows': 4, 'placeholder': 'Résumez votre article en quelques lignes...'}),
+            'content': forms.Textarea(attrs={'id': 'id_content_raw', 'class': 'form-input', 'rows': 14, 'placeholder': 'Rédigez votre article ici...', 'style': 'display:none;'}),
+            'category': forms.Select(attrs={'class': 'form-input'}),
+            'work_type': forms.Select(attrs={'class': 'form-input'}),
             'file': forms.FileInput(attrs={'class': 'w-full px-4 py-2 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none'}),
-            'tags': forms.TextInput(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all', 'placeholder': 'Mots-clés séparés par des virgules'}),
-            'language': forms.TextInput(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all'}),
-            'pages': forms.NumberInput(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all'}),
-            'institution': forms.TextInput(attrs={'class': 'w-full px-4 py-3 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-academic/30 focus:border-academic transition-all'}),
+            'tags': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Mots-clés séparés par des virgules'}),
+            'language': forms.TextInput(attrs={'class': 'form-input', 'value': 'fr'}),
+            'pages': forms.NumberInput(attrs={'class': 'form-input'}),
+            'institution': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Ex : Université Cheikh Anta Diop'}),
         }
+
+    def clean_content(self):
+        content = self.cleaned_data.get('content', '')
+        import re
+        content = re.sub(r'<span class="ql-cursor">.*?</span>', '', content, flags=re.DOTALL)
+        content = re.sub(r'<environment_details>.*?</environment_details>', '', content, flags=re.DOTALL)
+        return content
+
+    def clean_abstract(self):
+        abstract = self.cleaned_data.get('abstract', '')
+        import re
+        abstract = re.sub(r'<span class="ql-cursor">.*?</span>', '', abstract, flags=re.DOTALL)
+        abstract = re.sub(r'<environment_details>.*?</environment_details>', '', abstract, flags=re.DOTALL)
+        return abstract
 
     def clean_file(self):
         file = self.cleaned_data.get('file')
         if not file:
+            return file
+        if isinstance(file, FieldFile):
             return file
         if file.content_type != 'application/pdf':
             raise ValidationError('Seuls les fichiers PDF sont autorisés.')
@@ -123,8 +149,9 @@ class WorkForm(forms.ModelForm):
 
 
 class CommentForm(forms.ModelForm):
-    rating = forms.ChoiceField(
+    rating = forms.TypedChoiceField(
         choices=[(i, f"{i} ⭐") for i in range(1, 6)],
+        coerce=int,
         widget=forms.RadioSelect(attrs={'class': 'flex gap-2'}),
         required=False,
         label='Note (optionnelle pour une critique)'

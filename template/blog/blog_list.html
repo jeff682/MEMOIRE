@@ -1,0 +1,140 @@
+{% extends "core/base.html" %}
+{% block title %}Blog · Mémoire Écrite{% endblock %}
+
+{% block content %}
+{% include "include/nav.html" %}
+
+<!-- Header -->
+<div class="bg-primary">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8 py-10">
+        <p class="text-white/60 text-sm font-medium mb-1 tracking-widest uppercase">Actualités</p>
+        <h1 class="text-3xl font-bold text-white font-poppins mb-2">Blog & Événements</h1>
+        <p class="text-white/70 text-sm">Annonces, éditoraux et expressions libres de l'équipe Mémoire Écrite.</p>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-6 lg:px-8 py-10">
+    <div class="flex gap-8 items-start flex-col lg:flex-row">
+
+        <!-- Sidebar filtres + événements à venir -->
+        <aside class="w-full lg:w-72 flex-none space-y-5">
+
+            <!-- Filtres type -->
+            <div class="bg-white rounded-2xl border border-border p-5">
+                <p class="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Type</p>
+                <div class="space-y-1">
+                    <a href="?" class="flex items-center gap-2 text-sm {% if not current_type %}font-semibold text-primary{% else %}text-foreground hover:text-primary{% endif %} transition-colors py-1">
+                        Tous les articles
+                    </a>
+                    <a href="?type=event" class="flex items-center gap-2 text-sm {% if current_type == 'event' %}font-semibold text-primary{% else %}text-foreground hover:text-primary{% endif %} transition-colors py-1">
+                        <i class="fas fa-calendar-alt text-gold w-4"></i> Annonces d'événements
+                    </a>
+                    <a href="?type=editorial" class="flex items-center gap-2 text-sm {% if current_type == 'editorial' %}font-semibold text-primary{% else %}text-foreground hover:text-primary{% endif %} transition-colors py-1">
+                        <i class="fas fa-pen-nib text-gold w-4"></i> Expressions libres
+                    </a>
+                </div>
+            </div>
+
+            <!-- Événements à venir -->
+            {% if upcoming_events %}
+            <div class="bg-white rounded-2xl border border-border p-5">
+                <p class="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                    <i class="fas fa-calendar text-gold mr-1"></i> Prochains événements
+                </p>
+                <div class="space-y-3">
+                    {% for event in upcoming_events %}
+                    <a href="{{ event.get_absolute_url }}" class="block hover:bg-gray-50 rounded-lg p-2 -mx-2 transition-colors">
+                        <p class="text-sm font-semibold text-foreground line-clamp-2">{{ event.title }}</p>
+                        <p class="text-xs text-gold mt-1">
+                            <i class="fas fa-clock mr-1"></i>{{ event.event_date|date:"d M Y" }}
+                        </p>
+                        {% if event.event_location %}
+                        <p class="text-xs text-muted-foreground"><i class="fas fa-map-marker-alt mr-1"></i>{{ event.event_location }}</p>
+                        {% endif %}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </aside>
+
+        <!-- Liste des articles -->
+        <div class="flex-1 min-w-0">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                {% for post in posts %}
+                <article class="bg-white rounded-2xl border border-border hover:border-primary/30 hover:shadow-md transition-all overflow-hidden group">
+                    {% if post.cover_image %}
+                    <img src="{{ post.cover_image.url }}" alt="{{ post.title }}" class="w-full h-40 object-cover">
+                    {% else %}
+                    <div class="w-full h-40 flex items-center justify-center {% if post.is_event %}bg-amber-50{% else %}bg-emerald-50{% endif %}">
+                        <i class="{% if post.is_event %}fas fa-calendar-alt text-amber-400{% else %}fas fa-pen-nib text-emerald-500{% endif %} text-4xl opacity-40"></i>
+                    </div>
+                    {% endif %}
+                    <div class="p-5">
+                        <div class="flex items-center gap-2 mb-2">
+                            {% if post.is_event %}
+                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700">
+                                <i class="fas fa-calendar-alt mr-1"></i>Événement
+                            </span>
+                            {% if post.event_date %}
+                            <span class="text-xs text-muted-foreground">{{ post.event_date|date:"d M Y" }}</span>
+                            {% endif %}
+                            {% else %}
+                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                                <i class="fas fa-pen-nib mr-1"></i>Éditorial
+                            </span>
+                            {% endif %}
+                        </div>
+                        <h2 class="font-semibold text-foreground text-base leading-snug mb-2 group-hover:text-primary transition-colors line-clamp-2 font-poppins">
+                            <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+                        </h2>
+                        {% if post.excerpt %}
+                        <p class="text-sm text-muted-foreground line-clamp-2 mb-3">{{ post.excerpt }}</p>
+                        {% else %}
+                        <p class="text-sm text-muted-foreground line-clamp-2 mb-3">{{ post.content|striptags|truncatewords:20 }}</p>
+                        {% endif %}
+                        {% if post.is_event and post.event_location %}
+                        <p class="text-xs text-muted-foreground mb-3"><i class="fas fa-map-marker-alt mr-1 text-gold"></i>{{ post.event_location }}</p>
+                        {% endif %}
+                        <div class="flex items-center justify-between pt-3 border-t border-border">
+                            <span class="text-xs text-muted-foreground">{{ post.published_at|date:"d/m/Y" }}</span>
+                            <a href="{{ post.get_absolute_url }}" class="px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary/90 transition-all">
+                                Lire <i class="fas fa-arrow-right ml-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+                {% empty %}
+                <div class="col-span-3 text-center py-16 text-muted-foreground">
+                    <i class="fas fa-newspaper text-4xl mb-3 block opacity-30"></i>
+                    <p>Aucun article publié pour le moment.</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if posts.has_other_pages %}
+            <div class="flex items-center justify-center gap-1.5 mt-10">
+                {% if posts.has_previous %}
+                <a href="?page={{ posts.previous_page_number }}&type={{ current_type }}" class="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors">
+                    <i class="fas fa-chevron-left"></i> Précédent
+                </a>
+                {% endif %}
+                {% for num in posts.paginator.page_range %}
+                {% if posts.number == num %}
+                <span class="w-9 h-9 rounded-lg text-sm font-medium bg-primary text-white flex items-center justify-center">{{ num }}</span>
+                {% else %}
+                <a href="?page={{ num }}&type={{ current_type }}" class="w-9 h-9 rounded-lg text-sm font-medium text-muted-foreground hover:bg-gray-100 border border-border flex items-center justify-center">{{ num }}</a>
+                {% endif %}
+                {% endfor %}
+                {% if posts.has_next %}
+                <a href="?page={{ posts.next_page_number }}&type={{ current_type }}" class="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors">
+                    Suivant <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

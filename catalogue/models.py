@@ -130,7 +130,7 @@ class Comment(models.Model):
 
     @property
     def is_review(self):
-        return self.rating is not None and self.rating > 0
+        return self.rating is not None and int(self.rating) > 0
 
 
 class WorkVersion(models.Model):

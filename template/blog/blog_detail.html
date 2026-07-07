@@ -1,0 +1,112 @@
+{% extends "core/base.html" %}
+{% block title %}{{ post.title }} · Mémoire Écrite{% endblock %}
+
+{% block content %}
+{% include "include/nav.html" %}
+
+<div class="max-w-7xl mx-auto px-6 lg:px-8 py-10">
+    <div class="flex gap-10 items-start flex-col lg:flex-row">
+
+        <!-- Article principal -->
+        <article class="flex-1 min-w-0">
+            <!-- Breadcrumb -->
+            <nav class="flex items-center gap-2 text-xs text-muted-foreground mb-6">
+                <a href="/" class="hover:text-primary transition-colors">Accueil</a>
+                <i class="fas fa-chevron-right text-[10px]"></i>
+                <a href="{% url 'blog:list' %}" class="hover:text-primary transition-colors">Blog</a>
+                <i class="fas fa-chevron-right text-[10px]"></i>
+                <span class="text-foreground font-medium">{{ post.title|truncatechars:40 }}</span>
+            </nav>
+
+            <!-- Cover -->
+            {% if post.cover_image %}
+            <img src="{{ post.cover_image.url }}" alt="{{ post.title }}" class="w-full h-64 object-cover rounded-2xl mb-6">
+            {% endif %}
+
+            <!-- Meta -->
+            <div class="flex flex-wrap items-center gap-3 mb-4">
+                {% if post.is_event %}
+                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-700">
+                    <i class="fas fa-calendar-alt mr-1"></i> Annonce d'événement
+                </span>
+                {% else %}
+                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700">
+                    <i class="fas fa-pen-nib mr-1"></i> Expression libre
+                </span>
+                {% endif %}
+                <span class="text-xs text-muted-foreground">
+                    <i class="fas fa-user mr-1"></i>{{ post.author.get_full_name|default:post.author.username }}
+                </span>
+                <span class="text-xs text-muted-foreground">
+                    <i class="fas fa-clock mr-1"></i>{{ post.published_at|date:"d F Y" }}
+                </span>
+            </div>
+
+            <h1 class="font-poppins text-2xl lg:text-3xl font-bold text-foreground mb-4 leading-snug">{{ post.title }}</h1>
+
+            <!-- Infos événement -->
+            {% if post.is_event %}
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 mb-6 space-y-2">
+                {% if post.event_date %}
+                <p class="text-sm"><i class="fas fa-calendar-alt text-amber-500 w-5"></i> <strong>Date :</strong> {{ post.event_date|date:"l d F Y à H:i" }}</p>
+                {% endif %}
+                {% if post.event_location %}
+                <p class="text-sm"><i class="fas fa-map-marker-alt text-amber-500 w-5"></i> <strong>Lieu :</strong> {{ post.event_location }}</p>
+                {% endif %}
+                {% if post.external_link %}
+                <p class="text-sm"><i class="fas fa-external-link-alt text-amber-500 w-5"></i>
+                    <a href="{{ post.external_link }}" target="_blank" rel="noopener" class="text-primary hover:underline font-semibold">Plus d'informations</a>
+                </p>
+                {% endif %}
+            </div>
+            {% if post.event_program %}
+            <div class="bg-white border border-border rounded-2xl p-5 mb-6">
+                <p class="font-poppins font-semibold text-foreground mb-3"><i class="fas fa-list-ul text-gold mr-2"></i>Programme</p>
+                <div class="text-sm text-gray-600 whitespace-pre-line leading-relaxed">{{ post.event_program }}</div>
+            </div>
+            {% endif %}
+            {% endif %}
+
+            <!-- Contenu -->
+            <div class="prose prose-sm max-w-none text-gray-700 leading-relaxed" style="font-size:.9rem;line-height:1.8;">
+                {{ post.content|safe }}
+            </div>
+
+            <!-- Lien œuvre associée -->
+            {% if post.related_work %}
+            <div class="mt-8 p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-3">
+                <i class="fas fa-book text-primary text-xl"></i>
+                <div>
+                    <p class="text-xs text-muted-foreground">Œuvre associée</p>
+                    <a href="{{ post.related_work.get_absolute_url }}" class="text-sm font-semibold text-primary hover:underline">
+                        {{ post.related_work.title }}
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </article>
+
+        <!-- Sidebar -->
+        <aside class="w-full lg:w-72 flex-none space-y-5">
+            <div class="bg-white rounded-2xl border border-border p-5">
+                <p class="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Articles récents</p>
+                <div class="space-y-3">
+                    {% for recent in recent_posts %}
+                    <a href="{{ recent.get_absolute_url }}" class="block hover:bg-gray-50 rounded-lg p-2 -mx-2 transition-colors">
+                        <p class="text-sm font-medium text-foreground line-clamp-2 hover:text-primary transition-colors">{{ recent.title }}</p>
+                        <p class="text-xs text-muted-foreground mt-1">{{ recent.published_at|date:"d/m/Y" }}</p>
+                    </a>
+                    {% empty %}
+                    <p class="text-sm text-muted-foreground">Aucun autre article.</p>
+                    {% endfor %}
+                </div>
+                <div class="mt-4 pt-4 border-t border-border">
+                    <a href="{% url 'blog:list' %}" class="text-sm font-semibold text-primary hover:underline">
+                        Voir tous les articles <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

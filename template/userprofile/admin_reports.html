@@ -1,52 +1,53 @@
 {% extends "core/base.html" %}
 {% load static %}
-
 {% block title %}Signalements · Administration{% endblock %}
 
 {% block extra_head %}
 <style>
-    /* ============================================================
-       STYLES SPÉCIFIQUES AUX SIGNALEMENTS
-       ============================================================ */
+<div class="dash-layout">
+    {% include "userprofile/include/sidebar-dash.html" %}
+    <main class="main">
 
-    .page-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 1.75rem;
-        flex-wrap: wrap;
-        gap: .75rem;
-    }
-    .page-header h1 {
-        font-size: 1.35rem;
-        font-weight: 700;
-        color: #1F2937;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-    .page-header h1 i {
-        color: #DC2626;
-    }
-    .page-header .subtitle {
-        color: #6B7280;
-        font-size: .82rem;
-        margin-top: .15rem;
-    }
-    .page-header .subtitle strong {
-        color: #1F2937;
-    }
-    .page-header .btn-back {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
-        padding: 0.4rem 1rem;
-        border-radius: 8px;
-        font-size: 0.8rem;
-        font-weight: 500;
-        color: #6B7280;
-        border: 1px solid #e5e7eb;
-        background: white;
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-flag" style="color:#EF4444;"></i> Signalements</h1>
+                <p style="font-size:.8rem;color:#6B7280;margin-top:.2rem;">
+                    <span style="color:#EF4444;font-weight:700;">{{ pending_count }}</span> en attente ·
+                    {{ resolved_count }} résolus · {{ dismissed_count }} rejetés
+                </p>
+            </div>
+            <!-- Filtres statut -->
+            <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+                <a href="?" class="filter-chip {% if not current_status %}active{% endif %}">Tous</a>
+                <a href="?status=pending" class="filter-chip {% if current_status == 'pending' %}active{% endif %}" style="{% if current_status == 'pending' %}background:#EF4444;border-color:#EF4444;{% endif %}">
+                    En attente <span style="background:rgba(255,255,255,.25);padding:.05rem .4rem;border-radius:10px;font-size:.65rem;margin-left:.3rem;">{{ pending_count }}</span>
+                </a>
+                <a href="?status=resolved" class="filter-chip {% if current_status == 'resolved' %}active{% endif %}">Résolus</a>
+                <a href="?status=dismissed" class="filter-chip {% if current_status == 'dismissed' %}active{% endif %}">Rejetés</a>
+            </div>
+        </div>
+
+        {% if messages %}
+        {% for msg in messages %}
+        <div style="padding:.75rem 1rem;border-radius:10px;font-size:.85rem;margin-bottom:.75rem;
+            {% if msg.tags == 'success' %}background:#D1FAE5;color:#065F46;
+            {% elif msg.tags == 'warning' %}background:#FEF3C7;color:#92400E;
+            {% else %}background:#FEE2E2;color:#991B1B;{% endif %}">
+            {{ msg }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- Tableau -->
+        <div style="background:white;border-radius:14px;border:1px solid #e5e7eb;overflow:hidden;">
+            <div style="padding:.7rem 1.2rem;border-bottom:1px solid #e5e7eb;background:#f8f9fa;font-size:.8rem;color:#6B7280;">
+                <strong style="color:#1F2937;">{{ reports.paginator.count }}</strong> signalement(s)
+            </div>
+            <div style="overflow-x:auto;">
+                <table style="width:100%;border-collapse:collapse;font-size:.85rem;">
+                    <thead style="background:#f8f9fa;border-bottom:2px solid #e5e7eb;">
+                        <tr>
+                            <th style="text-align:left;padding:.6rem 1rem;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#6B7280;white-space:nowrap;">Contenu signal
         text-decoration: none;
         transition: all 0.2s;
     }

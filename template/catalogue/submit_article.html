@@ -184,9 +184,19 @@
                         <label for="{{ form.content.id_for_label }}">
                             Contenu de l'article <span class="required">*</span>
                         </label>
-                        {{ form.content }}
+                        {# Hidden input qui reçoit le HTML de Quill avant submit #}
+                        <input type="hidden" name="content" id="id_content">
+                        {# Valeur initiale pour l'édition #}
+                        {% if form.instance.content %}
+                        <script>var INITIAL_CONTENT = {{ form.instance.content|escapejs|safe }};</script>
+                        {% endif %}
+                        {# Zone Quill #}
+                        <div id="quill-editor" style="border-radius:10px;overflow:hidden;border:1px solid var(--border);background:white;">
+                            <div id="quill-toolbar"></div>
+                            <div id="quill-body" style="min-height:280px;font-size:.9rem;padding:.5rem;"></div>
+                        </div>
                         {% if form.content.errors %}<ul class="errorlist">{{ form.content.errors }}</ul>{% endif %}
-                        <p class="help-text"><i class="fas fa-lightbulb"></i> Rédigez le texte intégral de votre article. Vous pouvez utiliser l'éditeur enrichi ci-dessus.</p>
+                        <p class="help-text"><i class="fas fa-lightbulb"></i> Utilisez la barre d'outils pour mettre en forme votre texte.</p>
                     </div>
                     <div class="form-group">
                         <label for="{{ form.category.id_for_label }}">
@@ -270,38 +280,52 @@
 <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const textarea = document.querySelector('textarea[name="content"]');
-    if (textarea && !window.quillInstance) {
-        const wrapper = textarea.closest('.ql-wrapper') || textarea;
-        window.quillInstance = new Quill(wrapper, {
-            theme: 'snow',
-            modules: {
-                toolbar: [
-                    ['bold','italic','underline','strike'],
-                    [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-                    [{ 'header': [1, 2, 3, false] }],
-                    ['link','clean']
-                ]
-            },
-            placeholder: 'Rédigez votre article ici...'
-        });
-        const form = textarea.closest('form');
-        if (!form.querySelector('input[name="content"]')) {
-            const hidden = document.createElement('input');
-            hidden.type = 'hidden';
-            hidden.name = 'content';
-            form.appendChild(hidden);
-        }
+
+    // ─── QUILL EDITOR ───────────────────────────────────────
+    var quill = new Quill('#quill-body', {
+        theme: 'snow',
+        modules: {
+            toolbar: '#quill-toolbar'
+        },
+        placeholder: 'Rédigez votre article ici...'
+    });
+
+    // Initialiser la toolbar manuellement (Quill crée sa propre toolbar si on lui passe un selector vide)
+    // On recrée l'instance avec la toolbar inline
+    quill = new Quill('#quill-body', {
+        theme: 'snow',
+        modules: {
+            toolbar: [
+                [{ 'header': [1, 2, 3, false] }],
+                ['bold', 'italic', 'underline', 'strike'],
+                [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                [{ 'indent': '-1' }, { 'indent': '+1' }],
+                ['link', 'blockquote', 'code-block'],
+                ['clean']
+            ]
+        },
+        placeholder: 'Rédigez votre article ici...'
+    });
+
+    // Charger le contenu existant (mode édition)
+    if (typeof INITIAL_CONTENT !== 'undefined' && INITIAL_CONTENT) {
+        quill.clipboard.dangerouslyPasteHTML(INITIAL_CONTENT);
+    }
+
+    // Copier le HTML dans le hidden input avant submit
+    var form = document.getElementById('submit-article-form');
+    if (form) {
         form.addEventListener('submit', function() {
-            const hidden = form.querySelector('input[name="content"]');
-            if (hidden && window.quillInstance) {
-                hidden.value = window.quillInstance.root.innerHTML;
+            var hidden = document.getElementById('id_content');
+            if (hidden) {
+                hidden.value = quill.root.innerHTML;
             }
         });
     }
 
-    const fileInput = document.querySelector('input[type="file"]');
-    const fileZone = document.getElementById('file-upload-zone');
+    // ─── UPLOAD ZONE ────────────────────────────────────────
+    var fileInput = document.querySelector('input[type="file"][name="file"]');
+    var fileZone = document.getElementById('file-upload-zone');
     if (fileInput && fileZone) {
         fileInput.addEventListener('change', function() {
             if (this.files && this.files.length > 0) {
@@ -315,13 +339,13 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
         fileZone.addEventListener('dragover', function(e) {
-            e.preventDefault(); this.style.borderColor = 'var(--gold)'; this.style.background = '#FEFCF8';
+            e.preventDefault(); this.style.borderColor = 'var(--gold)';
         });
         fileZone.addEventListener('dragleave', function() {
-            this.style.borderColor = ''; this.style.background = '';
+            this.style.borderColor = '';
         });
         fileZone.addEventListener('drop', function(e) {
-            e.preventDefault(); this.style.borderColor = ''; this.style.background = '';
+            e.preventDefault(); this.style.borderColor = '';
             if (e.dataTransfer.files.length) {
                 fileInput.files = e.dataTransfer.files;
                 fileInput.dispatchEvent(new Event('change'));
@@ -332,8 +356,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
 function formatSize(bytes) {
     if (bytes === 0) return '0 Bytes';
-    const k = 1024; const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    var k = 1024, sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    var i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 }
 </script>
