@@ -15,10 +15,9 @@ class APIKeyAuditMiddleware:
             api_key = request.headers.get('X-API-Key') or request.META.get('HTTP_X_API_KEY')
 
             if api_key:
-                try:
-                    from catalogue.models import APIKey
-                    key_obj = APIKey.objects.select_related('user').get(key=api_key, is_active=True)
-
+                from catalogue.models import APIKey
+                key_obj = APIKey.get_by_raw_key(api_key, is_active=True)
+                if key_obj:
                     perms = (
                         f"R:{int(key_obj.can_read)},"
                         f"W:{int(key_obj.can_write)},"
@@ -42,8 +41,6 @@ class APIKeyAuditMiddleware:
                         'manage_works': key_obj.can_manage_works,
                         'manage_reviews': key_obj.can_manage_reviews,
                     }
-                except Exception:
-                    pass
 
         response = self.get_response(request)
         return response

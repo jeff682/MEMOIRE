@@ -18,60 +18,35 @@ from catalogue.forms import ExternalSubmissionForm
 from catalogue.models import Work, Category, Comment, Report, WorkSpoiler, APIKey, ExternalSubmission, APIImportLog
 from .constants import ROLE_CHOICES
 from .forms import CustomUserCreationForm, CustomAuthenticationForm, ProfileUpdateForm, ProfileForm
-from .models import Profile, CustomUser, EmailVerificationToken
+from .models import Profile, CustomUser, EmailVerificationToken, Notification
 from .decorators import admin_required, contributor_required
-from .services import check_and_promote_to_contributor, export_user_data, request_account_deletion, build_sidebar_stats
+from .services import (
+    check_and_promote_to_contributor,
+    export_user_data,
+    request_account_deletion,
+    build_sidebar_stats,
+    create_notification,
+    get_notification_icon,
+)
+
+
+def _notif_to_dict(notif):
+    icon, icon_bg, icon_color = get_notification_icon(notif.notification_type)
+    return {
+        'icon': icon,
+        'icon_bg': icon_bg,
+        'icon_color': icon_color,
+        'title': notif.title,
+        'message': notif.message,
+        'time': notif.created_at,
+        'link': notif.link or None,
+        'read': notif.is_read,
+    }
 
 
 def build_author_notifications(user):
-    notifications = []
-    my_works = Work.objects.filter(author=user).select_related('category')
-
-    for work in my_works.filter(status='pending').order_by('-updated_at')[:3]:
-        notifications.append({
-            'icon': 'fa-clock',
-            'icon_bg': '#FEF3C7',
-            'icon_color': '#D97706',
-            'title': f'"{work.title}" est en attente de validation',
-            'message': 'Votre article est en cours de révision par l’équipe.',
-            'time': work.updated_at,
-            'link': None,
-        })
-    for work in my_works.filter(status='rejected').order_by('-updated_at')[:2]:
-        notifications.append({
-            'icon': 'fa-times-circle',
-            'icon_bg': '#FEE2E2',
-            'icon_color': '#DC2626',
-            'title': f'"{work.title}" nécessite une correction',
-            'message': 'Consultez les motifs de rejet pour améliorer votre soumission.',
-            'time': work.updated_at,
-            'link': None,
-        })
-    for work in my_works.filter(status='published').order_by('-published_at')[:2]:
-        notifications.append({
-            'icon': 'fa-check-circle',
-            'icon_bg': '#D1FAE5',
-            'icon_color': '#059669',
-            'title': f'"{work.title}" est publié',
-            'message': 'Votre article est disponible dans le catalogue.',
-            'time': work.published_at or work.updated_at,
-            'link': work.get_absolute_url(),
-        })
-
-    for comment in Comment.objects.filter(work__author=user, parent__isnull=True).exclude(author=user).select_related('author', 'work').order_by('-created_at')[:3]:
-        commenter_name = comment.author.get_full_name() or comment.author.username
-        review_label = f"⭐ {comment.rating}/5 — Critique" if comment.rating else "💬 Commentaire"
-        notifications.append({
-            'icon': 'fa-star' if comment.rating else 'fa-comment-dots',
-            'icon_bg': '#EDE9FE' if comment.rating else '#DBEAFE',
-            'icon_color': '#7C3AED' if comment.rating else '#2563EB',
-            'title': f'{review_label} de {commenter_name}',
-            'message': f'Sur "{comment.work.title}" : {comment.content[:120]}',
-            'time': comment.created_at,
-            'link': comment.work.get_absolute_url() if comment.work.status == 'published' else None,
-        })
-
-    return sorted(notifications, key=lambda item: item['time'], reverse=True)[:10]
+    notifs = Notification.objects.filter(user=user).order_by('-created_at')[:10]
+    return [_notif_to_dict(n) for n in notifs]
 
 
 def review_stats(user):
@@ -172,15 +147,23 @@ def dashboard_view(request):
         pending_reviews_count = Comment.objects.filter(status='pending', rating__isnull=False).count()
         pending_comments_count = Comment.objects.filter(status='pending', rating__isnull=True).count()
         pending_reports_count = Report.objects.filter(status='pending').count()
+        all_works = Work.objects
+        approved_reviews = Comment.objects.filter(status='approved', rating__isnull=False).count()
+        approved_comments = Comment.objects.filter(status='approved', rating__isnull=True).count()
         stats = {
             **common_stats,
-            'total_works': Work.objects.count(),
+            'published_works': all_works.filter(status='published').count(),
+            'pending_works': all_works.filter(status='pending').count(),
+            'rejected_works': all_works.filter(status='rejected').count(),
+            'total_works': all_works.count(),
             'total_users': CustomUser.objects.count(),
             'total_contributors': CustomUser.objects.filter(role='contributor').count(),
             'total_categories': Category.objects.filter(is_active=True).count(),
             'pending_reviews': pending_reviews_count,
             'pending_comments': pending_comments_count,
             'pending_reports': pending_reports_count,
+            'approved_reviews': approved_reviews,
+            'approved_comments': approved_comments,
             'total_views': Work.objects.aggregate(Sum('views_count'))['views_count__sum'] or 0,
             'total_downloads': Work.objects.aggregate(Sum('downloads_count'))['downloads_count__sum'] or 0,
             'notifications': pending_reviews_count + pending_comments_count,
@@ -256,12 +239,20 @@ def my_comments_view(request):
 
 @login_required
 def notifications_view(request):
-    notifications = build_author_notifications(request.user)
+    notifs = Notification.objects.filter(user=request.user).order_by('-created_at')
     stats = {
         'pending_works': Work.objects.filter(author=request.user, status='pending').count(),
         'rejected_works': Work.objects.filter(author=request.user, status='rejected').count(),
         'published_works': Work.objects.filter(author=request.user, status='published').count(),
+        'unread_count': notifs.filter(is_read=False).count(),
     }
+    notifications = [_notif_to_dict(n) for n in notifs[:50]]
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        if action == 'mark_all_read':
+            notifs.filter(is_read=False).update(is_read=True)
+            messages.success(request, 'Toutes les notifications ont été marquées comme lues.')
+            return redirect('userprofile:notifications')
     return render(request, 'userprofile/notifications.html', {
         'notifications': notifications,
         'stats': stats,
@@ -328,10 +319,11 @@ def admin_api_keys_view(request):
         action = request.POST.get('action')
         if action == 'create':
             import secrets
+            raw_key = secrets.token_urlsafe(32)
             new_key = APIKey.objects.create(
                 user=request.user,
                 name=request.POST.get('name', f'API Key {APIKey.objects.count()+1}'),
-                key=secrets.token_urlsafe(32),
+                key=raw_key,
                 can_read=request.POST.get('can_read') == 'on',
                 can_write=request.POST.get('can_write') == 'on',
                 can_delete=request.POST.get('can_delete') == 'on',
@@ -341,7 +333,7 @@ def admin_api_keys_view(request):
                 rate_limit=int(request.POST.get('rate_limit', 500)),
                 expires_at=request.POST.get('expires_at') or None,
             )
-            messages.success(request, f'Nouvelle clé générée : {new_key.name}')
+            messages.success(request, f'Nouvelle clé générée : {new_key.name}. Clé (à conserver, affichée une seule fois) : {raw_key}')
         elif action == 'revoke':
             key_id = request.POST.get('key_id')
             APIKey.objects.filter(id=key_id, user=request.user).update(is_active=False)
@@ -349,11 +341,12 @@ def admin_api_keys_view(request):
         elif action == 'regenerate':
             import secrets
             key_id = request.POST.get('key_id')
+            raw_key = secrets.token_urlsafe(32)
             APIKey.objects.filter(id=key_id, user=request.user).update(
-                key=secrets.token_urlsafe(32),
+                key=APIKey.hash_key(raw_key),
                 last_used_at=None
             )
-            messages.success(request, 'Clé régénérée.')
+            messages.success(request, f'Clé régénérée. Nouvelle clé (à conserver) : {raw_key}')
         elif action == 'update_permissions':
             key_id = request.POST.get('key_id')
             APIKey.objects.filter(id=key_id, user=request.user).update(
@@ -910,12 +903,29 @@ def admin_comments_moderation_view(request):
                 comment.author.save()
                 from userprofile.services import check_and_promote_to_contributor
                 check_and_promote_to_contributor(comment.author)
+                from userprofile.services import create_notification
+                create_notification(
+                    user=comment.author,
+                    notification_type='moderation',
+                    title='Votre commentaire a été approuvé',
+                    message=f'Votre commentaire sur une œuvre a été validé par notre équipe de modération.',
+                    link=comment.work.get_absolute_url() if comment.work.status == 'published' else '',
+                )
             from catalogue.utils import log_audit
             log_audit(request.user, 'comment_approve', target_type='Comment', target_id=comment.id, request=request)
             messages.success(request, 'Approuvé.')
         elif action == 'reject':
             comment.status = 'rejected'
             comment.save()
+            if comment.author:
+                from userprofile.services import create_notification
+                create_notification(
+                    user=comment.author,
+                    notification_type='moderation',
+                    title='Votre commentaire a été rejeté',
+                    message='Votre commentaire n\'a pas été retenu. Vous pouvez le modifier et le soumettre à nouveau.',
+                    link='/user/mes-commentaires/',
+                )
             from catalogue.utils import log_audit
             log_audit(request.user, 'comment_reject', target_type='Comment', target_id=comment.id, request=request)
             messages.info(request, 'Rejeté.')
@@ -967,14 +977,30 @@ def admin_reviews_moderation_view(request):
             if comment.author:
                 comment.author.approved_reviews_count += 1
                 comment.author.save()
-                from userprofile.services import check_and_promote_to_contributor
+                from userprofile.services import check_and_promote_to_contributor, create_notification
                 check_and_promote_to_contributor(comment.author)
+                create_notification(
+                    user=comment.author,
+                    notification_type='moderation',
+                    title='Votre critique a été approuvée',
+                    message=f'Votre critique de {comment.rating}/5 sur une œuvre a été validée par notre équipe de modération.',
+                    link=comment.work.get_absolute_url() if comment.work.status == 'published' else '',
+                )
             from catalogue.utils import log_audit
             log_audit(request.user, 'comment_approve', target_type='Comment', target_id=comment.id, request=request)
             messages.success(request, 'Critique approuvée.')
         elif action == 'reject':
             comment.status = 'rejected'
             comment.save()
+            if comment.author:
+                from userprofile.services import create_notification
+                create_notification(
+                    user=comment.author,
+                    notification_type='moderation',
+                    title='Votre critique a été rejetée',
+                    message='Votre critique n\'a pas été retenue. Vous pouvez la modifier et la soumettre à nouveau.',
+                    link='/user/mes-critiques/',
+                )
             from catalogue.utils import log_audit
             log_audit(request.user, 'comment_reject', target_type='Comment', target_id=comment.id, request=request)
             messages.info(request, 'Critique rejetée.')
@@ -1004,10 +1030,28 @@ def admin_reports_view(request):
         if action == 'resolve':
             report.status = 'resolved'
             report.save()
+            if report.reporter:
+                from userprofile.services import create_notification
+                create_notification(
+                    user=report.reporter,
+                    notification_type='report_resolved',
+                    title='Votre signalement a été traité',
+                    message=f'Le signalement sur un commentaire a été résolu par notre équipe de modération.',
+                    link='/catalogue/oeuvres/' + report.comment.work.slug + '/',
+                )
             messages.success(request, 'Signalement marqué comme résolu.')
         elif action == 'dismiss':
             report.status = 'dismissed'
             report.save()
+            if report.reporter:
+                from userprofile.services import create_notification
+                create_notification(
+                    user=report.reporter,
+                    notification_type='report_dismissed',
+                    title='Votre signalement a été rejeté',
+                    message='Après examen, ce signalement n\'a pas donné lieu à une action de modération.',
+                    link='/catalogue/oeuvres/' + report.comment.work.slug + '/',
+                )
             messages.info(request, 'Signalement rejeté.')
         elif action == 'hide_comment':
             report.comment.status = 'rejected'
@@ -1042,38 +1086,15 @@ def admin_reports_view(request):
     })
 
 
-def _notify_author(work, new_status):
-    author = work.author
-    if not author or not author.email:
-        return
-    status_map = {
-        'published': {
-            'subject': f'[Mémoire Écrite] Article publié : {work.title}',
-            'message': f'Bonjour {author.first_name or author.username},\n\nNous avons le plaisir de vous informer que votre article "{work.title}" a été publié sur Mémoire Écrite.\n\nVous pouvez le consulter ici : {work.get_absolute_url()}\n\nCordialement,\nL\'équipe Mémoire Écrite',
-        },
-        'rejected': {
-            'subject': f'[Mémoire Écrite] Article rejeté : {work.title}',
-            'message': f'Bonjour {author.first_name or author.username},\n\nNous sommes désolés de vous informer que votre article "{work.title}" n\'a pas été retenu pour publication.\n\nVous pouvez le modifier et le soumettre à nouveau.\n\nCordialement,\nL\'équipe Mémoire Écrite',
-        },
-        'draft': {
-            'subject': f'[Mémoire Écrite] Article en brouillon : {work.title}',
-            'message': f'Bonjour {author.first_name or author.username},\n\nVotre article "{work.title}" a été remis en brouillon.\n\nVous pouvez le modifier depuis votre tableau de bord.\n\nCordialement,\nL\'équipe Mémoire Écrite',
-        },
-    }
-    ctx = status_map.get(new_status)
-    if not ctx:
-        return
-    try:
-        from django.core.mail import send_mail
-        send_mail(
-            subject=ctx['subject'],
-            message=ctx['message'],
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[author.email],
-            fail_silently=True,
-        )
-    except Exception:
-        pass
+@login_required
+def mark_notification_read(request, notification_id):
+    notif = get_object_or_404(Notification, id=notification_id, user=request.user)
+    notif.is_read = True
+    notif.save(update_fields=['is_read'])
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return JsonResponse({'status': 'ok'})
+    messages.success(request, 'Notification marquée comme lue.')
+    return redirect('userprofile:notifications')
 
 
 @login_required
@@ -1104,14 +1125,12 @@ def admin_works_management_view(request):
             from catalogue.utils import log_audit
             log_audit(request.user, 'work_status', target_type='Work', target_id=work.id, description=f"Publié: {work.title}", request=request)
             messages.success(request, f'Article "{work.title}" publié.')
-            _notify_author(work, 'published')
         elif action == 'reject':
             work.status = 'rejected'
             work.save()
             from catalogue.utils import log_audit
             log_audit(request.user, 'work_status', target_type='Work', target_id=work.id, description=f"Rejeté: {work.title}", request=request)
             messages.info(request, f'Article "{work.title}" rejeté.')
-            _notify_author(work, 'rejected')
         elif action == 'delete':
             title = work.title
             work.delete()
@@ -1124,7 +1143,6 @@ def admin_works_management_view(request):
             from catalogue.utils import log_audit
             log_audit(request.user, 'work_status', target_type='Work', target_id=work.id, description=f"Brouillon: {work.title}", request=request)
             messages.info(request, f'Article "{work.title}" remis en brouillon.')
-            _notify_author(work, 'draft')
         return redirect('userprofile:admin_works_management')
     sidebar_stats = build_sidebar_stats(request.user)
     stats = {

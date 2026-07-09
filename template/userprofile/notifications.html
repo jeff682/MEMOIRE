@@ -143,13 +143,21 @@
             <i class="fas fa-clock"></i> {{ notif.time|timesince }} il y a
           </span>
         </div>
-        {% if notif.link %}
-        <div class="notif-action">
+        <div class="notif-action" style="display:flex;gap:.4rem;flex-wrap:wrap;">
+          {% if notif.link %}
           <a href="{{ notif.link }}" class="btn-accept" style="display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .75rem;font-size:.7rem;">
             <i class="fas fa-external-link-alt"></i> Ouvrir
           </a>
+          {% endif %}
+          {% if not notif.read %}
+          <form method="post" action="{% url 'userprofile:mark_notification_read' notif.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn-accept" style="display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .75rem;font-size:.7rem;background:#6B7280;color:#fff;border:none;border-radius:8px;cursor:pointer;">
+              <i class="fas fa-check"></i> Lu
+            </button>
+          </form>
+          {% endif %}
         </div>
-        {% endif %}
       </div>
       {% endfor %}
     {% else %}

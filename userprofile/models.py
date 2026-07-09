@@ -109,7 +109,7 @@ class Notification(models.Model):
     notification_type = models.CharField(max_length=20, choices=NOTIFICATION_TYPES, default='system')
     title = models.CharField(max_length=200)
     message = models.TextField(blank=True)
-    link = models.CharField(max_length=200, blank=True)
+    link = models.CharField(max_length=500, blank=True)
     is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -119,4 +119,12 @@ class Notification(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"Notification pour {self.user.username}: {self.title}"
+        return f"Notification #{self.id} - {self.title}"
+
+    @property
+    def read(self):
+        return self.is_read
+
+    @property
+    def time(self):
+        return self.created_at

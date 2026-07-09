@@ -10,7 +10,7 @@ from rest_framework_simplejwt.views import (
     TokenVerifyView,
 )
 
-app_name = 'core'
+# Pas de app_name ici — ROOT_URLCONF ne supporte pas les namespaces
 
 urlpatterns = [
     # ============================================================

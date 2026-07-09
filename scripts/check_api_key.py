@@ -14,9 +14,8 @@ from catalogue.models import APIKey
 def check_api_key(api_key=None, name=None):
     """Diagnostique complet d'une clé API."""
     if api_key:
-        try:
-            key = APIKey.objects.get(key=api_key)
-        except APIKey.DoesNotExist:
+        key = APIKey.get_by_raw_key(api_key)
+        if key is None:
             print("❌ Clé API invalide")
             return None
     elif name:

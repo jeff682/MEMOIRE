@@ -30,6 +30,7 @@ urlpatterns = [
     path('mes-critiques/', views.my_reviews_view, name='my_reviews'),
     path('mes-commentaires/', views.my_comments_view, name='my_comments'),
     path('notifications/', views.notifications_view, name='notifications'),
+    path('notifications/read/<int:notification_id>/', views.mark_notification_read, name='mark_notification_read'),
     
     # ============================================================
     # ADMIN - GESTION

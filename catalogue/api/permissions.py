@@ -11,13 +11,12 @@ class APIKeyOrJWT(BasePermission):
         api_key = request.META.get('HTTP_X_API_KEY')
         if api_key:
             from catalogue.models import APIKey
-            try:
-                key_obj = APIKey.objects.select_related('user').get(key=api_key, is_active=True)
-                if not key_obj.is_expired and not key_obj.is_rate_limited:
-                    request.user = key_obj.user
-                    return True
-            except Exception:
-                pass
+            key_obj = APIKey.get_by_raw_key(api_key, is_active=True)
+            if key_obj and key_obj.is_valid:
+                request.user = key_obj.user
+                request.auth = key_obj
+                key_obj.register_use()
+                return True
         return False
 
 

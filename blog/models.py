@@ -3,6 +3,8 @@ from django.utils import timezone
 from django.utils.text import slugify
 from django.urls import reverse
 from django.conf import settings
+from django.core.exceptions import ValidationError
+from core.utils import sanitize_html
 
 
 class BlogPost(models.Model):
@@ -68,7 +70,18 @@ class BlogPost(models.Model):
             self.slug = slug
         if self.status == 'published' and not self.published_at:
             self.published_at = timezone.now()
+        if self.content:
+            self.content = sanitize_html(self.content)
         super().save(*args, **kwargs)
+
+    def clean(self):
+        super().clean()
+        if self.external_link:
+            lowered = self.external_link.lower()
+            if not (lowered.startswith('http://') or lowered.startswith('https://')):
+                raise ValidationError({
+                    'external_link': 'Le lien externe doit commencer par http:// ou https://.',
+                })
 
     def get_absolute_url(self):
         return reverse('blog:detail', kwargs={'slug': self.slug})

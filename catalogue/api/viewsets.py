@@ -136,10 +136,9 @@ class CommentSubmitView(APIView):
     def _get_api_key(self, request):
         raw = request.META.get('HTTP_X_API_KEY')
         if raw:
-            try:
-                return APIKey.objects.get(key=raw, is_active=True)
-            except APIKey.DoesNotExist:
-                pass
+            key_obj = APIKey.get_by_raw_key(raw, is_active=True)
+            if key_obj and key_obj.is_valid:
+                return key_obj
         return None
 
     def post(self, request, *args, **kwargs):
@@ -178,8 +177,7 @@ class CommentSubmitView(APIView):
         )
 
         if key_obj:
-            key_obj.requests_count += 1
-            key_obj.save(update_fields=['requests_count'])
+            key_obj.register_use()
 
         return Response(
             {
@@ -201,10 +199,9 @@ class ReviewSubmitView(APIView):
     def _get_api_key(self, request):
         raw = request.META.get('HTTP_X_API_KEY')
         if raw:
-            try:
-                return APIKey.objects.get(key=raw, is_active=True)
-            except APIKey.DoesNotExist:
-                pass
+            key_obj = APIKey.get_by_raw_key(raw, is_active=True)
+            if key_obj and key_obj.is_valid:
+                return key_obj
         return None
 
     def post(self, request, *args, **kwargs):
@@ -239,8 +236,7 @@ class ReviewSubmitView(APIView):
         )
 
         if key_obj:
-            key_obj.requests_count += 1
-            key_obj.save(update_fields=['requests_count'])
+            key_obj.register_use()
 
         return Response(
             {

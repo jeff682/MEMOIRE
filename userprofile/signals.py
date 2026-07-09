@@ -4,6 +4,7 @@ from django.db.models import F
 from django.contrib.auth import get_user_model
 from .models import CustomUser, Profile
 from .services import check_and_promote_to_contributor
+from .constants import UserRole
 
 User = get_user_model()
 
@@ -22,7 +23,7 @@ def save_user_profile(sender, instance, **kwargs):
 
 @receiver(post_save, sender=CustomUser)
 def check_promotion_on_save(sender, instance, **kwargs):
-    if instance.role == 'user':
+    if instance.role == UserRole.USER and not instance.is_staff:
         check_and_promote_to_contributor(instance)
 
 

@@ -1,9 +1,12 @@
 from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
+from django.db.models import F
 from django.utils import timezone
 from django.utils.text import slugify
 from django.urls import reverse
+from core.utils import sanitize_html
+import hashlib
 
 
 class Category(models.Model):
@@ -78,6 +81,8 @@ class Work(models.Model):
 
     def save(self, *args, **kwargs):
         self.slug = slugify(self.title)
+        if self.content:
+            self.content = sanitize_html(self.content)
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -131,6 +136,11 @@ class Comment(models.Model):
     @property
     def is_review(self):
         return self.rating is not None and int(self.rating) > 0
+
+    def save(self, *args, **kwargs):
+        if self.content:
+            self.content = sanitize_html(self.content)
+        super().save(*args, **kwargs)
 
 
 class WorkVersion(models.Model):
@@ -318,6 +328,38 @@ class APIKey(models.Model):
     def generate_key(cls):
         import secrets
         return secrets.token_urlsafe(32)
+
+    @classmethod
+    def hash_key(cls, raw):
+        """Retourne le hachage SHA-256 (hex) d'une clé API en clair."""
+        return hashlib.sha256(raw.encode('utf-8')).hexdigest()
+
+    @classmethod
+    def get_by_raw_key(cls, raw, **filters):
+        """Récupère une clé à partir de la valeur en clair (hachée à la volée).
+        Repli temporaire sur la valeur en clair pour gérer les clés existantes
+        non encore migrées."""
+        try:
+            return cls.objects.select_related('user').get(key=cls.hash_key(raw), **filters)
+        except cls.DoesNotExist:
+            try:
+                return cls.objects.select_related('user').get(key=raw, **filters)
+            except cls.DoesNotExist:
+                return None
+
+    def register_use(self):
+        """Incrémente le compteur de requêtes et met à jour last_used_at
+        (sans passer par save() pour ne pas re-hacher la clé)."""
+        APIKey.objects.filter(pk=self.pk).update(
+            requests_count=F('requests_count') + 1,
+            last_used_at=timezone.now(),
+        )
+
+    def save(self, *args, **kwargs):
+        # Hache la clé une seule fois (détecte une valeur déjà hachée : 64 hex).
+        if self.key and not (len(self.key) == 64 and all(c in '0123456789abcdef' for c in self.key)):
+            self.key = self.hash_key(self.key)
+        super().save(*args, **kwargs)
 
 
 class WorkFollow(models.Model):

@@ -36,15 +36,11 @@ def api_key_required(view_func):
         api_key = request.META.get('HTTP_X_API_KEY')
         if not api_key:
             return JsonResponse({'error': 'Clé API requise'}, status=401)
-        try:
-            key_obj = APIKey.objects.select_related('user').get(
-                key=api_key,
-                is_active=True
-            )
-            key_obj.last_used_at = timezone.now()
-            key_obj.save(update_fields=['last_used_at'])
-            request.api_user = key_obj.user
-        except APIKey.DoesNotExist:
-            return JsonResponse({'error': 'Clé API invalide'}, status=403)
+        key_obj = APIKey.get_by_raw_key(api_key, is_active=True)
+        if not key_obj or not key_obj.is_valid:
+            status = 429 if (key_obj and key_obj.is_rate_limited) else 403
+            return JsonResponse({'error': 'Clé API invalide ou expirée'}, status=status)
+        key_obj.register_use()
+        request.api_user = key_obj.user
         return view_func(request, *args, **kwargs)
     return wrapper

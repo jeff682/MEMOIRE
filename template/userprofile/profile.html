@@ -609,21 +609,15 @@
             <div class="settings-grid">
                 <div class="setting-item">
                     <span class="setting-label">Notifications par email</span>
-                    <div class="setting-toggle {% if user.profile.email_notifications %}active{% endif %}" onclick="this.classList.toggle('active')">
-                        <div class="toggle-dot"></div>
-                    </div>
+                    <span class="text-xs text-muted">Gérées automatiquement par le système</span>
                 </div>
                 <div class="setting-item">
                     <span class="setting-label">Profil public</span>
-                    <div class="setting-toggle {% if user.profile.is_public %}active{% endif %}" onclick="this.classList.toggle('active')">
-                        <div class="toggle-dot"></div>
-                    </div>
+                    <span class="text-xs text-muted">Toujours activé</span>
                 </div>
                 <div class="setting-item">
                     <span class="setting-label">Recevoir des newsletters</span>
-                    <div class="setting-toggle {% if user.profile.newsletter %}active{% endif %}" onclick="this.classList.toggle('active')">
-                        <div class="toggle-dot"></div>
-                    </div>
+                    <span class="text-xs text-muted">Non disponible</span>
                 </div>
                 <div class="setting-item">
                     <span class="setting-label">Commentaires publics</span>

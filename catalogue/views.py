@@ -68,7 +68,10 @@ def catalogue_view(request):
 
 
 def work_detail_view(request, slug):
-    work = get_object_or_404(Work, slug=slug, status='published')
+    queryset = Work.objects.filter(slug=slug)
+    if not request.user.is_staff:
+        queryset = queryset.filter(status='published')
+    work = get_object_or_404(queryset)
 
     import html
     import re
@@ -563,13 +566,10 @@ def api_works_list(request):
     if not api_key:
         return JsonResponse({'error': 'Clé API requise'}, status=401)
 
-    try:
-        key_obj = APIKey.objects.select_related('user').get(key=api_key, is_active=True)
-        key_obj.last_used_at = timezone.now()
-        key_obj.requests_count += 1
-        key_obj.save(update_fields=['last_used_at', 'requests_count'])
-    except APIKey.DoesNotExist:
-        return JsonResponse({'error': 'Clé API invalide'}, status=403)
+    key_obj = APIKey.get_by_raw_key(api_key, is_active=True)
+    if not key_obj or not key_obj.is_valid:
+        return JsonResponse({'error': 'Clé API invalide ou expirée'}, status=403)
+    key_obj.register_use()
 
     if not key_obj.can_read:
         return JsonResponse({
@@ -602,12 +602,10 @@ def api_my_permissions(request):
     if not api_key:
         return JsonResponse({'error': 'Clé API requise'}, status=401)
 
-    try:
-        key_obj = APIKey.objects.select_related('user').get(key=api_key, is_active=True)
-        key_obj.last_used_at = timezone.now()
-        key_obj.save(update_fields=['last_used_at'])
-    except APIKey.DoesNotExist:
-        return JsonResponse({'error': 'Clé API invalide'}, status=403)
+    key_obj = APIKey.get_by_raw_key(api_key, is_active=True)
+    if not key_obj or not key_obj.is_valid:
+        return JsonResponse({'error': 'Clé API invalide ou expirée'}, status=403)
+    key_obj.register_use()
 
     return JsonResponse({
         'key_name': key_obj.name,

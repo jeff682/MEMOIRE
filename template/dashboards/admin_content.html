@@ -67,7 +67,7 @@ KPI CARDS AVEC ICÔNES ET TENDANCES
         </div>
     </div>
     
-    <!-- Critiques en attente -->
+    <!-- Appréciations reçues -->
     <div class="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-shadow hover:border-[#C79A5B]">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Appréciations</span>
@@ -76,14 +76,14 @@ KPI CARDS AVEC ICÔNES ET TENDANCES
             </div>
         </div>
         <div class="flex items-end justify-between">
-            <span class="text-2xl font-bold text-[#C79A5B]">{{ stats.pending_reviews|default:0 }}</span>
-            <span class="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
-                <i class="fas fa-minus text-[10px] mr-0.5"></i> Stable
+            <span class="text-2xl font-bold text-[#C79A5B]">{{ stats.approved_reviews|default:0 }}</span>
+            <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                <i class="fas fa-check text-[10px] mr-0.5"></i> Approuvées
             </span>
         </div>
     </div>
     
-    <!-- Commentaires en attente -->
+    <!-- Commentaires reçus -->
     <div class="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-shadow hover:border-[#C79A5B]">
         <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Commentaires</span>
@@ -92,9 +92,9 @@ KPI CARDS AVEC ICÔNES ET TENDANCES
             </div>
         </div>
         <div class="flex items-end justify-between">
-            <span class="text-2xl font-bold text-[#7C3AED]">{{ stats.pending_comments|default:0 }}</span>
+            <span class="text-2xl font-bold text-[#7C3AED]">{{ stats.approved_comments|default:0 }}</span>
             <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                <i class="fas fa-arrow-down text-[10px] mr-0.5"></i> -8%
+                <i class="fas fa-check text-[10px] mr-0.5"></i> Approuvés
             </span>
         </div>
     </div>
@@ -115,10 +115,12 @@ KPI CARDS AVEC ICÔNES ET TENDANCES
         </div>
     </div>
 </div>
+{{ works_by_month|json_script:"works-month-data" }}
+{{ users_by_month|json_script:"users-month-data" }}
 <script>
 (function() {
-    var worksMonth = {{ works_by_month|safe }};
-    var usersMonth = {{ users_by_month|safe }};
+    var worksMonth = JSON.parse(document.getElementById('works-month-data').textContent);
+    var usersMonth = JSON.parse(document.getElementById('users-month-data').textContent);
     var monthNames = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
     var worksLabels = worksMonth.map(function(i){ 
         var parts = i.month ? i.month.split('-') : ['','']; 

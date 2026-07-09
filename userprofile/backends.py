@@ -37,16 +37,11 @@ class APIKeyAuthBackend:
     def authenticate(self, request, api_key=None, **kwargs):
         if api_key is None:
             return None
-        try:
-            key_obj = APIKey.objects.select_related('user').get(
-                key=api_key,
-                is_active=True
-            )
-            key_obj.last_used_at = timezone.now()
-            key_obj.save(update_fields=['last_used_at'])
-            return key_obj.user
-        except APIKey.DoesNotExist:
+        key_obj = APIKey.get_by_raw_key(api_key, is_active=True)
+        if not key_obj or not key_obj.is_valid:
             return None
+        key_obj.register_use()
+        return key_obj.user
     
     def get_user(self, user_id):
         try:

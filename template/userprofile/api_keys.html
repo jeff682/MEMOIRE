@@ -586,11 +586,11 @@
                 </div>
 
                 <div class="api-key-display">
-                    <code id="api-key-{{ key.id }}">{{ key.key }}</code>
+                    <code id="api-key-{{ key.id }}">•••• {{ key.key|slice:"-4" }}</code>
                     {% if key.is_active %}
-                    <button class="copy-btn" onclick="copyKey('{{ key.key }}', this)" title="Copier la clé">
-                        <i class="fas fa-copy"></i>
-                    </button>
+                    <span class="copy-btn" style="cursor:default;" title="Clé masquée — affichée une seule fois à la création">
+                        <i class="fas fa-lock"></i>
+                    </span>
                     {% endif %}
                 </div>
 
@@ -744,7 +744,7 @@
                 <h3><i class="fas fa-pen"></i> Modifier : {{ edit_key.name }}</h3>
 
                 <div class="api-key-display" style="margin-bottom:1rem; max-width:500px;">
-                    <code style="font-family:'Courier New',monospace;font-size:.8rem;">{{ edit_key.key }}</code>
+                    <code style="font-family:'Courier New',monospace;font-size:.8rem;">•••• {{ edit_key.key|slice:"-4" }}</code>
                 </div>
 
                 <form method="post" class="form-panel" style="margin-top:0; padding:0; border:none; box-shadow:none; background:transparent;">
