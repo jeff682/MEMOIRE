@@ -1,6 +1,8 @@
 from celery import shared_task
 from django.utils import timezone
 from django.db.models import Q
+from django.core.mail import send_mail
+from django.conf import settings
 from .models import WorkAssignment
 
 
@@ -21,8 +23,12 @@ def send_revision_reminders():
                 f"Ceci est un rappel automatique : la révision de l'article « {assignment.work.title} » doit être rendue le {assignment.deadline.strftime('%d/%m/%Y %H:%M')}.\n\n"
                 "Cordialement,\nL'équipe Mémoire Écrite"
             )
-            # send_mail(...) à décommenter quand le backend sera opérationnel
-            # from django.core.mail import send_mail
-            # from django.conf import settings
-            # send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [assignment.reviewer.email])
+            if assignment.reviewer.email:
+                send_mail(
+                    subject,
+                    message,
+                    settings.DEFAULT_FROM_EMAIL,
+                    [assignment.reviewer.email],
+                    fail_silently=True,
+                )
     return f"Reminders processed: {upcoming.count()} active assignments"

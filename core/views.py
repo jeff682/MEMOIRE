@@ -33,10 +33,6 @@ def recherche(request):
     })
 
 
-def api_docs_placeholder(request):
-    return render(request, 'core/api_docs_placeholder.html')
-
-
 def cgu_view(request):
     return render(request, 'core/cgu.html')
 

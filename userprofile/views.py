@@ -1100,7 +1100,7 @@ def mark_notification_read(request, notification_id):
 @login_required
 @admin_required
 def admin_works_management_view(request):
-    works = Work.objects.all().select_related('author', 'category', 'reviewer').order_by('-created_at')
+    works = Work.objects.all().select_related('author', 'category').order_by('-created_at')
     status_filter = request.GET.get('status', '')
     type_filter = request.GET.get('type', '')
     if status_filter:

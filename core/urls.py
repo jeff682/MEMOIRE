@@ -9,6 +9,7 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
     TokenVerifyView,
 )
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 # Pas de app_name ici — ROOT_URLCONF ne supporte pas les namespaces
 
@@ -47,9 +48,10 @@ urlpatterns = [
     path('api/token/verify/', TokenVerifyView.as_view(), name='token_verify'),
     
     # ============================================================
-    # API DOCUMENTATION
+    # API DOCUMENTATION (drf-spectacular Swagger UI)
     # ============================================================
-    path('api/docs/', views.api_docs_placeholder, name='api_docs'),
+    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
+    path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
     path('cgu/', views.cgu_view, name='cgu'),
     path('confidentialite/', views.privacy_policy_view, name='privacy_policy'),
     path('charte-moderation/', views.moderation_charter_view, name='moderation_charter'),

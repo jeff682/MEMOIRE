@@ -25,7 +25,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.sites',
     'blog',
-    'memories',
     'userprofile',
     'catalogue',
     'core',
@@ -177,7 +176,15 @@ SPECTACULAR_SETTINGS = {
     'TITLE': 'Mémoire Écrite API',
     'DESCRIPTION': 'API REST pour la plateforme Mémoire Écrite',
     'VERSION': '1.0.0',
-    'SERVE_INCLUDE_SCHEMA': False,
+    'SERVE_INCLUDE_SCHEMA': True,
+    'SWAGGER_UI_SETTINGS': {
+        'defaultModelsExpandDepth': 1,
+        'defaultModelExpandDepth': 1,
+        'docExpansion': 'list',
+        'tryItOutEnabled': True,
+    },
+    'COMPONENT_SPLIT_REQUEST': True,
+    'SORT_OPERATIONS': False,
 }
 
 SIMPLE_JWT = {

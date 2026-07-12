@@ -64,8 +64,6 @@ class Work(models.Model):
     pages = models.PositiveIntegerField(null=True, blank=True)
     institution = models.CharField(max_length=200, blank=True)
     file = models.FileField(upload_to='works/', blank=True, null=True)
-    reviewer = models.ForeignKey('userprofile.CustomUser', on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_works', verbose_name="Réviseur assigné")
-    assigned_at = models.DateTimeField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
     work_type = models.CharField(max_length=20, choices=TYPE_CHOICES, default='memoir')
     created_at = models.DateTimeField(auto_now_add=True)
